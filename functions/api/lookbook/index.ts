@@ -200,31 +200,41 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!(photo instanceof File) || photo.size === 0) return json({ error: 'A photo is required.' }, 400);
   if (photo.size > MAX_PHOTO_BYTES) return json({ error: 'That photo is too large to send.' }, 413);
 
-  const row = await env.DB.prepare('SELECT paid_at, palette_json FROM results WHERE token = ?')
-    .bind(token)
-    .first<Row>();
-  if (!row) return json({ error: 'Unknown result.' }, 404);
-  if (!row.paid_at) return json({ error: 'This report has not been paid for.' }, 402);
+  // Every ceiling in front of the paid image call lives in D1. If D1 cannot
+  // answer, the request is refused (fail closed) rather than let through
+  // unmetered to the image model.
+  let swatch: Swatch;
+  try {
+    const row = await env.DB.prepare('SELECT paid_at, palette_json FROM results WHERE token = ?')
+      .bind(token)
+      .first<Row>();
+    if (!row) return json({ error: 'Unknown result.' }, 404);
+    if (!row.paid_at) return json({ error: 'This report has not been paid for.' }, 402);
 
-  const swatch = swatchFor(row.palette_json, look.id);
-  if (!swatch) return json({ error: 'This report has no palette to dress you in.' }, 409);
+    const found = swatchFor(row.palette_json, look.id);
+    if (!found) return json({ error: 'This report has no palette to dress you in.' }, 409);
+    swatch = found;
 
-  // Two ceilings: what one purchase may spend, and what one address may start
-  // in a day. The first is about cost, the second about someone else's cost.
-  const cap = Number.parseInt(env.LOOKBOOK_MAX_IMAGES ?? '8', 10) || 8;
-  const made = await env.DB.prepare('SELECT COUNT(*) AS n FROM lookbook_images WHERE token = ?')
-    .bind(token)
-    .first<{ n: number }>();
-  if ((made?.n ?? 0) >= cap) return json({ error: 'This report has used all of its pictures.' }, 429);
-  if (!(await consumeDailyBudget(env.DB, request, 'lookbook', cap))) {
-    return json({ error: 'Too many pictures from this connection today.' }, 429);
+    // Two ceilings: what one purchase may spend, and what one address may start
+    // in a day. The first is about cost, the second about someone else's cost.
+    const cap = Number.parseInt(env.LOOKBOOK_MAX_IMAGES ?? '8', 10) || 8;
+    const made = await env.DB.prepare('SELECT COUNT(*) AS n FROM lookbook_images WHERE token = ?')
+      .bind(token)
+      .first<{ n: number }>();
+    if ((made?.n ?? 0) >= cap) return json({ error: 'This report has used all of its pictures.' }, 429);
+    if (!(await consumeDailyBudget(env.DB, request, 'lookbook', cap))) {
+      return json({ error: 'Too many pictures from this connection today.' }, 429);
+    }
+
+    await env.DB.prepare(
+      'INSERT OR IGNORE INTO lookbook_consent (token, wording) VALUES (?, ?)',
+    )
+      .bind(token, CONSENT_WORDING)
+      .run();
+  } catch (error) {
+    console.error('lookbook: storage unavailable before generation', (error as Error)?.name);
+    return json({ error: 'The lookbook is busy just now. Please try again in a moment.' }, 503, { 'retry-after': '30' });
   }
-
-  await env.DB.prepare(
-    'INSERT OR IGNORE INTO lookbook_consent (token, wording) VALUES (?, ?)',
-  )
-    .bind(token, CONSENT_WORDING)
-    .run();
 
   const result = await generate(
     env.GEMINI_API_KEY,

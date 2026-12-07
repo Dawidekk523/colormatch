@@ -177,6 +177,29 @@ describe('the lookbook endpoint', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('fails closed with 503 and Retry-After when D1 cannot answer, before any paid call', async () => {
+    const statement = {
+      bind: () => statement,
+      first: async () => {
+        throw new Error('D1_ERROR: storage unavailable');
+      },
+      run: async () => {
+        throw new Error('D1_ERROR: storage unavailable');
+      },
+    };
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const response = await post(
+      { DB: { prepare: () => statement } as unknown as D1Database, LOOKBOOK: fakeBucket().binding, GEMINI_API_KEY: 'test-key' },
+      form(),
+    );
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).toBe('30');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('deletes every picture it made for a token', async () => {
     const bucket = fakeBucket();
     bucket.store.set(`${TOKEN}/knit.png`, new ArrayBuffer(1));
