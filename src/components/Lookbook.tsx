@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ACCEPT_ATTRIBUTE, checkFile, FILE_PROBLEM_MESSAGE } from '../lib/image-input';
+import { shrinkForUpload } from '../lib/upload-photo';
 import { Icon } from './Icon';
 
 /** Must match CONSENT_WORDING in functions/api/lookbook/index.ts. */
@@ -39,6 +40,8 @@ export function Lookbook({ token }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [done, setDone] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
+  // The upload copy of the chosen photo, made once and reused for every look.
+  const prepared = useRef<{ source: File; upload: Promise<File> } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -111,8 +114,13 @@ export function Lookbook({ token }: Props) {
       setProblem(null);
       setDone(0);
       const wanted = state.kind === 'ready' ? state.catalogue.filter((l) => !only || l.id === only) : [];
+      if (wanted.length === 0) return;
+      if (prepared.current?.source !== file) prepared.current = { source: file, upload: shrinkForUpload(file) };
+      setBusy('preparing');
+      const upload = await prepared.current.upload;
+      setBusy(null);
       for (const look of wanted) {
-        const ok = await make(look.id, file);
+        const ok = await make(look.id, upload);
         if (!ok) break;
         setDone((count) => count + 1);
       }
