@@ -16,8 +16,8 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createCanvas } from '@napi-rs/canvas';
-import { SEASONS, SEASON_ORDER } from '../src/lib/seasons-data';
-import { SUBTYPES, subtypePalette } from '../src/lib/subtypes';
+import { SEASONS, SEASON_ORDER } from '../src/lib/seasons-data.ts';
+import { SUBTYPES, subtypePalette } from '../src/lib/subtypes.ts';
 
 const WIDTH = 1200;
 const HEIGHT = 630;

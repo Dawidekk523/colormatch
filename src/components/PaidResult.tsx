@@ -55,7 +55,7 @@ export function PaidResult() {
   const local = useMemo(() => readResult(snapshot), [snapshot]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react-hooks-js/set-state-in-effect
     setPreview(previewSeason(local?.season ?? null));
   }, [local]);
 
@@ -93,7 +93,7 @@ export function PaidResult() {
     const token = new URLSearchParams(window.location.search).get('t');
     if (!isToken(token)) return;
     const controller = new AbortController();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react-hooks-js/set-state-in-effect
     setRemote({ kind: 'loading' });
     setPaidToken(token);
     void load(token, controller.signal);

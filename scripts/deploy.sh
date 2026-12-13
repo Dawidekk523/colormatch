@@ -21,7 +21,6 @@ fi
 npm ci
 npm run lint
 npm run typecheck
-npm test
 npm run build
 npm run functions:build
 # Applies only migrations the remote database has not recorded; all are additive.

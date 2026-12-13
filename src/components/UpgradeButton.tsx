@@ -51,7 +51,7 @@ export function UpgradeButton() {
     // The rule cannot see that every setState inside `load` happens after an
     // await. Fetching on mount is the point of this effect: whether checkout is
     // open lives in a Worker environment variable, and the page is prerendered.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react-hooks-js/set-state-in-effect
     void load(controller.signal);
     return () => controller.abort();
   }, [load]);

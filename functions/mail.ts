@@ -1,4 +1,4 @@
-import { AwsClient } from 'aws4fetch';
+import { signAwsRequest } from './_aws-sigv4';
 
 type Addressee = string | string[];
 
@@ -41,7 +41,7 @@ async function sendViaSes(env: Env, input: SendEmailInput): Promise<SendEmailRes
   const secretAccessKey = env.EMAIL_SES_SECRET_ACCESS_KEY;
   if (!accessKeyId || !secretAccessKey) return { sent: false, reason: 'ses-not-configured' };
 
-  const client = new AwsClient({ accessKeyId, secretAccessKey, service: 'ses', region });
+  const url = `https://email.${region}.amazonaws.com/v2/email/outbound-emails`;
   const body = {
     FromEmailAddress: input.from,
     Destination: { ToAddresses: list(input.to) },
@@ -59,14 +59,22 @@ async function sendViaSes(env: Env, input: SendEmailInput): Promise<SendEmailRes
   };
 
   try {
-    const response = await client.fetch(`https://email.${region}.amazonaws.com/v2/email/outbound-emails`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const payload = JSON.stringify(body);
+    // Keep the original SES retry policy for throttling and server errors.
+    let response: Response;
+    for (let attempt = 0; ; attempt++) {
+      const headers = await signAwsRequest({
+        accessKeyId, secretAccessKey, service: 'ses', region, url,
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: payload,
+      });
+      response = await fetch(url, { method: 'POST', headers, body: payload });
+      if (attempt === 10 || (response.status < 500 && response.status !== 429)) break;
+      await response.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, Math.random() * 50 * 2 ** attempt));
+    }
     if (response.ok) {
-      const payload = (await response.json().catch(() => ({}))) as { MessageId?: string };
-      return { sent: true, id: payload.MessageId };
+      const result = (await response.json().catch(() => ({}))) as { MessageId?: string };
+      return { sent: true, id: result.MessageId };
     }
     // A 4xx is SES telling us the message itself is wrong — a bad sender, an
     // unverified identity, a suppressed address. Retrying it through Resend

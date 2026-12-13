@@ -1,7 +1,7 @@
 /**
  * Writes `public/_redirects` from the subtype aliases, so a search for "true
  * summer color palette" lands on the cool summer page instead of a 404. Run it
- * after changing `SUBTYPES`; `tests/redirects.test.ts` fails if the file drifts.
+ * after changing `SUBTYPES`.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 

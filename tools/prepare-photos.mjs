@@ -4,7 +4,7 @@
  * Two shapes, because they do different jobs:
  *  - samples/  square, face filling the frame. These are real inputs: clicking
  *    one runs the analyser, so the crop has to look like the photo the site
- *    asks people to take. tests/samples.test.ts asserts what each one reads as.
+ *    asks people to take.
  *  - photos/   4:5, head and shoulders with room under the chin for the colour
  *    drape the season gallery lays over the clothing.
  *

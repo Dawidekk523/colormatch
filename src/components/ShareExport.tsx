@@ -84,7 +84,6 @@ export function ShareExport({ report }: Props) {
             type="button"
             className="tab"
             aria-pressed={orientation === option}
-            aria-selected={orientation === option}
             onClick={() => setOrientation(option)}
           >
             {option === 'portrait' ? 'Tall' : 'Wide'}

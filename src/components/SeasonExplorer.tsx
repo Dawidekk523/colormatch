@@ -36,6 +36,7 @@ export function SeasonExplorer({ initial = 'spring', heading }: Props) {
       <div
         className="tabs"
         role="tablist"
+        tabIndex={-1}
         aria-label="Color seasons"
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {

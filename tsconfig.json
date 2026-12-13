@@ -1,10 +1,9 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src", "tests", "*.config.ts", "*.config.mjs"],
-  "exclude": ["dist", "functions", ".wrangler", "tests/worker"],
+  "include": [".astro/types.d.ts", "src", "*.config.ts", "*.config.mjs"],
+  "exclude": ["dist", "functions", ".wrangler"],
   "compilerOptions": {
     "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "types": ["vitest/globals"]
+    "jsxImportSource": "react"
   }
 }

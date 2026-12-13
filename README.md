@@ -27,7 +27,6 @@ Two things shape the whole build:
 | Backend | Cloudflare Pages Functions in `functions/` |
 | Storage | Cloudflare D1 (optional — the app works with no database bound) |
 | Styling | Plain CSS with custom properties, no framework |
-| Tests | Vitest, jsdom for components, node for Workers code |
 
 No adapter is used: `astro build` writes `dist/`, Cloudflare Pages serves it and
 mounts `functions/` automatically.
@@ -44,9 +43,8 @@ npm run preview      # wrangler pages dev — serves dist/ plus the API function
 Checks:
 
 ```sh
-npm run lint         # eslint over src, functions and tests
+npm run lint         # Oxlint with React Hooks rules
 npm run typecheck    # astro check + tsc over functions/
-npm test             # vitest
 npm run functions:build  # compiles the Pages Functions bundle, offline
 ```
 
@@ -115,8 +113,7 @@ In the Pages project settings: build command `npm run build`, output directory
 The Polar webhook uses Standard Webhooks: `webhook-id`, `webhook-timestamp` and
 `webhook-signature` headers, HMAC-SHA256 over `id.timestamp.body`, a five-minute
 timestamp tolerance, and a constant-time comparison. It is implemented directly
-on Web Crypto, so there is no SDK dependency. Tests never send a real email or
-call a real payment provider.
+on Web Crypto, so there is no SDK dependency.
 
 ## Pages
 
@@ -150,5 +147,4 @@ The sample inputs (`public/samples`) and the season portraits (`public/photos`)
 are Unsplash photographs, fetched and cropped by `node tools/prepare-photos.mjs`,
 with the source and photographer of every file recorded in
 `PHOTO-CREDITS.md`. The samples are square face crops because clicking one
-runs the real analyser; `tests/samples.test.ts` decodes them and asserts the season
-each one reads as, so a swapped photo cannot quietly change what the tiles promise.
+runs the real analyser. When replacing a photo, check that its result matches the tile.

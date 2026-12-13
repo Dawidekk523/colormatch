@@ -63,7 +63,7 @@ export function Lookbook({ token }: Props) {
   }, [token]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react-hooks-js/set-state-in-effect
     void load();
   }, [load]);
 

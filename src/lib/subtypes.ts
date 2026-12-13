@@ -1,5 +1,5 @@
-import { hexToRgb, labChroma, rgbToLab } from './color';
-import { SEASONS, type SeasonId, type Swatch } from './seasons-data';
+import { hexToRgb, labChroma, rgbToLab } from './color.ts';
+import { SEASONS, type SeasonId, type Swatch } from './seasons-data.ts';
 
 /**
  * Which way a subtype leans away from its parent season. The twelve-season
@@ -193,7 +193,7 @@ export function subtypePalette(subtype: Subtype): { wear: Swatch[]; neutrals: Sw
   }
 
   const borrowed = subtype.neighbour
-    ? [...SEASONS[subtype.neighbour].wear.map(measure)]
+    ? SEASONS[subtype.neighbour].wear.map(measure)
         .sort((a, b) => score(b, subtype.lean) - score(a, subtype.lean))
         .slice(0, 3)
     : [];
