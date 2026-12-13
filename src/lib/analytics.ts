@@ -1,8 +1,8 @@
-import type { PostHog } from 'posthog-js';
+import { initPostHogLite, type PostHogLite } from './posthog-lite';
 
 /**
- * PostHog, shared project "Rosnące apki" (every event carries app=getcolormatch.com).
- * The SDK is imported once the page is idle and an event captured earlier waits
+ * PostHog, shared project "Rosnące apki" (every event carries app=getcolormatch.com),
+ * through the zero-dependency posthog-lite client. It starts once the page is idle and an event captured earlier waits
  * for the same promise, so it never costs first paint. Only the live host reports.
  * Events carry the season and the route taken, never the photo or anything read from it.
  */
@@ -12,7 +12,7 @@ const APP = 'getcolormatch.com';
 
 type Props = Record<string, string | number | boolean | null | undefined>;
 
-let posthogPromise: Promise<PostHog | null> | null = null;
+let posthogPromise: Promise<PostHogLite | null> | null = null;
 
 const idle = () =>
   new Promise<void>((resolve) => {
@@ -21,32 +21,25 @@ const idle = () =>
     else addEventListener('load', go, { once: true });
   });
 
-export function loadAnalytics(): Promise<PostHog | null> {
+export function loadAnalytics(): Promise<PostHogLite | null> {
   if (typeof window === 'undefined' || !/^(www\.)?getcolormatch\.com$/.test(location.hostname)) {
     return Promise.resolve(null);
   }
 
   posthogPromise ??= idle()
-    .then(() => import('posthog-js'))
-    .then(({ default: posthog }) => {
-      posthog.init(TOKEN, {
-        api_host: '/ev',
-        ui_host: 'https://eu.posthog.com',
-        defaults: '2026-06-25',
-        person_profiles: 'identified_only',
+    .then(() =>
+      initPostHogLite({
+        token: TOKEN,
+        apiHost: '/ev',
         persistence: 'localStorage',
-        capture_pageview: 'history_change',
-        capture_pageleave: true,
-        autocapture: false,
-        disable_session_recording: true,
-        disable_surveys: true,
-        before_send: (event) => {
-          if (event) event.properties.app = APP;
+        capturePageview: 'history_change',
+        capturePageleave: true,
+        beforeSend: (event) => {
+          event.properties.app = APP;
           return event;
         },
-      });
-      return posthog;
-    })
+      }),
+    )
     .catch(() => null);
 
   return posthogPromise;

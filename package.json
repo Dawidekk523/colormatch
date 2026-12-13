@@ -35,9 +35,5 @@
     "esbuild@0.28.2": true,
     "esbuild@0.28.1": true,
     "workerd@1.20260915.1": true
-  },
-  "dependencies": {
-    "@hugeicons/core-free-icons": "^4.3.3",
-    "posthog-js": "^1.438.2"
   }
 }
