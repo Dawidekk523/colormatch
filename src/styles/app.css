@@ -509,12 +509,6 @@
   margin-bottom: var(--space-3);
 }
 
-.analyzer__status {
-  margin: 0;
-  font-weight: 600;
-  color: var(--brand-strong);
-}
-
 .analyzer__preview-line {
   display: flex;
   align-items: center;

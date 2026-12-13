@@ -372,11 +372,6 @@ svg {
   background: #fff;
 }
 
-.panel--plain {
-  background: #fff;
-  border: 1px solid var(--line);
-}
-
 /* The class is repeated on purpose. `.stack > * + *` scores the same as a plain
    component class, and component rules are loaded later — so every list or
    widget that resets its own margin was silently dropping out of the stack. */
