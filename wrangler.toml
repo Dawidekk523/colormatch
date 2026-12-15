@@ -26,7 +26,9 @@ bucket_name = "colormatch-lookbook"
 ANALYSIS_DAILY_LIMIT = "50"
 RESULT_DAILY_LIMIT = "20"
 # The image model behind the lookbook, and how many pictures one purchase may
-# generate in total, including retries.
+# generate in total, including retries and remakes (four looks from up to four
+# photos), and how many one connection may start in a day.
 LOOKBOOK_MODEL = "gemini-nano-banana-2.1"
-LOOKBOOK_MAX_IMAGES = "8"
+LOOKBOOK_MAX_IMAGES = "16"
+LOOKBOOK_DAILY_IMAGES = "16"
 

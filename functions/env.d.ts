@@ -36,8 +36,10 @@ declare global {
     GEMINI_API_KEY?: string;
     /** Gemini image model id, e.g. `gemini-nano-banana-2.1`. */
     LOOKBOOK_MODEL?: string;
-    /** How many images one purchase may generate in total. */
+    /** How many images one purchase may generate in total, retries included. */
     LOOKBOOK_MAX_IMAGES?: string;
+    /** How many images one connection may generate per day, across reports. */
+    LOOKBOOK_DAILY_IMAGES?: string;
   }
 
   type PagesFn = PagesFunction<Env>;

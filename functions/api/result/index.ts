@@ -16,8 +16,31 @@ interface Body {
  */
 const MAX_CARD_BYTES = 8000;
 
+/**
+ * The swatch lists are what later reaches the lookbook's image prompt, so they
+ * are held to the shape the site itself produces: plain colour names and hex
+ * codes. A card that does not fit is not kept, and the bought report is then
+ * drawn from the palettes on the site instead.
+ */
+const isSwatchList = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.length <= 24 &&
+  value.every((item) => {
+    const swatch = item as { name?: unknown; hex?: unknown } | null;
+    return (
+      Boolean(swatch) &&
+      typeof swatch === 'object' &&
+      typeof swatch!.name === 'string' &&
+      /^[A-Za-z][A-Za-z '-]{0,39}$/.test(swatch!.name) &&
+      typeof swatch!.hex === 'string' &&
+      /^#[0-9a-f]{6}$/i.test(swatch!.hex)
+    );
+  });
+
 function cardJson(value: unknown): string | null {
   if (!value || typeof value !== 'object') return null;
+  const card = value as { wear?: unknown; neutrals?: unknown; avoid?: unknown };
+  if (![card.wear, card.neutrals, card.avoid].every(isSwatchList)) return null;
   const serialised = JSON.stringify(value);
   return serialised.length <= MAX_CARD_BYTES ? serialised : null;
 }

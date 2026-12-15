@@ -1,4 +1,4 @@
-import { consumeDailyBudget, json } from '../../_shared';
+import { consumeDailyBudget, json, refundDailyBudget } from '../../_shared';
 
 /**
  * The lookbook is the only thing on this site that sends a photograph
@@ -33,10 +33,51 @@ export const LOOKS: Look[] = [
 
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
 
+/**
+ * Pictures one purchase may start in total, retries and remakes included: four
+ * looks from up to four photos. Each one is a paid call to the image model, so
+ * this, not the daily ceiling, is what bounds what one sale can cost.
+ */
+const DEFAULT_MAX_IMAGES = 16;
+/** Pictures one connection may start in a day, across every report. */
+const DEFAULT_DAILY_IMAGES = 16;
+
+const limitOf = (value: string | undefined, fallback: number): number => {
+  const parsed = Number.parseInt(value ?? '', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+};
+
 interface Row {
   paid_at: string | null;
+  refunded_at: string | null;
   palette_json: string | null;
 }
+
+/**
+ * The image model is only handed formats it reads, recognised by their first
+ * bytes rather than by the label the browser put on the file.
+ */
+function photoType(head: Uint8Array): string | null {
+  const ascii = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to));
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return 'image/jpeg';
+  if (head[0] === 0x89 && ascii(1, 4) === 'PNG') return 'image/png';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+  if (ascii(4, 8) === 'ftyp') {
+    const brand = ascii(8, 12);
+    if (['heic', 'heix', 'hevc', 'heim', 'heis'].includes(brand)) return 'image/heic';
+    if (['mif1', 'msf1'].includes(brand)) return 'image/heif';
+  }
+  return null;
+}
+
+/**
+ * A colour name goes into the prompt, and the card it comes from was sent by
+ * the browser, so only a plain name like "Dusty Rose" is used. Anything else is
+ * dropped and the picture is described by its hex code alone.
+ */
+const SAFE_NAME = /^[A-Za-z][A-Za-z '-]{0,39}$/;
+const safeName = (value: unknown): string | null =>
+  typeof value === 'string' && SAFE_NAME.test(value.trim()) ? value.trim() : null;
 
 interface Swatch {
   name: string;
@@ -64,7 +105,8 @@ function swatchFor(paletteJson: string | null, lookId: string): Swatch | null {
   // The coat is the one garment people buy in a neutral, so it is drawn from
   // the neutrals; the rest carry the palette itself.
   const pool = lookId === 'coat' && neutrals.length ? neutrals : wear;
-  return pool.length ? (pool[index % pool.length] ?? null) : null;
+  const picked = pool.length ? (pool[index % pool.length] ?? null) : null;
+  return picked ? { name: safeName(picked.name) ?? '', hex: picked.hex } : null;
 }
 
 /**
@@ -73,8 +115,9 @@ function swatchFor(paletteJson: string | null, lookId: string): Swatch | null {
  * keep the face, the hair and the light, it returns the same one in a jumper.
  */
 function promptFor(look: Look, swatch: Swatch): string {
+  const colour = swatch.name ? `${swatch.name} (${swatch.hex.toUpperCase()})` : `the colour ${swatch.hex.toUpperCase()}`;
   return [
-    `Replace only the clothing in this photograph with ${look.garment} in ${swatch.name} (${swatch.hex.toUpperCase()}).`,
+    `Replace only the clothing in this photograph with ${look.garment} in ${colour}.`,
     'Keep the same person exactly as they are: the same face, skin tone, freckles, hair, hairline and expression, unretouched and unsmoothed.',
     'Keep the pose and the lighting of the original photograph, and the framing too — unless the clothing would barely be in shot, in which case pull back just far enough to show the shoulders and upper chest.',
     'The garment must be one flat colour with no pattern, no print and no logo.',
@@ -90,17 +133,17 @@ function promptFor(look: Look, swatch: Swatch): string {
 async function generate(
   apiKey: string,
   model: string,
-  photo: Blob,
+  bytes: Uint8Array,
+  mimeType: string,
   prompt: string,
 ): Promise<{ ok: true; png: ArrayBuffer } | { ok: false; reason: string; status: number }> {
-  const bytes = new Uint8Array(await photo.arrayBuffer());
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   const body = {
     contents: [
       {
         role: 'user',
-        parts: [{ inlineData: { mimeType: photo.type || 'image/jpeg', data: btoa(binary) } }, { text: prompt }],
+        parts: [{ inlineData: { mimeType, data: btoa(binary) } }, { text: prompt }],
       },
     ],
     generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } },
@@ -135,9 +178,14 @@ async function generate(
     return { ok: false, status: response.status === 400 ? 422 : 502, reason: 'model' };
   }
 
-  const payload = (await response.json()) as {
+  let payload: {
     candidates?: { finishReason?: string; content?: { parts?: { inlineData?: { data?: string } }[] } }[];
   };
+  try {
+    payload = (await response.json()) as typeof payload;
+  } catch {
+    return { ok: false, status: 502, reason: 'empty' };
+  }
   const candidate = payload.candidates?.[0];
   const b64 = candidate?.content?.parts?.find((part) => part.inlineData?.data)?.inlineData?.data;
   // No picture with a safety finish is the model declining the photo.
@@ -151,6 +199,13 @@ async function generate(
   return { ok: true, png: out.buffer };
 }
 
+/**
+ * The picture's address changes whenever it is made again, so a browser that
+ * cached the previous one (it is cached for a day) fetches the new one.
+ */
+const pictureSrc = (token: string, lookId: string, made: string): string =>
+  `/api/lookbook/${token}/${lookId}?v=${encodeURIComponent(made.replace(/\D/g, ''))}`;
+
 /** Says whether the feature is switched on at all, and what has been made. */
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   const token = new URL(request.url).searchParams.get('token');
@@ -159,10 +214,10 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!isToken(token)) return json({ available: true, looks: [] });
 
   const made = await env.DB!.prepare(
-    'SELECT look_id, label, hex FROM lookbook_images WHERE token = ? ORDER BY created_at',
+    'SELECT look_id, label, hex, created_at FROM lookbook_images WHERE token = ? ORDER BY created_at',
   )
     .bind(token)
-    .all<{ look_id: string; label: string; hex: string }>();
+    .all<{ look_id: string; label: string; hex: string; created_at: string }>();
 
   return json({
     available: true,
@@ -171,7 +226,7 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
       id: row.look_id,
       label: row.label,
       hex: row.hex,
-      src: `/api/lookbook/${token}/${row.look_id}`,
+      src: pictureSrc(token, row.look_id, row.created_at),
     })),
   });
 };
@@ -200,16 +255,26 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!(photo instanceof File) || photo.size === 0) return json({ error: 'A photo is required.' }, 400);
   if (photo.size > MAX_PHOTO_BYTES) return json({ error: 'That photo is too large to send.' }, 413);
 
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const mimeType = photoType(bytes.subarray(0, 16));
+  if (!mimeType) {
+    return json({ error: 'That photo is in a format the image service cannot read. A JPEG or PNG works.' }, 415);
+  }
+
+  const cap = limitOf(env.LOOKBOOK_MAX_IMAGES, DEFAULT_MAX_IMAGES);
+  const daily = limitOf(env.LOOKBOOK_DAILY_IMAGES, DEFAULT_DAILY_IMAGES);
+
   // Every ceiling in front of the paid image call lives in D1. If D1 cannot
   // answer, the request is refused (fail closed) rather than let through
   // unmetered to the image model.
   let swatch: Swatch;
+  let budgetTaken = false;
   try {
-    const row = await env.DB.prepare('SELECT paid_at, palette_json FROM results WHERE token = ?')
+    const row = await env.DB.prepare('SELECT paid_at, refunded_at, palette_json FROM results WHERE token = ?')
       .bind(token)
       .first<Row>();
     if (!row) return json({ error: 'Unknown result.' }, 404);
-    if (!row.paid_at) return json({ error: 'This report has not been paid for.' }, 402);
+    if (!row.paid_at || row.refunded_at) return json({ error: 'This report has not been paid for.' }, 402);
 
     const found = swatchFor(row.palette_json, look.id);
     if (!found) return json({ error: 'This report has no palette to dress you in.' }, 409);
@@ -217,13 +282,22 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
     // Two ceilings: what one purchase may spend, and what one address may start
     // in a day. The first is about cost, the second about someone else's cost.
-    const cap = Number.parseInt(env.LOOKBOOK_MAX_IMAGES ?? '8', 10) || 8;
-    const made = await env.DB.prepare('SELECT COUNT(*) AS n FROM lookbook_images WHERE token = ?')
-      .bind(token)
-      .first<{ n: number }>();
-    if ((made?.n ?? 0) >= cap) return json({ error: 'This report has used all of its pictures.' }, 429);
-    if (!(await consumeDailyBudget(env.DB, request, 'lookbook', cap))) {
+    // Each is checked and counted in one statement, so parallel requests cannot
+    // slip past either.
+    if (!(await consumeDailyBudget(env.DB, request, 'lookbook', daily))) {
       return json({ error: 'Too many pictures from this connection today.' }, 429);
+    }
+    budgetTaken = true;
+    const counted = await env.DB.prepare(
+      `UPDATE results SET lookbook_generated = lookbook_generated + 1
+       WHERE token = ? AND paid_at IS NOT NULL AND refunded_at IS NULL AND lookbook_generated < ?
+       RETURNING lookbook_generated`,
+    )
+      .bind(token, cap)
+      .first<{ lookbook_generated: number }>();
+    if (!counted) {
+      await refundDailyBudget(env.DB, request, 'lookbook');
+      return json({ error: 'This report has used all of its pictures.' }, 429);
     }
 
     await env.DB.prepare(
@@ -233,17 +307,34 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       .run();
   } catch (error) {
     console.error('lookbook: storage unavailable before generation', (error as Error)?.name);
+    if (budgetTaken) await refundDailyBudget(env.DB, request, 'lookbook').catch(() => undefined);
     return json({ error: 'The lookbook is busy just now. Please try again in a moment.' }, 503, { 'retry-after': '30' });
   }
+
+  const db = env.DB;
+  /** A picture that did not come back is not charged to the buyer's allowance or the day's. */
+  const giveBack = async () => {
+    try {
+      await db
+        .prepare('UPDATE results SET lookbook_generated = lookbook_generated - 1 WHERE token = ? AND lookbook_generated > 0')
+        .bind(token)
+        .run();
+      await refundDailyBudget(db, request, 'lookbook');
+    } catch {
+      // The allowance is generous enough to absorb a lost unit.
+    }
+  };
 
   const result = await generate(
     env.GEMINI_API_KEY,
     env.LOOKBOOK_MODEL ?? 'gemini-nano-banana-2.1',
-    photo,
+    bytes,
+    mimeType,
     promptFor(look, swatch),
   );
 
   if (!result.ok) {
+    await giveBack();
     const message =
       result.reason === 'timeout'
         ? 'The picture took too long to come back. Please try again.'
@@ -254,16 +345,27 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   }
 
   const key = `${token}/${look.id}.png`;
-  await env.LOOKBOOK.put(key, result.png, { httpMetadata: { contentType: 'image/png' } });
-  await env.DB.prepare(
-    `INSERT INTO lookbook_images (token, look_id, object_key, label, hex) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(token, look_id) DO UPDATE SET object_key = excluded.object_key, created_at = datetime('now')`,
-  )
-    .bind(token, look.id, key, look.label, swatch.hex)
-    .run();
+  let made: string;
+  try {
+    await env.LOOKBOOK.put(key, result.png, { httpMetadata: { contentType: 'image/png' } });
+    const stored = await db
+      .prepare(
+        `INSERT INTO lookbook_images (token, look_id, object_key, label, hex) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(token, look_id) DO UPDATE SET object_key = excluded.object_key, hex = excluded.hex,
+           created_at = datetime('now')
+         RETURNING created_at`,
+      )
+      .bind(token, look.id, key, look.label, swatch.hex)
+      .first<{ created_at: string }>();
+    made = stored?.created_at ?? String(Date.now());
+  } catch (error) {
+    console.error('lookbook: storage unavailable after generation', (error as Error)?.name);
+    await giveBack();
+    return json({ error: 'The picture was made but could not be saved. Please try again.' }, 503);
+  }
 
   return json({
-    look: { id: look.id, label: look.label, hex: swatch.hex, src: `/api/lookbook/${token}/${look.id}` },
+    look: { id: look.id, label: look.label, hex: swatch.hex, src: pictureSrc(token, look.id, made) },
   });
 };
 
