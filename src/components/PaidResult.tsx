@@ -32,12 +32,12 @@ const PREVIEW_SEASONS: SeasonId[] = ['spring', 'summer', 'autumn', 'winter'];
 
 /**
  * `?preview=summer` draws the bought report from sample figures without a
- * payment. It exists so the page can be looked at while it is being built and
- * changed; it unlocks nothing private, because a report is computed in the
- * browser from a reading that browser already has.
+ * payment, so the page can be looked at while it is being built. It works on a
+ * development server only: on the live site it would hand out the paid report
+ * for free.
  */
 function previewSeason(local: SeasonId | null): SeasonId | null {
-  if (typeof window === 'undefined') return null;
+  if (!import.meta.env.DEV || typeof window === 'undefined') return null;
   const value = new URLSearchParams(window.location.search).get('preview');
   if (!value) return null;
   // Without a named season the preview follows whatever this browser last
