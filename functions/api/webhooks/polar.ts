@@ -56,8 +56,8 @@ function isPaid(type: string, data: Record<string, unknown>): boolean {
  */
 async function capturePurchase(data: Record<string, unknown>, row: ResultRow): Promise<void> {
   const cents = [data.total_amount, data.net_amount, data.amount].find((v) => typeof v === 'number') as number | undefined;
-  const visitor =
-    str(record(data.metadata)?.visitor) ?? str(record(record(data.checkout)?.metadata)?.visitor) ?? row.token;
+  const meta = (key: string) => str(record(data.metadata)?.[key]) ?? str(record(record(data.checkout)?.metadata)?.[key]);
+  const visitor = meta('visitor') ?? row.token;
   try {
     await fetch('https://eu.i.posthog.com/i/v0/e/', {
       method: 'POST',
@@ -75,6 +75,7 @@ async function capturePurchase(data: Record<string, unknown>, row: ResultRow): P
           order_id: str(data.id),
           billing_reason: str(data.billing_reason) ?? 'purchase',
           season: row.season,
+          variant: meta('variant') ?? null,
         },
       }),
     });

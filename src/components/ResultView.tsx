@@ -1,7 +1,12 @@
 import { buildReport, type ResultMetrics } from '../lib/report';
 import { SEASONS, UNDERTONE_LABEL, type SeasonId, type Undertone } from '../lib/seasons-data';
+import { FreeCard } from './FreeCard';
+import { Icon } from './Icon';
 import { ReportTeaser } from './ReportTeaser';
 import { Swatches } from './Swatches';
+
+/** How many of the season's colors the free result names. */
+export const FREE_COLOR_COUNT = 6;
 
 interface Props {
   season: SeasonId;
@@ -56,7 +61,7 @@ export function ResultView({
         </div>
       ) : null}
 
-      <div className="result__head" style={{ borderColor: data.accent }}>
+      <div className="result__head">
         <Heading className="result__season">{data.name}</Heading>
         <p className="lede">{data.tagline}. {data.description}</p>
         <dl className="result__facts">
@@ -76,35 +81,31 @@ export function ResultView({
       </div>
 
       <Swatches
-        title={`Colors to wear: ${data.name}`}
+        title={`Your ${FREE_COLOR_COUNT} best colors: ${data.name}`}
         description="These are the colors that usually work best near your face — tops, scarves, glasses and lipstick."
-        swatches={data.wear}
-      />
-
-      <Swatches
-        title="Your best neutrals"
-        description="Everyday colors for coats, trousers and bags that go with everything above."
-        swatches={data.neutrals}
-      />
-
-      <Swatches
-        title="Colors to be careful with"
-        description={data.avoidReason}
-        swatches={data.avoid}
-        tone="avoid"
+        swatches={data.wear.slice(0, FREE_COLOR_COUNT)}
       />
 
       <section className="stack">
-        <h3>Three things to try this week</h3>
+        <h3>Two things to try this week</h3>
         <ul className="tips">
-          {data.tips.map((tip) => (
+          {data.tips.slice(0, 2).map((tip) => (
             <li key={tip}>{tip}</li>
           ))}
         </ul>
       </section>
 
       {showTeaser ? (
-        <ReportTeaser report={buildReport({ season, undertone, source, confidence, metrics })} />
+        <>
+          <LockedPalette
+            more={data.wear.length - FREE_COLOR_COUNT}
+            neutrals={data.neutrals.length}
+            avoid={data.avoid.length}
+            hexes={[...data.wear.slice(FREE_COLOR_COUNT), ...data.neutrals, ...data.avoid].map((s) => s.hex)}
+          />
+          <ReportTeaser report={buildReport({ season, undertone, source, confidence, metrics })} />
+          <FreeCard season={season} />
+        </>
       ) : null}
 
       {onRestart ? (
@@ -123,5 +124,36 @@ export function ResultView({
 
 
     </div>
+  );
+}
+
+/**
+ * The rest of this visitor's palette, shown as what it is: there, theirs, and
+ * not yet opened. The chips carry the real colors under a blur; the names and
+ * codes are not on the page at all until the report is bought.
+ */
+function LockedPalette({ more, neutrals, avoid, hexes }: { more: number; neutrals: number; avoid: number; hexes: string[] }) {
+  const groups = [
+    { label: `${more} more colors to wear`, from: 0, count: more },
+    { label: `${neutrals} best neutrals`, from: more, count: neutrals },
+    { label: `${avoid} colors to be careful with`, from: more + neutrals, count: avoid },
+  ];
+  return (
+    <section className="locked stack" aria-label="The rest of your palette, in the full report">
+      <h3>The rest of your palette</h3>
+      {groups.map((group) => (
+        <div key={group.label} className="locked__group">
+          <p className="locked__label">
+            <Icon name="locked" size={18} />
+            {group.label}
+          </p>
+          <ul className="locked__chips" aria-hidden="true">
+            {hexes.slice(group.from, group.from + group.count).map((hex, index) => (
+              <li key={`${hex}-${index}`} style={{ background: hex }} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }

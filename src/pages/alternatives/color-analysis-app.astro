@@ -6,7 +6,8 @@ import UploadCta from '../../components/UploadCta.astro';
 import { Analyzer } from '../../components/Analyzer';
 import { RIVALS_CHECKED, RIVALS_CHECKED_ISO, colormatchApp } from '../../lib/rivals';
 
-const cardPrice = import.meta.env.PUBLIC_CARD_PRICE ?? '$9.99';
+import { CARD_PRICE } from '../../lib/price';
+const cardPrice = CARD_PRICE;
 
 const faq = [
   {
@@ -27,7 +28,7 @@ const faq = [
   {
     question: 'What season am I? Is there a free color analysis quiz?',
     answer:
-      'The colormatch quiz is seven questions about your veins, jewellery, hair and eyes, takes about ninety seconds and shows the result at once, free and with no email. It gives one of the four seasons with ten colors to wear, four neutrals and five to avoid.',
+      'The colormatch quiz is seven questions about your veins, jewellery, hair and eyes, takes about ninety seconds and shows the result at once, free and with no email. It gives one of the four seasons with your six best colors, each with a hex code.',
   },
   {
     question: 'What is the best free seasonal color analysis app?',
@@ -91,7 +92,7 @@ const faq = [
         <div class="stack">
           <h3>colormatch</h3>
           <p>
-            Free season, undertone, ten colors, four neutrals and five to avoid, each with a name and a hex code — from
+            Free season, undertone and your six best colors, each with a name and a hex code — from
             a photo read inside your browser or from <a href="/color-analysis-quiz/">seven questions</a>. No email, no
             account. The full report with your twelve-season subtype and every color measured is an optional{' '}
             {cardPrice}, paid once.

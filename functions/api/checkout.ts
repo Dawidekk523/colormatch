@@ -4,6 +4,8 @@ interface Body {
   token?: unknown;
   /** The visitor's anonymous analytics id, carried to the webhook so the purchase joins their funnel. */
   visitor?: unknown;
+  /** Which paywall the checkout came from, carried to the purchase event. */
+  variant?: unknown;
 }
 
 const isToken = (value: unknown): value is string =>
@@ -50,6 +52,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const token = body.token;
   const visitor =
     typeof body.visitor === 'string' && /^[\w.$:-]{1,80}$/.test(body.visitor) ? body.visitor : null;
+  const variant = typeof body.variant === 'string' && /^[\w.-]{1,40}$/.test(body.variant) ? body.variant : null;
   const existing = await env.DB.prepare('SELECT token FROM results WHERE token = ?')
     .bind(token)
     .first<{ token: string }>();
@@ -71,7 +74,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       body: JSON.stringify({
         products: [env.POLAR_PRODUCT_ID],
         success_url: successUrl,
-        metadata: { token, ...(visitor ? { visitor } : {}) },
+        metadata: { token, ...(visitor ? { visitor } : {}), ...(variant ? { variant } : {}) },
       }),
     });
     if (!response.ok) return json({ available: false, reason: 'checkout-provider-error' }, 502);

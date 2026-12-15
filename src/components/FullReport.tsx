@@ -195,7 +195,7 @@ export function FullReport({ report, token }: Props) {
 
   return (
     <article className="report stack-lg" data-season={report.season}>
-      <header className="report__head" style={{ borderColor: report.accent }}>
+      <header className="report__head">
         <h2 className="report__season">{report.seasonName}</h2>
         <p className="lede">
           {report.subtype.name} — {report.tagline.toLowerCase()}. {report.description}

@@ -386,52 +386,39 @@ export function buildReport(input: ReportInput): FullReportData {
 }
 
 /**
- * The free result and the bought one are the same report, stopped at different
- * points. Saying so plainly — with the real count of what is there and what is
- * not — is both fairer and more persuasive than a vague "premium" label.
+ * What the full report adds to the free result, in the order the paywall lists
+ * it: the lookbook first, because it is the one thing nobody can work out for
+ * themselves, then the rest of the palette and the reading behind it.
  */
-export const FREE_SECTION_COUNT = 5;
-export const REPORT_SECTION_COUNT = 14;
-
 export const REPORT_EXTRAS: { title: string; detail: string; icon: IconName }[] = [
   {
-    icon: 'measurements',
-    title: 'Your three measurements',
-    detail: 'How warm, how light, how clear — each scored.',
+    icon: 'picture',
+    title: 'An AI lookbook of you',
+    detail: 'Four pictures of you wearing your own colors, made from one photo you choose.',
   },
   {
     icon: 'subtype',
     title: 'Your subtype of the twelve',
-    detail: 'Which Summer, Spring, Autumn or Winter, with its own ten shades.',
-  },
-  {
-    icon: 'seasonFit',
-    title: 'A score for all four seasons',
-    detail: 'Whether this was decisive or a near thing.',
-  },
-  {
-    icon: 'reading',
-    title: 'The reading behind it',
-    detail: 'The angles your photo gave, or the points your answers scored.',
+    detail: 'Which kind of your season you are, with its own ten shades.',
   },
   {
     icon: 'colors',
-    title: 'Every color measured',
-    detail: 'Hex, RGB, lightness and intensity for all nineteen.',
+    title: 'Your whole palette',
+    detail: 'All ten colors, four neutrals and five to be careful with — named, coded and measured.',
   },
   {
     icon: 'wardrobe',
-    title: 'Metals, whites, denim, lips',
-    detail: 'The six decisions that come up every time you shop.',
+    title: 'A shopping guide',
+    detail: 'Metals, whites, denim, lipstick, prints and hair color, decided for you.',
   },
   {
-    icon: 'picture',
-    title: 'A picture to keep',
-    detail: 'The palette as a PNG, tall or wide, and a printable page.',
+    icon: 'measurements',
+    title: 'Your three measurements',
+    detail: 'How warm, how light, how clear — each scored, with all four seasons ranked.',
   },
   {
-    icon: 'subtype',
-    title: 'A lookbook of you',
-    detail: 'Four pictures of you wearing your own colors, if you ask for them.',
+    icon: 'download',
+    title: 'An HD palette card',
+    detail: 'Every color on one picture, tall or wide, and a printable page.',
   },
 ];

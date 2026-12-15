@@ -1,140 +1,45 @@
-import { buildReport, FREE_SECTION_COUNT, REPORT_SECTION_COUNT, REPORT_EXTRAS, type FullReportData } from '../lib/report';
+import { REPORT_EXTRAS, type FullReportData } from '../lib/report';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { track } from '../lib/analytics';
-import { openCheckout } from '../lib/checkout';
+import { CHECKOUT_VARIANT, openCheckout } from '../lib/checkout';
+import { CARD_PRICE } from '../lib/price';
 import { getResultSnapshot, readResult } from '../lib/result-storage';
+import { SUBTYPES_BY_PARENT } from '../lib/subtypes';
 import { Icon } from './Icon';
-
-const PRICE = import.meta.env.PUBLIC_CARD_PRICE ?? '$9.99';
 
 /**
  * On a development machine the button opens the report itself, so the paid page
  * can be looked at while it is being built. Everywhere else it opens checkout
  * straight from the result; the pricing page is the fallback when that fails or
- * JavaScript is off, and it explains a plan that is not open yet.
+ * JavaScript is off.
  */
 const FULL_REPORT_HREF = import.meta.env.DEV ? '/result/?preview=1' : '/pricing/';
 
 /**
- * A worked example, not this visitor's reading: a soft summer with a decisive
- * cool undertone. Showing real figures from a different person is the honest
- * way to show what the report looks like — covering up their own numbers only
- * proves that something is hidden, not that it is worth having.
+ * The lookbook, shown with a worked example rather than described: one
+ * photograph and the four pictures that come back. These are generated pictures
+ * of a made-up person with soft summer coloring, and the page says so.
  */
-const EXAMPLE = buildReport({
-  season: 'summer',
-  undertone: 'cool',
-  source: 'photo',
-  confidence: 0.78,
-  metrics: { warm: -62, light: 54, clear: -41, hueAngle: 45.7, ita: 41.5, contrast: 34.8, coverage: 0.42 },
-});
+const LOOKS = [
+  { src: '/lookbook-example/knit.webp', label: 'Everyday knit', color: 'Dusty rose' },
+  { src: '/lookbook-example/shirt.webp', label: 'Shirt for work', color: 'Slate blue' },
+  { src: '/lookbook-example/coat.webp', label: 'Coat over a top', color: 'Gray navy' },
+  { src: '/lookbook-example/scarf.webp', label: 'Scarf at the neck', color: 'Lavender' },
+];
 
 interface Props {
   report: FullReportData;
 }
 
-function Meters() {
-  return (
-    <div className="peek__meters">
-      {EXAMPLE.axes.map((axis) => {
-        const side = axis.value < 0 ? axis.leftLabel : axis.rightLabel;
-        return (
-          <div key={axis.id}>
-            <span className="peek__line">
-              <strong>{axis.label}</strong>
-              <span className="num">
-                {side} {Math.abs(axis.value)}
-              </span>
-            </span>
-            <span className="peek__track">
-              <span className="peek__marker" style={{ left: `${(axis.value + 100) / 2}%` }} />
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function Scores() {
-  const top = EXAMPLE.matches[0]?.percent ?? 1;
-  return (
-    <ul className="peek__bars">
-      {EXAMPLE.matches.map((match) => (
-        <li key={match.season}>
-          <span>{match.name}</span>
-          <span className="peek__bar">
-            <span style={{ width: `${(match.percent / top) * 100}%`, background: match.accent }} />
-          </span>
-          <span className="num">{match.percent}%</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Measured() {
-  return (
-    <ul className="peek__swatches">
-      {EXAMPLE.wear.slice(0, 4).map((swatch) => (
-        <li key={swatch.hex}>
-          <span className="peek__chip" style={{ background: swatch.hex }} />
-          <span>
-            {swatch.name}
-            <em>{swatch.hex.toUpperCase()}</em>
-          </span>
-          <span className="num">
-            {swatch.lightness} / {swatch.chroma}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The palette against the shades to avoid, on lightness and intensity. */
-function Map() {
-  const x = (chroma: number) => 6 + (Math.min(chroma, 110) / 110) * 88;
-  const y = (lightness: number) => 54 - (Math.min(lightness, 100) / 100) * 48;
-  return (
-    <svg className="peek__map" viewBox="0 0 100 60" role="img" aria-label="Example palette chart">
-      {[0, 50, 100].map((tick) => (
-        <line key={tick} x1={6} x2={94} y1={y(tick)} y2={y(tick)} stroke="rgba(21,22,26,0.1)" strokeWidth={0.3} />
-      ))}
-      {EXAMPLE.avoid.map((swatch) => (
-        <circle
-          key={swatch.hex}
-          cx={x(swatch.chroma)}
-          cy={y(swatch.lightness)}
-          r={2}
-          fill="none"
-          stroke={swatch.hex}
-          strokeWidth={0.8}
-          strokeDasharray="1.2 1.2"
-        />
-      ))}
-      {EXAMPLE.wear.map((swatch) => (
-        <circle key={swatch.hex} cx={x(swatch.chroma)} cy={y(swatch.lightness)} r={2.6} fill={swatch.hex} />
-      ))}
-    </svg>
-  );
-}
-
-const CARDS = [
-  { title: 'Three measurements, scored', note: 'Where the reading landed on each axis.', body: <Meters /> },
-  { title: 'All four seasons scored', note: 'How near the runners-up came.', body: <Scores /> },
-  { title: 'Every color measured', note: 'Name, code, lightness and intensity.', body: <Measured /> },
-  { title: 'Your palette, charted', note: 'Your shades against the ones to avoid.', body: <Map /> },
-];
-
 /**
- * The free result is the first part of one report, so this block shows what the
- * rest looks like: four cards of real figures from a worked example, on a rail
- * you swipe on a phone and a grid on a wide screen.
+ * The paywall under the free result. It leads with the one thing this visitor
+ * does not know yet — which of the three kinds of their season they are — then
+ * shows the lookbook, the part nobody can work out for themselves.
  */
 export function ReportTeaser({ report }: Props) {
   const [opening, setOpening] = useState(false);
   const paywallRef = useRef<HTMLElement>(null);
+  const siblings = SUBTYPES_BY_PARENT[report.season];
 
   // Counted once, when the paywall actually scrolls into view.
   useEffect(() => {
@@ -142,7 +47,7 @@ export function ReportTeaser({ report }: Props) {
     if (!node || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
-      track('upgrade_prompt_viewed', { reason: 'result' });
+      track('upgrade_prompt_viewed', { reason: 'result', price: CARD_PRICE, variant: CHECKOUT_VARIANT });
       observer.disconnect();
     });
     observer.observe(node);
@@ -160,51 +65,82 @@ export function ReportTeaser({ report }: Props) {
     );
   };
 
-  const remaining = REPORT_SECTION_COUNT - FREE_SECTION_COUNT;
+  const cta = (
+    <a className="btn btn--primary btn--block" href={FULL_REPORT_HREF} onClick={unlock} aria-busy={opening}>
+      {opening ? 'Opening checkout…' : `Unlock my full report — ${import.meta.env.DEV ? 'preview' : CARD_PRICE}`}
+    </a>
+  );
 
   return (
-    <section className="paywall" aria-labelledby="paywall-heading" ref={paywallRef}>
-      <p className="paywall__step">
-        <span className="paywall__bar" aria-hidden="true">
-          <span
-            className="paywall__bar-fill"
-            style={{ width: `${(FREE_SECTION_COUNT / REPORT_SECTION_COUNT) * 100}%` }}
-          />
-        </span>
-        Part {FREE_SECTION_COUNT} of {REPORT_SECTION_COUNT}
-      </p>
-
-      <h2 id="paywall-heading">The other {remaining} parts of your {report.seasonName} report</h2>
-      <p className="paywall__lede">
-        Here is what they look like, from a worked example — a cool, soft summer. Yours would carry your own
-        figures.
-      </p>
-
-      <div className="peek" role="group" aria-label="Examples from the full report">
-        {CARDS.map((card) => (
-          <article key={card.title} className="peek__card">
-            <p className="peek__tag">Example</p>
-            <h3>{card.title}</h3>
-            {card.body}
-            <p className="peek__note">{card.note}</p>
-          </article>
-        ))}
+    <section className="paywall stack-lg" aria-labelledby="paywall-heading" ref={paywallRef}>
+      <div className="subtype-lock stack">
+        <p className="paywall__kicker">Your subtype</p>
+        <h2 id="paywall-heading">
+          You're a {report.seasonName}. Unlock which of the 3 {report.seasonName} subtypes fits you.
+        </h2>
+        <p className="paywall__lede">
+          Twelve-season analysis splits every season in three. Your reading already points to one of them — the
+          full report names it and gives it its own ten shades.
+        </p>
+        <ul className="subtype-lock__list" aria-label={`The three kinds of ${report.seasonName.toLowerCase()}`}>
+          {siblings.map((subtype) => (
+            <li key={subtype.id}>
+              <span className="subtype-lock__name">{subtype.name}</span>
+              <span className="subtype-lock__mark">
+                <Icon name="locked" size={18} />
+                <span className="visually-hidden">Locked</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <ul className="paywall__list">
-        {REPORT_EXTRAS.map((extra) => (
-          <li key={extra.title}>
-            <Icon name={extra.icon} size={20} />
-            <strong>{extra.title}</strong>
-            <span>{extra.detail}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="lookbook-peek stack">
+        <p className="paywall__kicker">AI lookbook</p>
+        <h3>See yourself in your colors before you buy anything</h3>
+        <p>
+          Send one photo and get four pictures of you wearing shades from your own palette — a knit, a work shirt, a
+          coat and a scarf.
+        </p>
+        <div className="lookbook-peek__row">
+          <figure className="lookbook-peek__before">
+            <img src="/lookbook-example/before.webp" alt="Example: a woman in a mustard t-shirt, before" width={400} height={400} loading="lazy" decoding="async" />
+            <figcaption>Your photo</figcaption>
+          </figure>
+          <span className="lookbook-peek__arrow" aria-hidden="true">
+            →
+          </span>
+          <ul className="lookbook-peek__grid">
+            {LOOKS.map((look) => (
+              <li key={look.src}>
+                <figure>
+                  <img src={look.src} alt={`The same woman in a ${look.color.toLowerCase()} ${look.label.toLowerCase()}`} width={400} height={400} loading="lazy" decoding="async" />
+                  <figcaption>{look.color}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="note">Example with generated pictures of a soft summer. Yours are made from your own photo and palette.</p>
+      </div>
 
-      <a className="btn btn--primary btn--block" href={FULL_REPORT_HREF} onClick={unlock} aria-busy={opening}>
-        {opening ? 'Opening checkout…' : `Unlock the full report — ${import.meta.env.DEV ? 'preview' : PRICE}`}
-      </a>
-      <p className="note paywall__small">One payment. No subscription, no account.</p>
+      <div className="stack">
+        <h3>Everything in the full report</h3>
+        <ul className="paywall__list">
+          {REPORT_EXTRAS.map((extra) => (
+            <li key={extra.title}>
+              <Icon name={extra.icon} size={20} />
+              <strong>{extra.title}</strong>
+              <span>{extra.detail}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="stack">
+        {cta}
+        <p className="note paywall__small">One payment of {CARD_PRICE}. No subscription, no account.</p>
+      </div>
     </section>
   );
 }

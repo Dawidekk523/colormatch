@@ -4,7 +4,8 @@ import Faq from '../components/Faq.astro';
 import { Analyzer } from '../components/Analyzer';
 import { RIVALS_CHECKED, RIVALS_CHECKED_ISO } from '../lib/rivals';
 
-const cardPrice = import.meta.env.PUBLIC_CARD_PRICE ?? '$9.99';
+import { CARD_PRICE } from '../lib/price';
+const cardPrice = CARD_PRICE;
 
 const faq = [
   {
@@ -15,7 +16,7 @@ const faq = [
   {
     question: 'Is it really free?',
     answer:
-      'Your season, your undertone, ten colors to wear, four neutrals and the shades to be careful with are free, with no sign-up. The only paid thing is the full report — your measurements, your subtype, every color measured and a picture to share — and the free result stands on its own without it.',
+      'Your season, your undertone and your six best colors are free, with no sign-up. The only paid thing is the full report — an AI lookbook of you in your colors, your subtype, the rest of your palette, a shopping guide and an HD card — and the free result stands on its own without it.',
   },
   {
     question: 'Where does my photo go?',
@@ -71,7 +72,7 @@ const appSchema = [
           your undertone and a palette you can take shopping — free, with no account.
         </p>
         <p class="hero__aside">
-          colormatch gives one of four seasons, ten colors, four neutrals and five to avoid, each with a hex
+          colormatch gives one of four seasons and your six best colors, each with a hex
           code, read on your device without uploading the photo. The optional full report is {cardPrice}, paid
           once. Updated <time
             datetime={RIVALS_CHECKED_ISO}>{RIVALS_CHECKED}</time
@@ -113,8 +114,9 @@ const appSchema = [
         <li>
           <h3>You get a palette</h3>
           <p>
-            A season, a likely undertone, ten colors to wear near your face, four everyday neutrals and
-            the shades that tend to work against you — with an honest note about how close the call was.
+            A season, a likely undertone and the six colors that work best near your face — with an honest note
+            about how close the call was. The full report adds the rest of the palette and the shades that tend to
+            work against you.
           </p>
         </li>
       </ol>

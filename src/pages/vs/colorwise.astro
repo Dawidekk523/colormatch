@@ -6,7 +6,8 @@ import UploadCta from '../../components/UploadCta.astro';
 import { Analyzer } from '../../components/Analyzer';
 import { colormatchApp } from '../../lib/rivals';
 
-const cardPrice = import.meta.env.PUBLIC_CARD_PRICE ?? '$9.99';
+import { CARD_PRICE } from '../../lib/price';
+const cardPrice = CARD_PRICE;
 
 const faq = [
   {

@@ -6,7 +6,8 @@ import UploadCta from '../../components/UploadCta.astro';
 import { Analyzer } from '../../components/Analyzer';
 import { RIVALS_CHECKED, RIVALS_CHECKED_ISO, colormatchApp } from '../../lib/rivals';
 
-const cardPrice = import.meta.env.PUBLIC_CARD_PRICE ?? '$9.99';
+import { CARD_PRICE } from '../../lib/price';
+const cardPrice = CARD_PRICE;
 
 const faq = [
   {
@@ -17,7 +18,7 @@ const faq = [
   {
     question: 'Where can I get a free color analysis from a photo online?',
     answer:
-      'colormatch and Colorwise both give a full result from a photo for free, in the browser, with no sign-up. colormatch measures the photo by itself and gives one of four seasons with ten colors, four neutrals and five to avoid, all with hex codes. Colorwise has you pick your colors on the photo and gives one of twelve seasons.',
+      'colormatch and Colorwise both give a full result from a photo for free, in the browser, with no sign-up. colormatch measures the photo by itself and gives one of four seasons with your six best colors, all with hex codes. Colorwise has you pick your colors on the photo and gives one of twelve seasons.',
   },
   {
     question: 'What is the best free seasonal color analysis app?',
@@ -93,8 +94,7 @@ const faq = [
           <p>
             Pick it if you want the photo read for you. It finds the skin in the middle of the picture, leaves out the
             background, hair and clothes, and measures undertone, value and contrast. The result is one of the four
-            seasons with ten colors to wear, four neutrals and five to be careful with — each with a name and a hex
-            code. No photo you trust? <a href="/color-analysis-quiz/">Seven questions</a> get you the same kind of
+            seasons with your six best colors to wear — each with a name and a hex code. No photo you trust? <a href="/color-analysis-quiz/">Seven questions</a> get you the same kind of
             result. The twelve-season subtype is in an optional {cardPrice} report, paid once. See{' '}
             <a href="/vs/colorwise/">colormatch vs Colorwise</a> for the two side by side.
           </p>
