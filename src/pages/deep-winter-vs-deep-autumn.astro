@@ -1,0 +1,81 @@
+---
+import SubtypeComparison from '../components/SubtypeComparison.astro';
+import { capitalise, pair } from '../lib/comparisons';
+
+const p = pair('deep-winter', 'deep-autumn');
+const { aPalette: dw, bPalette: da, shared, aOnly, bOnly, shade, names } = p;
+
+const rows = [
+  { label: 'Undertone', a: 'Cool (cool-neutral at the autumn edge)', b: 'Warm (warm-neutral at the winter edge)' },
+  { label: 'Depth', a: 'Deep', b: 'Deep' },
+  { label: 'Chroma', a: 'Clear and saturated', b: 'Rich but earthy' },
+  { label: 'Contrast', a: 'High', b: 'Medium to high' },
+  { label: 'Metals', a: 'Silver, platinum, white gold', b: 'Gold, bronze, copper' },
+  { label: 'Neutrals', a: capitalise(names(dw.neutrals)), b: capitalise(names(da.neutrals)) },
+  { label: 'Only this side', a: capitalise(names(aOnly)), b: capitalise(names(bOnly)) },
+  { label: 'To avoid', a: capitalise(names(dw.avoid)), b: capitalise(names(da.avoid)) },
+];
+
+const tests = [
+  {
+    heading: 'Pure white against cream',
+    body: `The neutrals are where these two palettes split completely. Deep winter's light neutral is pure white (${shade('pure white', dw.neutrals)}); deep autumn's is cream (${shade('cream', da.neutrals)}), and pure white sits on deep autumn's avoid list. Hold each under the chin: pure white sharpens a deep winter and looks stark on a deep autumn; cream warms a deep autumn and turns a deep winter faintly yellow.`,
+  },
+  {
+    heading: 'Fuchsia against terracotta',
+    body: `Fuchsia (${shade('fuchsia', aOnly)}) is a deep winter color and is on deep autumn's avoid list; terracotta (${shade('terracotta', bOnly)}) is a deep autumn color and is on deep winter's avoid list. That makes this the most decisive pair on the page. Whichever one makes your skin look even and your eyes clearer is your side.`,
+  },
+  {
+    heading: 'Black against chocolate brown',
+    body: `Both seasons are dark enough to wear a near-black, but not the same one. Black (${shade('black', dw.neutrals)}) is one of deep winter's four neutrals; chocolate brown (${shade('chocolate brown', da.neutrals)}) does that job for deep autumn. On a deep winter, brown reads muddy next to the face; on a deep autumn, black looks a little harder than the person wearing it.`,
+  },
+  {
+    heading: 'Mustard at the neckline',
+    body: `Mustard is on deep winter's avoid list and belongs to the wider autumn palette. On a deep autumn it warms the face; on a deep winter the skin goes sallow and slightly gray around the eyes within seconds. If you have nothing mustard, a gold necklace against a silver one makes the same point.`,
+  },
+];
+
+const faq = [
+  {
+    question: 'What is the difference between deep winter and deep autumn?',
+    answer: `Undertone. Both are deep, dark-haired, high-contrast colorings, so depth does not separate them. Deep winter is cool and wears pure white, black and clear jewel colors such as ${names(aOnly)}; deep autumn is warm and wears cream, chocolate brown and earth colors such as ${names(bOnly)}.`,
+  },
+  {
+    question: 'Why do deep winter and deep autumn share so many colors?',
+    answer: `Because each borrows from the other. Deep winter takes autumn's three darkest shades and deep autumn takes winter's three darkest, so ${shared.length} of the ${dw.wear.length} wear shades appear in both palettes: ${names(shared)}. Those are safe whichever of the two you are.`,
+  },
+  {
+    question: 'Can deep autumn wear black?',
+    answer:
+      'Black is on the autumn avoid list, but it is less of a problem on a deep autumn than on any other autumn, because the coloring is dark enough to carry it. Chocolate brown, deep olive and forest green do the same job with less hardness. If you wear black, break it at the neckline with cream or a warm shade.',
+  },
+  {
+    question: 'Can deep winter wear brown?',
+    answer:
+      'Brown is not among deep winter’s neutrals, because its golden warmth flattens a cool coloring. What brown offers — weight without the starkness of black — comes instead from warm aubergine and forest green, the two borrowed shades that sit closest to it.',
+  },
+  {
+    question: 'Is dark winter the same as deep winter?',
+    answer:
+      'Yes. Dark winter and deep winter are the same subtype, and dark autumn and deep autumn are the same subtype. The names change from one system to another; the palettes do not.',
+  },
+];
+---
+
+<SubtypeComparison
+  pair={p}
+  path="/deep-winter-vs-deep-autumn/"
+  title="Deep Winter vs Deep Autumn: The Difference, With Hex Codes | colormatch"
+  description={`Deep winter and deep autumn are both dark seasons; undertone is what separates them. Both palettes with hex codes, the ${shared.length} shared shades and four daylight tests.`}
+  heading="Deep Winter vs Deep Autumn"
+  lede="Both are the darkest corner of their season, and both suit deep, rich colors. The difference is undertone: deep winter is cool and wants pure white, black and clear jewel tones; deep autumn is warm and wants cream, chocolate brown and earth colors."
+  intro="The comparison below uses the same shades as each palette page. If you already know you are one of the two, the four checks further down will tell you which."
+  rows={rows}
+  rowsNote="Only depth reads the same in both columns. Undertone, the neutrals and the avoid lists are where they part — each side avoids colors the other wears."
+  palettesLead={`Ten wear shades each, and ${shared.length} of them are the same: deep winter borrows autumn's darkest three and deep autumn borrows winter's darkest three, so the two palettes meet in the middle.`}
+  sharedLead={`${shared.length} of the ${dw.wear.length} wear shades appear in both palettes. If these look right on you, you are one of the two deep seasons and the question is only which.`}
+  aOnlyNote="Clear, cool, saturated shades. On a deep autumn they look loud and cold; on a deep winter they look like ordinary colors."
+  bOnlyNote="Warm, earthy shades. On a deep winter they turn the skin sallow; on a deep autumn they look at home."
+  tests={tests}
+  faq={faq}
+/>

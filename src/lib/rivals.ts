@@ -9,7 +9,11 @@
 export const RIVALS_CHECKED = '21 October 2026';
 export const RIVALS_CHECKED_ISO = '2026-10-21';
 
-export type RivalId = 'colormatch' | 'colorwise' | 'color-analysis-app' | 'tonebook' | 'colorme';
+export type RivalId = 'colormatch' | 'colorwise' | 'color-analysis-app' | 'tonebook' | 'colorme' | 'dressika';
+
+/** Dressika was added later than the others and checked on its own date. */
+export const DRESSIKA_CHECKED = '15 December 2026';
+export const DRESSIKA_CHECKED_ISO = '2026-12-15';
 
 export interface Rival {
   id: RivalId;
@@ -21,6 +25,8 @@ export interface Rival {
   photo: string;
   method: string;
   where: string;
+  /** Set when this tool was checked on a different day from RIVALS_CHECKED. */
+  checked?: string;
 }
 
 export const rivalColumns: { key: keyof Omit<Rival, 'id' | 'name' | 'url'>; label: string }[] = [
@@ -39,7 +45,7 @@ export function rivals(cardPrice: string): Record<RivalId, Rival> {
       name: 'colormatch',
       url: 'https://getcolormatch.com/',
       price: `Free; optional full report ${cardPrice} once, no subscription`,
-      free: 'Season (one of four), undertone, 10 colors, 4 neutrals and 5 to avoid, each with a name and hex code',
+      free: 'Season (one of four), undertone and your 6 best colors, each with a name and hex code',
       signup: 'None',
       photo: 'Read inside your browser and never uploaded',
       method: 'Measures undertone, value and contrast in the photo automatically, or seven questions instead',
@@ -89,6 +95,18 @@ export function rivals(cardPrice: string): Record<RivalId, Rival> {
       method: 'No verdict — you compare the palettes yourself',
       where: 'Browser',
     },
+    dressika: {
+      id: 'dressika',
+      name: 'Dressika',
+      url: 'https://apps.apple.com/us/app/color-analysis-dressika/id1536745174',
+      price: 'Free to install with in-app purchases; prices are shown only inside the app',
+      free: 'A basic version; the store listings do not say what it includes',
+      signup: 'Not stated in the store listings',
+      photo: 'Analysed by the app; its App Store privacy label lists user content collected, not linked to you',
+      method: 'AI photo analysis or a manual quiz, one of twelve seasons; you can correct the detected eye and hair color',
+      where: 'iPhone, iPad and Android apps; no browser version',
+      checked: DRESSIKA_CHECKED,
+    },
   };
 }
 
@@ -101,7 +119,7 @@ export function colormatchApp(cardPrice: string): Record<string, unknown> {
     operatingSystem: 'Any browser',
     url: 'https://getcolormatch.com/',
     description:
-      'Free color analysis in the browser: a photo or seven questions give a color season, an undertone, ten colors, four neutrals and five colors to avoid, each with a hex code. The photo is never uploaded.',
+      'Free color analysis in the browser: a photo or seven questions give a color season, an undertone and your six best colors, each with a hex code. The photo is never uploaded.',
     offers: [
       { '@type': 'Offer', name: 'Color season and palette', price: '0', priceCurrency: 'USD' },
       {

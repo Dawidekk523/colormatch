@@ -2,28 +2,45 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Faq from '../components/Faq.astro';
 import SwatchGrid from '../components/SwatchGrid.astro';
+import { Analyzer } from '../components/Analyzer';
 import { SEASON_PAGES, SEASON_PAGE_LIST } from '../lib/season-pages';
 import { SEASONS, UNDERTONE_LABEL } from '../lib/seasons-data';
 import { SUBTYPES, SUBTYPES_BY_PARENT, subtypePalette } from '../lib/subtypes';
 import { SUBTYPE_PAGES } from '../lib/subtype-pages';
 
 /**
- * The two muted subtypes share most of their palette, so they get one page that
- * sets them against each other; each side links to it from the list of
- * neighbouring palettes.
+ * Subtypes that are easily mistaken for each other get a page that sets the
+ * pair side by side; each side links to it from the list of neighbouring
+ * palettes. A subtype can sit in more than one pair.
  */
-const SUBTYPE_COMPARISONS: Record<string, { path: string; label: string; lead: string }> = {
-  'soft-summer': {
+const COMPARISONS: { path: string; label: string; lead: string; ids: string[] }[] = [
+  {
     path: '/soft-summer-vs-soft-autumn/',
     label: 'Soft summer vs soft autumn',
     lead: 'the two muted palettes side by side, with the shades they share',
+    ids: ['soft-summer', 'soft-autumn'],
   },
-  'soft-autumn': {
-    path: '/soft-summer-vs-soft-autumn/',
-    label: 'Soft summer vs soft autumn',
-    lead: 'the two muted palettes side by side, with the shades they share',
+  {
+    path: '/deep-winter-vs-deep-autumn/',
+    label: 'Deep winter vs deep autumn',
+    lead: 'the two darkest palettes side by side, split by undertone',
+    ids: ['deep-winter', 'deep-autumn'],
   },
-};
+  {
+    path: '/cool-winter-vs-deep-winter/',
+    label: 'Cool winter vs deep winter',
+    lead: 'the icy winter against the dark one, and how to tell them apart',
+    ids: ['cool-winter', 'deep-winter'],
+  },
+  {
+    path: '/warm-autumn-vs-deep-autumn/',
+    label: 'Warm autumn vs deep autumn',
+    lead: 'the golden autumn against the dark one, with the shades they share',
+    ids: ['warm-autumn', 'deep-autumn'],
+  },
+];
+
+const comparisonsFor = (id: string) => COMPARISONS.filter((item) => item.ids.includes(id));
 
 /**
  * Every palette page lives at the top level, because that is where the search
@@ -74,6 +91,17 @@ const props = Astro.props;
             <div class="shell hero__inner stack">
               <h1>{page.heading}</h1>
               <p class="lede">{page.lede}</p>
+            </div>
+          </section>
+
+          <section class="section section--tint palette-check" aria-labelledby="palette-check">
+            <div class="shell narrow stack">
+              <h2 id="palette-check">Check if {season.name.toLowerCase()} is your season — free photo analysis</h2>
+              <p>
+                One photo, read on your own device and never uploaded. You get your season and your best colors in
+                about a minute.
+              </p>
+              <Analyzer client:visible embedded />
             </div>
           </section>
 
@@ -226,6 +254,17 @@ const props = Astro.props;
             </div>
           </section>
 
+          <section class="section section--tint palette-check" aria-labelledby="palette-check">
+            <div class="shell narrow stack">
+              <h2 id="palette-check">Check if {subtype.name.toLowerCase()} is your season — free photo analysis</h2>
+              <p>
+                One photo, read on your own device and never uploaded. The free result tells you whether you are a{' '}
+                {parent.name.toLowerCase()}; the full report says which of its three kinds.
+              </p>
+              <Analyzer client:visible embedded />
+            </div>
+          </section>
+
           <section class="section">
             <div class="shell stack-lg">
               <div class="narrow stack">
@@ -318,12 +357,11 @@ const props = Astro.props;
                       edge of {parent.name.toLowerCase()}.
                     </li>
                   ))}
-                  {SUBTYPE_COMPARISONS[subtype.id] ? (
+                  {comparisonsFor(subtype.id).map((item) => (
                     <li>
-                      <a href={SUBTYPE_COMPARISONS[subtype.id]!.path}>{SUBTYPE_COMPARISONS[subtype.id]!.label}</a>{' '}
-                      — {SUBTYPE_COMPARISONS[subtype.id]!.lead}.
+                      <a href={item.path}>{item.label}</a> — {item.lead}.
                     </li>
-                  ) : null}
+                  ))}
                 </ul>
               </div>
             </div>

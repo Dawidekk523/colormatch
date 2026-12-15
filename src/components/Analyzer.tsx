@@ -61,22 +61,30 @@ interface AnalyzerProps {
    * lazy image that has not been scrolled to leaves an empty gray square.
    */
   bareSamples?: boolean;
+  /**
+   * On the palette pages the analyzer sits inside an article people came to
+   * read. There a result saved on an earlier visit is not shown in place of the
+   * upload panel, and the page only moves to a result made on this page.
+   */
+  embedded?: boolean;
 }
 
-export function Analyzer({ bareSamples = false }: AnalyzerProps) {
+export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProps) {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewLabel, setPreviewLabel] = useState<string>('');
   const [dragging, setDragging] = useState(false);
+  const [ranHere, setRanHere] = useState(false);
 
   // The saved result is the source of truth, so a refresh and a fresh analysis
   // both arrive through the same path.
   const snapshot = useSyncExternalStore(subscribeResult, getResultSnapshot, getServerResultSnapshot);
   const stored = useMemo(() => readResult(snapshot), [snapshot]);
-  const shown = stored?.source === 'photo' ? stored : null;
+  const shown = stored?.source === 'photo' && (!embedded || ranHere) ? stored : null;
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = embedded ? 'photo-input-embedded' : 'photo-input';
   const resultRef = useRef<HTMLDivElement>(null);
   // Guards a second click landing while the first run is still going.
   const busyRef = useRef(false);
@@ -89,6 +97,7 @@ export function Analyzer({ bareSamples = false }: AnalyzerProps) {
     readyRef.current = null;
     stagesDoneRef.current = false;
     setStatus('idle');
+    setRanHere(true);
     saveResult({
       season: result.season,
       undertone: result.undertone,
@@ -254,12 +263,12 @@ export function Analyzer({ bareSamples = false }: AnalyzerProps) {
           handleFile(e.dataTransfer.files?.[0]);
         }}
       >
-        <label className="btn btn--primary btn--block dropzone__button" htmlFor="photo-input">
+        <label className="btn btn--primary btn--block dropzone__button" htmlFor={inputId}>
           Upload a photo
         </label>
         <input
           ref={inputRef}
-          id="photo-input"
+          id={inputId}
           className="visually-hidden"
           type="file"
           accept={ACCEPT_ATTRIBUTE}
@@ -269,10 +278,10 @@ export function Analyzer({ bareSamples = false }: AnalyzerProps) {
       </div>
 
       <div className={bareSamples ? 'samples samples--bare' : 'samples'}>
-        <p className="samples__title" id="samples-title">
+        <p className="samples__title" id={`${inputId}-samples`}>
           No photo to hand? Try one of these photos:
         </p>
-        <ul className="samples__row" aria-labelledby="samples-title">
+        <ul className="samples__row" aria-labelledby={`${inputId}-samples`}>
           {SAMPLES.map((sample) => (
             <li key={sample.src}>
               <button

@@ -11,6 +11,7 @@ interface Props {
 const { ids, cardPrice, caption } = Astro.props;
 const all = rivals(cardPrice);
 const tools = ids.map((id) => all[id]);
+const laterChecks = tools.filter((tool) => tool.checked);
 const headingId = `rivals-${caption.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
 ---
 
@@ -51,7 +52,7 @@ const headingId = `rivals-${caption.toLowerCase().replace(/[^a-z0-9]+/g, '-').re
     </table>
   </div>
   <p class="note">
-    Checked on {RIVALS_CHECKED} on each tool's own site, running each one once. "By their statement" marks what happens
+    Checked on {RIVALS_CHECKED} on each tool's own site, running each one once{laterChecks.map((tool) => `; ${tool.name} on ${tool.checked}, from its App Store and Google Play listings`).join('')}. "By their statement" marks what happens
     on their servers, which nobody outside can test.
   </p>
 </section>

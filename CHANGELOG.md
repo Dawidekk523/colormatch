@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-15 — Lookbook-first paywall at $4.99, analyzer on the palette pages
+
+- `/result/?preview=1` now works only on a development server; on the live site it
+  opened the paid report for free.
+- The free result names the season, the undertone, the six best colors and two
+  tips. The rest of the palette is shown locked and blurred, and the paywall leads
+  with the visitor's subtype (the three candidates, none marked) and a worked AI
+  lookbook example (`public/lookbook-example/`, generated pictures of a made-up
+  person). The example charts are gone. A free 1080×1920 PNG of the six colors
+  (`share_card_downloaded`) sits under the paywall; the HD card stays paid.
+- The full report costs $4.99 (`src/lib/price.ts`, one constant for every page,
+  llms files and JSON-LD). `checkout_started` and `upgrade_prompt_viewed` carry
+  `price` and `variant: 'lookbook-v2'`; the variant rides through checkout metadata
+  to the server-side `purchase` event.
+- The four season and twelve subtype pages carry an embedded analyzer under the
+  hero ("Check if … is your season — free photo analysis"); titles, H1s and meta
+  are unchanged. New pages: `/deep-winter-vs-deep-autumn/`,
+  `/cool-winter-vs-deep-winter/`, `/warm-autumn-vs-deep-autumn/` (shared layout in
+  `SubtypeComparison.astro`, palettes from `pair()`) and `/alternatives/dressika/`
+  (facts from its App Store and Google Play listings, 15 December 2026).
+- No vertical accent bars beside headings any more (result, report, season cards).
+
 ## 2026-10-22 — Soft summer vs soft autumn, and "true summer" in the title
 
 New page `/soft-summer-vs-soft-autumn/` answers the question in its first two

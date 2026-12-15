@@ -1,0 +1,81 @@
+---
+import SubtypeComparison from '../components/SubtypeComparison.astro';
+import { capitalise, pair } from '../lib/comparisons';
+
+const p = pair('warm-autumn', 'deep-autumn');
+const { aPalette: wa, bPalette: da, shared, aOnly, bOnly, shade, names } = p;
+
+const rows = [
+  { label: 'Undertone', a: 'Warm, at full strength', b: 'Warm, cooled slightly towards winter' },
+  { label: 'Depth', a: 'Medium to deep', b: 'Deep' },
+  { label: 'Chroma', a: 'Rich and golden', b: 'Rich and dark' },
+  { label: 'Contrast', a: 'Medium', b: 'Medium to high' },
+  { label: 'Metals', a: 'Gold, copper, bronze', b: 'Gold, bronze, copper' },
+  { label: 'Neutrals', a: capitalise(names(wa.neutrals)), b: capitalise(names(da.neutrals)) },
+  { label: 'Only this side', a: capitalise(names(aOnly)), b: capitalise(names(bOnly)) },
+  { label: 'To avoid', a: capitalise(names(wa.avoid)), b: capitalise(names(da.avoid)) },
+];
+
+const tests = [
+  {
+    heading: 'Terracotta against warm aubergine',
+    body: `Both palettes have both shades, so this is a test of how much depth your face can take. Terracotta (${shade('terracotta')}) at the neckline, then warm aubergine (${shade('warm aubergine')}). If terracotta lifts your face and aubergine weighs it down, you are a warm autumn; a deep autumn gains from the darker one.`,
+  },
+  {
+    heading: 'Mustard against sapphire',
+    body: `Mustard (${shade('mustard', aOnly)}) is warm autumn's alone; sapphire (${shade('sapphire', bOnly)}) is one of the three cold shades deep autumn borrows from winter. A warm autumn glows in mustard and looks cold in sapphire. A deep autumn can wear sapphire comfortably, and mustard tends to look a little light on them.`,
+  },
+  {
+    heading: 'Pumpkin against pine green',
+    body: `The brightest warm shade against the darkest cool one: pumpkin (${shade('pumpkin', aOnly)}) and pine green (${shade('pine green', bOnly)}). Whichever makes the skin look even and the eyes clearer is your side, even if you like the other more.`,
+  },
+  {
+    heading: 'Moss against forest green',
+    body: `Moss (${shade('moss', aOnly)}) is the lighter, yellower green only warm autumn has; forest green (${shade('forest green')}) is in both. If moss looks as good as forest green, you are a warm autumn. If moss looks washed out next to it, you lean deep.`,
+  },
+];
+
+const faq = [
+  {
+    question: 'What is the difference between warm autumn and deep autumn?',
+    answer: `Depth. Both are warm, golden autumns with the same neutrals and the same colors to avoid. Warm autumn wears the whole autumn range at full warmth, including ${names(aOnly)}; deep autumn stays at the dark end and borrows three cold winter shades: ${names(bOnly)}.`,
+  },
+  {
+    question: 'Is true autumn the same as warm autumn?',
+    answer:
+      'Yes. Warm autumn, true autumn and pure autumn are one subtype under three names: the centre of autumn, where warmth is the strongest quality and nothing is borrowed from summer or winter.',
+  },
+  {
+    question: 'How many colors do warm autumn and deep autumn share?',
+    answer: `${shared.length} of ${wa.wear.length}: ${names(shared)}. If those suit you and gold beats silver, you are an autumn; the shades only one side has tell you which kind.`,
+  },
+  {
+    question: 'Can warm autumn wear blue?',
+    answer:
+      'Deep teal is in both palettes and is the safest blue for a warm autumn. The colder blues — sapphire and royal blue — belong to deep autumn and winter, and on a warm autumn they tend to make the skin look gray.',
+  },
+  {
+    question: 'Should either of them wear black?',
+    answer:
+      'Black is on the avoid list for both. It is less of a problem on a deep autumn, whose coloring is dark enough to carry it, than on a warm autumn. Chocolate brown, bronze and deep olive do the same job for both without hardening the face.',
+  },
+];
+---
+
+<SubtypeComparison
+  pair={p}
+  path="/warm-autumn-vs-deep-autumn/"
+  title="Warm Autumn vs Deep Autumn: The Difference, With Hex Codes | colormatch"
+  description={`Warm autumn (true autumn) and deep autumn are both golden seasons; depth is what separates them. Both palettes with hex codes, ${shared.length} shared shades and four tests.`}
+  heading="Warm Autumn vs Deep Autumn"
+  lede="Both are warm, golden and rich, and both wear cream, chocolate brown and gold well. The difference is depth: warm autumn uses the whole spice range at full warmth, while deep autumn stays at the dark end and lets in three cold winter shades."
+  intro="The two share their neutrals and their avoid list, so the test is the shades only one side has. The four checks further down use exactly those."
+  rows={rows}
+  rowsNote="Undertone, metals and neutrals read almost the same in both columns. Depth, and the three borrowed winter shades that come with it, is the real difference."
+  palettesLead={`Ten wear shades each, ${shared.length} of them identical. Warm autumn keeps autumn's brightest golden shades; deep autumn drops those for three dark, cold shades from winter.`}
+  sharedLead={`${shared.length} of the ${wa.wear.length} wear shades appear in both palettes: autumn's richest earth colors. If these suit you, you are an autumn of one of these two kinds.`}
+  aOnlyNote="The lightest, most golden autumn shades. On a deep autumn they can look a little light; on a warm autumn they glow."
+  bOnlyNote="Dark, cold shades borrowed from winter. On a warm autumn they look gray; on a deep autumn they look rich."
+  tests={tests}
+  faq={faq}
+/>

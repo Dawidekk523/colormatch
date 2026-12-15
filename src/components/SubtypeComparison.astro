@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Faq from './Faq.astro';
+import SwatchGrid from './SwatchGrid.astro';
+import { Analyzer } from './Analyzer';
+import type { Pair } from '../lib/comparisons';
+
+/**
+ * One page that sets two easily confused subtypes side by side. The copy is
+ * written per page; the palettes, the shared shades and the shades only one
+ * side has all come from `pair()`, so they match the subtypes' own pages.
+ */
+interface Props {
+  pair: Pair;
+  path: string;
+  title: string;
+  description: string;
+  heading: string;
+  lede: string;
+  intro: string;
+  rows: { label: string; a: string; b: string }[];
+  rowsNote: string;
+  palettesLead: string;
+  sharedLead: string;
+  aOnlyNote: string;
+  bOnlyNote: string;
+  tests: { heading: string; body: string }[];
+  faq: { question: string; answer: string }[];
+}
+
+const { pair, path, title, description, heading, lede, intro, rows, rowsNote, palettesLead, sharedLead, aOnlyNote, bOnlyNote, tests, faq } =
+  Astro.props;
+const { a, b, aPalette, bPalette, shared, aOnly, bOnly } = pair;
+const tableId = `${a.id}-vs-${b.id}`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  crumb={heading.replace(/^./, (c) => c.toUpperCase())}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'The four seasons', path: '/color-seasons/' },
+  ]}
+  faq={faq}
+>
+  <section class="hero">
+    <div class="shell hero__inner stack">
+      <h1>{heading}</h1>
+      <p class="lede">{lede}</p>
+      <p>{intro}</p>
+    </div>
+  </section>
+
+  <section class="section section--tint palette-check" aria-labelledby="palette-check">
+    <div class="shell narrow stack">
+      <h2 id="palette-check">Check which one is your season — free photo analysis</h2>
+      <p>
+        One photo, read on your own device and never uploaded. The free result names your season and your best
+        colors; the full report says which of its three kinds you are.
+      </p>
+      <Analyzer client:visible embedded />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell stack-lg">
+      <div class="rivals" aria-labelledby={tableId}>
+        <h2 id={tableId}>{a.name} and {b.name.toLowerCase()}, side by side</h2>
+        <div class="rivals__scroll" tabindex="0" role="region" aria-labelledby={tableId}>
+          <table class="rivals-table rivals-table--fit" style="--tool-count: 2">
+            <thead>
+              <tr>
+                <th scope="col" class="rivals-table__corner"><span class="visually-hidden">Criterion</span></th>
+                <th scope="col">{a.name}</th>
+                <th scope="col">{b.name}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                rows.map((row) => (
+                  <tr>
+                    <th scope="row">{row.label}</th>
+                    <td>{row.a}</td>
+                    <td>{row.b}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{rowsNote}</p>
+      </div>
+      <div class="narrow stack">
+        <p>
+          The full entries, with every shade named and coded, are the{' '}
+          <a href={`/${a.slug}/`}>{a.name.toLowerCase()} color palette</a> and the{' '}
+          <a href={`/${b.slug}/`}>{b.name.toLowerCase()} color palette</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>The two palettes, side by side</h2>
+        <p>{palettesLead}</p>
+      </div>
+      <div class="grid-2 grid-2--top">
+        <SwatchGrid level={3} title={`${a.name} colors to wear`} description={`The ten shades from the ${a.name.toLowerCase()} palette page.`} swatches={aPalette.wear} />
+        <SwatchGrid level={3} title={`${b.name} colors to wear`} description={`The ten shades from the ${b.name.toLowerCase()} palette page.`} swatches={bPalette.wear} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell stack-lg">
+      <SwatchGrid title="Colors they share" description={sharedLead} swatches={shared} />
+
+      <div class="narrow stack">
+        <h2>Colors that tell them apart</h2>
+        <p>
+          Take the shared shades away and each palette keeps {aOnly.length} colors the other does not have. These are
+          the cleanest test on this page: hold one from each list at your neckline and compare.
+        </p>
+      </div>
+
+      <div class="grid-2 grid-2--top">
+        <SwatchGrid level={3} title={`Only in the ${a.name.toLowerCase()} palette`} description={aOnlyNote} swatches={aOnly} />
+        <SwatchGrid level={3} title={`Only in the ${b.name.toLowerCase()} palette`} description={bOnlyNote} swatches={bOnly} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>How to tell which you are</h2>
+        <p>
+          Do these by a window in daylight, without makeup, and compare two colors at a time. The right shade evens the
+          skin and settles the shadow under the eyes; the wrong one deepens it.
+        </p>
+      </div>
+      <ol class="steps">
+        {
+          tests.map((test) => (
+            <li>
+              <h3>{test.heading}</h3>
+              <p>{test.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <Faq title={`${a.name} and ${b.name.toLowerCase()}: questions`} items={faq} />
+      </div>
+      <div class="narrow stack">
+        <h2>Where this sits</h2>
+        <ul class="tips">
+          <li>
+            <a href={`/${a.slug}/`}>The {a.name.toLowerCase()} color palette</a> — every shade, its neutrals and what to
+            avoid, with hex codes.
+          </li>
+          <li>
+            <a href={`/${b.slug}/`}>The {b.name.toLowerCase()} color palette</a> — the same, for the other side.
+          </li>
+          <li>
+            <a href="/soft-summer-vs-soft-autumn/">Soft summer vs soft autumn</a> — the other pair people most often
+            mix up.
+          </li>
+          <li>
+            <a href="/seasonal-color-analysis/">Seasonal color analysis</a> — all twelve subtypes and the other names
+            they go by.
+          </li>
+          <li>
+            <a href="/color-seasons/">The four seasons</a> — the parent palettes side by side.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

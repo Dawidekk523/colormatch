@@ -1,0 +1,80 @@
+---
+import SubtypeComparison from '../components/SubtypeComparison.astro';
+import { capitalise, pair } from '../lib/comparisons';
+
+const p = pair('cool-winter', 'deep-winter');
+const { aPalette: cw, bPalette: dw, shared, aOnly, bOnly, shade, names } = p;
+
+const rows = [
+  { label: 'Undertone', a: 'Cool, at full strength', b: 'Cool, softened slightly towards autumn' },
+  { label: 'Depth', a: 'The whole range, icy pale to very dark', b: 'Deep' },
+  { label: 'Chroma', a: 'Clear and saturated', b: 'Clear, with a few richer dark shades' },
+  { label: 'Contrast', a: 'High', b: 'High' },
+  { label: 'Metals', a: 'Silver, platinum, white gold', b: 'Silver, platinum, white gold' },
+  { label: 'Neutrals', a: capitalise(names(cw.neutrals)), b: capitalise(names(dw.neutrals)) },
+  { label: 'Only this side', a: capitalise(names(aOnly)), b: capitalise(names(bOnly)) },
+  { label: 'To avoid', a: capitalise(names(cw.avoid)), b: capitalise(names(dw.avoid)) },
+];
+
+const tests = [
+  {
+    heading: 'Icy pink against charcoal',
+    body: `Icy pink (${shade('icy pink', aOnly)}) is cool winter's pale color and is not in the deep winter palette at all. Hold it under the chin in daylight. On a cool winter it lifts the face and reads as a proper color; on a deep winter it looks thin and leaves the face drained, and charcoal (${shade('charcoal')}) next to it puts everything back.`,
+  },
+  {
+    heading: 'Emerald against forest green',
+    body: `Emerald (${shade('emerald', aOnly)}) is cool winter's own green; forest green (${shade('forest green', bOnly)}) is the dark, slightly warm green deep winter borrows from autumn. On a cool winter, forest green looks dull and a little brown; on a deep winter it looks rich, and emerald can look almost too bright next to the face.`,
+  },
+  {
+    heading: 'True red against brick red',
+    body: `True red (${shade('true red')}) suits both. Brick red (${shade('brick red', bOnly)}) suits only deep winter, because it carries a little autumn warmth. If brick red looks as good on you as true red, you lean deep; if it looks rusty and tired next to true red, you are a cool winter.`,
+  },
+  {
+    heading: 'Icy blue against cool navy',
+    body: `The pale end is cool winter's territory and the dark end is deep winter's. Icy blue (${shade('icy blue', aOnly)}) against cool navy (${shade('cool navy')}) asks which end your face prefers. A cool winter wears both well; a deep winter looks much better in the navy.`,
+  },
+];
+
+const faq = [
+  {
+    question: 'What is the difference between cool winter and deep winter?',
+    answer: `Depth, not undertone. Both are cold, high-contrast winters with the same neutrals and the same colors to avoid. Cool winter wears the whole winter range, including icy pastels such as ${names(aOnly.filter((s) => /icy/i.test(s.name)))}; deep winter stays at the dark end and borrows three dark autumn shades: ${names(bOnly)}.`,
+  },
+  {
+    question: 'Is true winter the same as cool winter?',
+    answer:
+      'Yes. Cool winter, true winter and pure winter are one subtype under three names: the centre of winter, where coldness is the strongest quality and nothing is borrowed from a neighbouring season.',
+  },
+  {
+    question: 'Do cool winter and deep winter wear the same neutrals?',
+    answer: `Yes — ${names(cw.neutrals)}. Neutrals shift far less between subtypes than colors do. What changes is how you use them: a cool winter can lighten an outfit with icy shades, while a deep winter keeps the pale part to pure white and lets charcoal and navy carry the rest.`,
+  },
+  {
+    question: 'How many colors do cool winter and deep winter share?',
+    answer: `${shared.length} of ${cw.wear.length}: ${names(shared)}. If those suit you and silver beats gold, you are a winter; the shades that only one side has tell you which.`,
+  },
+  {
+    question: 'Can deep winter wear pastels?',
+    answer:
+      'Not near the face. Icy pink and icy blue belong to cool winter, and on a deep winter they look thin. Pure white is the one pale shade that keeps its strength next to deep coloring, which is why it is the pale neutral in both palettes.',
+  },
+];
+---
+
+<SubtypeComparison
+  pair={p}
+  path="/cool-winter-vs-deep-winter/"
+  title="Cool Winter vs Deep Winter: The Difference, With Hex Codes | colormatch"
+  description={`Cool winter (true winter) and deep winter are both cold, high-contrast seasons; depth is what separates them. Both palettes with hex codes, ${shared.length} shared shades and four tests.`}
+  heading="Cool Winter vs Deep Winter"
+  lede="Both are cold and high-contrast, and both wear pure white and black well. The difference is depth: cool winter uses the whole winter range, from icy pastels to jewel tones, while deep winter stays at the dark end and lets in three of autumn's darkest shades."
+  intro="The two share their neutrals and their avoid list, so the test is the shades only one side has. The four checks further down use exactly those."
+  rows={rows}
+  rowsNote="Undertone, contrast, metals and neutrals read almost the same in both columns. Depth is the one real difference."
+  palettesLead={`Ten wear shades each, ${shared.length} of them identical. Cool winter keeps winter's icy pale shades and its brightest green; deep winter drops those for three dark, slightly warm shades from autumn.`}
+  sharedLead={`${shared.length} of the ${cw.wear.length} wear shades appear in both palettes: winter's jewel tones. If these suit you, you are a winter of one of these two kinds.`}
+  aOnlyNote="The icy pastels and the brightest green. On a deep winter these look thin or too bright; on a cool winter they look natural."
+  bOnlyNote="Dark shades borrowed from autumn. On a cool winter they look muddy; on a deep winter they look rich."
+  tests={tests}
+  faq={faq}
+/>

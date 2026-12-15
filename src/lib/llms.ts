@@ -9,9 +9,10 @@ import { QUIZ_QUESTIONS } from './quiz';
  * model quoting colormatch quotes the product as it is, not a guess.
  */
 
-const cardPrice = import.meta.env.PUBLIC_CARD_PRICE ?? '$9.99';
+import { CARD_PRICE } from './price';
+const cardPrice = CARD_PRICE;
 
-const summary = `colormatch is a free color analysis web app at getcolormatch.com. Upload a photo or answer ${QUIZ_QUESTIONS.length} questions and it gives your color season (Spring, Summer, Autumn or Winter), your likely undertone, ten colors to wear, four everyday neutrals and five colors to be careful with, each with a name and a hex code. The photo is read inside the browser and never uploaded; there is no account and no email. An optional full report (${cardPrice}, one payment, no subscription) adds the three measurements, the subtype out of twelve, every color measured and a share card.`;
+const summary = `colormatch is a free color analysis web app at getcolormatch.com. Upload a photo or answer ${QUIZ_QUESTIONS.length} questions and it gives your color season (Spring, Summer, Autumn or Winter), your likely undertone and your six best colors, each with a name and a hex code, plus a free phone-sized picture of them. The photo is read inside the browser and never uploaded; there is no account and no email. An optional full report (${cardPrice}, one payment, no subscription) adds an AI lookbook of four pictures of you in your colors, the subtype out of twelve, the rest of the palette (four more colors, four neutrals, five to avoid), a shopping guide, the three measurements and an HD palette card.`;
 
 const pages: { path: string; title: string; about: string }[] = [
   { path: '/', title: 'Color analysis online', about: 'the free analysis from a photo or the quiz, how it works, the twelve seasons' },
@@ -21,12 +22,16 @@ const pages: { path: string; title: string; about: string }[] = [
   { path: '/seasonal-color-analysis/', title: 'Seasonal color analysis', about: 'the four seasons and twelve subtypes explained' },
   { path: '/color-seasons/', title: 'The four color seasons', about: 'every palette side by side' },
   { path: '/soft-summer-vs-soft-autumn/', title: 'Soft summer vs soft autumn', about: 'the two muted palettes compared, with the shades they share and four daylight tests' },
+  { path: '/deep-winter-vs-deep-autumn/', title: 'Deep winter vs deep autumn', about: 'the two darkest palettes compared: undertone, the shared shades and four tests' },
+  { path: '/cool-winter-vs-deep-winter/', title: 'Cool winter vs deep winter', about: 'true winter against dark winter: depth, the shared shades and four tests' },
+  { path: '/warm-autumn-vs-deep-autumn/', title: 'Warm autumn vs deep autumn', about: 'true autumn against dark autumn: depth, the shared shades and four tests' },
   { path: '/find-my-color-palette/', title: 'How to find your color palette', about: 'the method by hand, without a tool' },
   { path: '/skin-tone-colors/', title: 'Skin tone and undertone', about: 'warm, cool, neutral and olive' },
   { path: '/what-colors-look-good-on-me/', title: 'What colors look good on me', about: 'the short answer for each season' },
   { path: '/pricing/', title: 'Plans', about: `free result and the ${cardPrice} full report` },
   { path: '/vs/colorwise/', title: 'colormatch vs Colorwise', about: 'two free tools that keep the photo in the browser, compared' },
   { path: '/alternatives/colorwise/', title: 'Colorwise alternatives', about: 'colormatch, ColorMe, Tonebook and color-analysis.app, with prices' },
+  { path: '/alternatives/dressika/', title: 'Dressika alternatives', about: 'browser tools instead of the Dressika phone app, compared' },
   { path: '/alternatives/color-analysis-app/', title: 'color-analysis.app alternatives', about: 'free tools with no email and no trial' },
 ];
 
@@ -61,7 +66,7 @@ export function llmsTxt(site: URL): string {
 export function llmsFullTxt(site: URL): string {
   const link = (path: string) => new URL(path, site).href;
   const all = rivals(cardPrice);
-  const order: RivalId[] = ['colormatch', 'colorwise', 'color-analysis-app', 'tonebook', 'colorme'];
+  const order: RivalId[] = ['colormatch', 'colorwise', 'color-analysis-app', 'tonebook', 'colorme', 'dressika'];
   const swatches = (list: { name: string; hex: string }[]) => list.map((c) => `${c.name} ${c.hex}`).join(', ');
 
   /* The pair most often confused, answered here as well as on its own page
@@ -84,8 +89,8 @@ export function llmsFullTxt(site: URL): string {
     '',
     '- Input: one photo (any format the browser can open) or a quiz of ' + `${QUIZ_QUESTIONS.length} questions about veins, jewellery, sun, hair and eyes.`,
     '- Method: finds the skin in the middle of the photo and measures undertone (hue in CIELAB), value (individual typology angle) and contrast (skin against hair, brows and eyes), then picks the closest of the four seasons.',
-    '- Free result: season, likely undertone, how close the call was, 10 colors to wear, 4 neutrals, 5 colors to avoid, each named with a hex code. No account, no email, nothing stored.',
-    `- Full report, ${cardPrice} once via Polar, no subscription: the three measurements with numbers, the subtype out of twelve, a match score for all four seasons, every color with hex, RGB, lightness and intensity, rules for metals, whites, denim, lip color, prints and hair, a share image and a printable card, and a lookbook of four generated pictures of you in your colors.`,
+    '- Free result: season, likely undertone, how close the call was, the 6 best colors to wear, each named with a hex code, two tips and a free 1080×1920 picture of the six colors. No account, no email, nothing stored. The full palettes of every season and subtype are also published free on the palette pages.',
+    `- Full report, ${cardPrice} once via Polar, no subscription: the rest of the palette (4 more colors, 4 neutrals, 5 to avoid), the three measurements with numbers, the subtype out of twelve, a match score for all four seasons, every color with hex, RGB, lightness and intensity, rules for metals, whites, denim, lip color, prints and hair, a share image and a printable card, and a lookbook of four generated pictures of you in your colors.`,
     '- Privacy: the reading runs in the browser and the photo is never uploaded. The only exception is the lookbook in the paid report, which sends one photo you choose to an image service; the pictures can be deleted from the report.',
     '- Limits: one photo shows one moment in one light; strong lamp light and filters skew the result, which is why the quiz is offered as a second opinion. It is a style suggestion, not a professional draping session.',
     '- Works in any modern browser on phones, tablets and computers. Built to be readable for people in their seventies: large type, high contrast, every color labelled.',
@@ -113,9 +118,9 @@ export function llmsFullTxt(site: URL): string {
     '',
     ...order.flatMap((id) => {
       const r = all[id];
-      return [`### ${r.name} (${r.url})`, '', ...rivalColumns.map((c) => `- ${c.label}: ${r[c.key]}`), ''];
+      return [`### ${r.name} (${r.url})`, '', ...(r.checked ? [`Checked ${r.checked}.`, ''] : []), ...rivalColumns.map((c) => `- ${c.label}: ${r[c.key]}`), ''];
     }),
-    `Comparison pages: ${link('/vs/colorwise/')}, ${link('/alternatives/colorwise/')}, ${link('/alternatives/color-analysis-app/')}`,
+    `Comparison pages: ${link('/vs/colorwise/')}, ${link('/alternatives/colorwise/')}, ${link('/alternatives/color-analysis-app/')}, ${link('/alternatives/dressika/')}`,
     '',
   ].join('\n');
 }
