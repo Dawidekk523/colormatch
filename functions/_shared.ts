@@ -41,10 +41,21 @@ export function randomToken(): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** The bucket one visitor's budget for `scope` is counted in today. */
+async function budgetKey(request: Request, scope: string): Promise<{ visitor: string; day: string }> {
+  const day = dayKey();
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  return { visitor: await sha256Hex(`${scope}|${ip}|${day}`), day };
+}
+
 /**
  * Counts one action against a visitor's daily budget and says whether it is
  * allowed. `scope` keeps separate budgets apart, so saving a result cannot use
  * up the allowance for recording an analysis.
+ *
+ * One statement both checks and counts: the upsert only bumps a bucket that is
+ * still under the limit, and returns no row when it is not, so two requests at
+ * the same moment cannot both take the last unit.
  */
 export async function consumeDailyBudget(
   db: D1Database,
@@ -52,20 +63,24 @@ export async function consumeDailyBudget(
   scope: string,
   limit: number,
 ): Promise<boolean> {
-  const day = dayKey();
-  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  const visitor = await sha256Hex(`${scope}|${ip}|${day}`);
-  const used = await db
-    .prepare('SELECT count FROM rate_limits WHERE visitor_hash = ? AND day = ?')
-    .bind(visitor, day)
-    .first<{ count: number }>();
-  if ((used?.count ?? 0) >= limit) return false;
-  await db
+  if (limit < 1) return false;
+  const { visitor, day } = await budgetKey(request, scope);
+  const row = await db
     .prepare(
       `INSERT INTO rate_limits (visitor_hash, day, count) VALUES (?, ?, 1)
-       ON CONFLICT(visitor_hash, day) DO UPDATE SET count = count + 1`,
+       ON CONFLICT(visitor_hash, day) DO UPDATE SET count = count + 1 WHERE count < ?
+       RETURNING count`,
     )
+    .bind(visitor, day, limit)
+    .first<{ count: number }>();
+  return row !== null;
+}
+
+/** Hands back one unit taken by `consumeDailyBudget`, for an action that failed on our side. */
+export async function refundDailyBudget(db: D1Database, request: Request, scope: string): Promise<void> {
+  const { visitor, day } = await budgetKey(request, scope);
+  await db
+    .prepare('UPDATE rate_limits SET count = count - 1 WHERE visitor_hash = ? AND day = ? AND count > 0')
     .bind(visitor, day)
     .run();
-  return true;
 }

@@ -7,6 +7,7 @@ interface Row {
   confidence: number;
   palette_json: string | null;
   paid_at: string | null;
+  refunded_at: string | null;
 }
 
 /**
@@ -24,7 +25,7 @@ export const onRequestGet: PagesFunction<Env, 'token'> = async ({ params, env })
   let row: Row | null;
   try {
     row = await env.DB.prepare(
-      'SELECT season, undertone, source, confidence, palette_json, paid_at FROM results WHERE token = ?',
+      'SELECT season, undertone, source, confidence, palette_json, paid_at, refunded_at FROM results WHERE token = ?',
     )
       .bind(token)
       .first<Row>();
@@ -34,7 +35,9 @@ export const onRequestGet: PagesFunction<Env, 'token'> = async ({ params, env })
 
   if (!row) return json({ found: false }, 404);
 
-  const paid = Boolean(row.paid_at);
+  // A fully refunded order no longer unlocks the card.
+  const refunded = Boolean(row.refunded_at);
+  const paid = Boolean(row.paid_at) && !refunded;
   let card: unknown = null;
   if (paid && row.palette_json) {
     try {
@@ -47,6 +50,7 @@ export const onRequestGet: PagesFunction<Env, 'token'> = async ({ params, env })
   return json({
     found: true,
     paid,
+    refunded,
     result: {
       season: row.season,
       undertone: row.undertone,

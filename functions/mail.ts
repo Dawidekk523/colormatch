@@ -32,7 +32,9 @@ export async function sendEmail(env: Env, input: SendEmailInput): Promise<SendEm
   if (viaSes.sent || viaSes.reason === 'rejected') return viaSes;
   const viaResend = await sendViaResend(env, input);
   if (viaResend.sent) return viaResend;
-  return { sent: false, reason: viaSes.reason ?? viaResend.reason ?? 'email-not-configured' };
+  // An outage on either path says more than a path that was never set up.
+  const failed = [viaSes.reason, viaResend.reason].find((reason) => reason && !reason.endsWith('not-configured'));
+  return { sent: false, reason: failed ?? 'email-not-configured' };
 }
 
 async function sendViaSes(env: Env, input: SendEmailInput): Promise<SendEmailResult> {

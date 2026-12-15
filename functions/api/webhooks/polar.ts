@@ -88,26 +88,32 @@ interface ResultRow {
   token: string;
   season: string;
   paid_at: string | null;
+  refunded_at: string | null;
+  email: string | null;
 }
 
-/** By token when the metadata survived the trip, by checkout id when it did not. */
+const ROW_COLUMNS = 'token, season, paid_at, refunded_at, email';
+
+/**
+ * By token when the metadata survived the trip, by checkout id when it did not.
+ * Returns null only when there is truly no such row; a D1 failure throws, so the
+ * caller can ask Polar to deliver again instead of dropping a paid order.
+ */
 async function findResult(
   db: D1Database,
   token: string | null,
   checkoutId: string | null,
 ): Promise<ResultRow | null> {
-  const [sql, value] = token
-    ? ['SELECT token, season, paid_at FROM results WHERE token = ?', token]
-    : checkoutId
-      ? ['SELECT token, season, paid_at FROM results WHERE checkout_id = ?', checkoutId]
-      : [null, null];
-  if (!sql || !value) return null;
-  try {
-    return await db.prepare(sql).bind(value).first<ResultRow>();
-  } catch {
-    return null;
+  if (token) return db.prepare(`SELECT ${ROW_COLUMNS} FROM results WHERE token = ?`).bind(token).first<ResultRow>();
+  if (checkoutId) {
+    return db.prepare(`SELECT ${ROW_COLUMNS} FROM results WHERE checkout_id = ?`).bind(checkoutId).first<ResultRow>();
   }
+  return null;
 }
+
+/** A send that failed for a reason that may pass; worth asking Polar to deliver again. */
+const isTransientMailFailure = (reason: string | undefined): boolean =>
+  reason === 'ses-error' || reason === 'resend-error';
 
 /**
  * Polar delivers order and subscription events here. The endpoint verifies the
@@ -117,6 +123,15 @@ async function findResult(
  * A paid event is what turns a parked result into a bought one: it carries the
  * result token in the checkout metadata and the buyer's email from the receipt,
  * which together are the whole account system this product has.
+ *
+ * Every step is safe to run twice, so the handler is idempotent by the state of
+ * the row rather than by an "already seen" gate: `paid_at` is set only while it
+ * is NULL, and the email is claimed through `emailed_at`. That is what lets a
+ * failure answer 5xx — Polar delivers again and the next attempt picks up
+ * exactly where this one stopped. Three paid events (`checkout.updated`,
+ * `order.created`, `order.paid`) arrive for one sale, often together; the
+ * conditional updates make sure only one of them counts the sale and only one
+ * sends the email.
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   const raw = await request.text();
@@ -137,23 +152,24 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   const type = typeof event.type === 'string' ? event.type : 'unknown';
 
   if (!env.DB) return json({ received: true, type, stored: false });
-
-  let fresh = true;
-  try {
-    // The primary key makes a repeated delivery a no-op.
-    const written = await env.DB.prepare(
-      'INSERT OR IGNORE INTO billing_events (event_id, payload_type) VALUES (?, ?)',
-    )
-      .bind(verified.id, type)
-      .run();
-    fresh = (written.meta?.changes ?? 1) > 0;
-  } catch {
-    // Polar retries on a non-2xx, and a duplicate is harmless, so a storage
-    // hiccup should not turn into an endless retry loop.
-  }
+  const db = env.DB;
 
   const data = event.data ?? {};
-  if (!fresh || !PAID_EVENTS.has(type) || !isPaid(type, data)) {
+  // Only a full refund takes the report back; a partial one is a goodwill
+  // gesture that leaves the purchase standing.
+  const refund = type === 'order.refunded' && str(data.status) === 'refunded';
+  const paidEvent = PAID_EVENTS.has(type) && isPaid(type, data);
+
+  const logEvent = db
+    .prepare('INSERT OR IGNORE INTO billing_events (event_id, payload_type) VALUES (?, ?)')
+    .bind(verified.id, type);
+
+  if (!refund && !paidEvent) {
+    try {
+      await logEvent.run();
+    } catch {
+      // Nothing depends on this row; it is only a log.
+    }
     return json({ received: true, type });
   }
 
@@ -161,38 +177,77 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   const checkoutId = str(data.checkout_id) ?? str(record(data.checkout)?.id);
   const email = emailOf(data);
 
-  const row = await findResult(env.DB, token, checkoutId);
+  let row: ResultRow | null;
+  try {
+    row = await findResult(db, token, checkoutId);
+  } catch {
+    return json({ error: 'Storage unavailable.' }, 503);
+  }
 
   if (!row) {
-    // A sale we cannot attach to a result still has to be acknowledged, or
-    // Polar will retry it forever.
+    // The Polar organisation is shared with other apps: a sale that is not one
+    // of ours is acknowledged, or Polar would retry it forever.
+    try {
+      await logEvent.run();
+    } catch {
+      // Only a log.
+    }
     return json({ received: true, type, matched: false });
   }
 
-  const alreadyPaid = Boolean(row.paid_at);
-  try {
-    await env.DB.prepare(
-      `UPDATE results SET paid_at = COALESCE(paid_at, datetime('now')), email = COALESCE(?, email),
-         checkout_id = COALESCE(?, checkout_id) WHERE token = ?`,
-    )
-      .bind(email, checkoutId, row.token)
-      .run();
-  } catch {
-    return json({ received: true, type, matched: true, stored: false });
+  if (refund) {
+    try {
+      await db.batch([
+        db.prepare("UPDATE results SET refunded_at = COALESCE(refunded_at, datetime('now')) WHERE token = ?").bind(row.token),
+        logEvent,
+      ]);
+    } catch {
+      return json({ error: 'Storage unavailable.' }, 503);
+    }
+    return json({ received: true, type, matched: true, refunded: true });
   }
 
-  if (!alreadyPaid) waitUntil?.(capturePurchase(data, row));
+  let firstPayment = false;
+  try {
+    const [marked] = await db.batch<{ token: string }>([
+      db
+        .prepare("UPDATE results SET paid_at = datetime('now') WHERE token = ? AND paid_at IS NULL RETURNING token")
+        .bind(row.token),
+      db
+        .prepare('UPDATE results SET email = COALESCE(?, email), checkout_id = COALESCE(?, checkout_id) WHERE token = ?')
+        .bind(email, checkoutId, row.token),
+      logEvent,
+    ]);
+    firstPayment = (marked?.results?.length ?? 0) > 0;
+  } catch {
+    return json({ error: 'Storage unavailable.' }, 503);
+  }
 
-  if (alreadyPaid || !email) return json({ received: true, type, matched: true, emailed: false });
+  if (firstPayment) waitUntil?.(capturePurchase(data, row));
 
+  const to = email ?? row.email;
   const from = sender(env);
-  if (!from) return json({ received: true, type, matched: true, emailed: false });
+  if (!to || !from || row.refunded_at) return json({ received: true, type, matched: true, emailed: false });
+
+  // Claim the email before sending, so the other paid events for the same sale
+  // do not send it too. A failed send gives the claim back.
+  let claimed = false;
+  try {
+    const claim = await db
+      .prepare("UPDATE results SET emailed_at = datetime('now') WHERE token = ? AND emailed_at IS NULL RETURNING token")
+      .bind(row.token)
+      .first<{ token: string }>();
+    claimed = claim !== null;
+  } catch {
+    return json({ error: 'Storage unavailable.' }, 503);
+  }
+  if (!claimed) return json({ received: true, type, matched: true, emailed: false });
 
   const link = `${new URL(request.url).origin}/result/?t=${row.token}`;
   const season = row.season.charAt(0).toUpperCase() + row.season.slice(1);
   const sent = await sendEmail(env, {
     from,
-    to: email,
+    to,
     subject: `Your ${season} colour report`,
     text: [
       `Thank you — your full colour report is ready.`,
@@ -204,6 +259,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       `saw your photo — it was read in your own browser and never uploaded.`,
     ].join('\n'),
   });
+
+  if (!sent.sent) {
+    try {
+      await db.prepare('UPDATE results SET emailed_at = NULL WHERE token = ?').bind(row.token).run();
+    } catch {
+      // The claim stays; the buyer still has the success page.
+    }
+    if (isTransientMailFailure(sent.reason)) {
+      // Polar delivers again, and the next attempt sends it.
+      return json({ error: 'Email not sent.', reason: sent.reason }, 502);
+    }
+  }
 
   return json({ received: true, type, matched: true, emailed: sent.sent });
 };
