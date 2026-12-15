@@ -11,6 +11,39 @@ interface Body {
 const isToken = (value: unknown): value is string =>
   typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
 
+/**
+ * The product has a price in each of these currencies (USD 4.99, EUR 4.49,
+ * GBP 3.99 and so on), all with tax included. Polar does not geolocate a
+ * checkout made from a server, so without a currency every buyer was charged
+ * in USD; the visitor's country from Cloudflare picks the local price instead.
+ * The whole EU pays in euros, including the members that have their own money.
+ */
+const EUR_COUNTRIES = new Set(
+  (
+    'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
+    'AD MC SM VA ME XK'
+  ).split(' '),
+);
+const LOCAL_CURRENCY: Record<string, string> = {
+  GB: 'gbp',
+  JP: 'jpy',
+  CN: 'cny',
+  AU: 'aud',
+  CA: 'cad',
+  CH: 'chf',
+  LI: 'chf',
+  HK: 'hkd',
+  NZ: 'nzd',
+  SG: 'sgd',
+};
+
+function currencyFor(country: unknown): string {
+  if (typeof country !== 'string') return 'usd';
+  const code = country.toUpperCase();
+  if (EUR_COUNTRIES.has(code)) return 'eur';
+  return LOCAL_CURRENCY[code] ?? 'usd';
+}
+
 const apiBase = (env: Env): string => (env.POLAR_API_BASE ?? 'https://api.polar.sh').replace(/\/+$/, '');
 
 /**
@@ -73,6 +106,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       },
       body: JSON.stringify({
         products: [env.POLAR_PRODUCT_ID],
+        currency: currencyFor(request.cf?.country),
         success_url: successUrl,
         metadata: { token, ...(visitor ? { visitor } : {}), ...(variant ? { variant } : {}) },
       }),
