@@ -2,8 +2,9 @@
 
 A free colour-analysis web app. A visitor uploads a photo or answers seven short
 questions, and gets a colour season (Spring, Summer, Autumn or Winter), a
-possible undertone, a named palette with hex codes, and the colours to be
-careful with.
+possible undertone and the six best colours with hex codes, free. The full
+report ($4.99, `src/lib/price.ts`) adds an AI lookbook, the twelve-season
+subtype, the rest of the palette and a shopping guide.
 
 Production domain: **getcolormatch.com**
 

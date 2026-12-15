@@ -404,7 +404,7 @@ export const REPORT_EXTRAS: { title: string; detail: string; icon: IconName }[] 
   {
     icon: 'colors',
     title: 'Your whole palette',
-    detail: 'All ten colors, four neutrals and five to be careful with — named, coded and measured.',
+    detail: 'Four more colors, four neutrals and five to be careful with — all named, coded and measured.',
   },
   {
     icon: 'wardrobe',

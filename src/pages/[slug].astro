@@ -95,13 +95,15 @@ const props = Astro.props;
           </section>
 
           <section class="section section--tint palette-check" aria-labelledby="palette-check">
-            <div class="shell narrow stack">
-              <h2 id="palette-check">Check if {season.name.toLowerCase()} is your season — free photo analysis</h2>
-              <p>
-                One photo, read on your own device and never uploaded. You get your season and your best colors in
-                about a minute.
-              </p>
-              <Analyzer client:visible embedded />
+            <div class="shell">
+              <div class="narrow stack">
+                <h2 id="palette-check">Check if {season.name.toLowerCase()} is your season — free photo analysis</h2>
+                <p>
+                  One photo, read on your own device and never uploaded. You get your season and your best colors in
+                  about a minute.
+                </p>
+                <Analyzer client:visible embedded />
+              </div>
             </div>
           </section>
 
@@ -255,13 +257,15 @@ const props = Astro.props;
           </section>
 
           <section class="section section--tint palette-check" aria-labelledby="palette-check">
-            <div class="shell narrow stack">
-              <h2 id="palette-check">Check if {subtype.name.toLowerCase()} is your season — free photo analysis</h2>
-              <p>
-                One photo, read on your own device and never uploaded. The free result tells you whether you are a{' '}
-                {parent.name.toLowerCase()}; the full report says which of its three kinds.
-              </p>
-              <Analyzer client:visible embedded />
+            <div class="shell">
+              <div class="narrow stack">
+                <h2 id="palette-check">Check if {subtype.name.toLowerCase()} is your season — free photo analysis</h2>
+                <p>
+                  One photo, read on your own device and never uploaded. The free result tells you whether you are a{' '}
+                  {parent.name.toLowerCase()}; the full report says which of its three kinds.
+                </p>
+                <Analyzer client:visible embedded />
+              </div>
             </div>
           </section>
 
