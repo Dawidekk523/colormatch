@@ -106,6 +106,11 @@ async function sendViaResend(env: Env, input: SendEmailInput): Promise<SendEmail
         text: input.text,
       }),
     });
+    // A 4xx other than throttling (bad key, unverified domain, bad address)
+    // will fail the same way next time.
+    if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+      return { sent: false, reason: 'rejected' };
+    }
     if (!response.ok) return { sent: false, reason: 'resend-error' };
     const payload = (await response.json().catch(() => ({}))) as { id?: string };
     return { sent: true, id: payload.id };

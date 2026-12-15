@@ -277,6 +277,9 @@ export function PaidResult() {
           undertone={result.undertone}
           source={result.source}
           confidence={result.confidence}
+          // While a payment for this very result is being confirmed, offering
+          // to buy it again would only lead to a second charge.
+          showTeaser={!awaitingPayment}
         />
       )}
 
