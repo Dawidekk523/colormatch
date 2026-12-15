@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { track } from '../lib/analytics';
+import { cardFontReady } from '../lib/card-font';
 import { downloadFreeCard, drawFreeCard, FREE_CARD_SIZE, type FreeCardData } from '../lib/free-card';
 import { SEASONS, type SeasonId } from '../lib/seasons-data';
 import { Icon } from './Icon';
@@ -22,7 +23,16 @@ export function FreeCard({ season }: { season: SeasonId }) {
   );
 
   useEffect(() => {
-    if (canvasRef.current) drawFreeCard(canvasRef.current, card);
+    let live = true;
+    const draw = () => {
+      if (live && canvasRef.current) drawFreeCard(canvasRef.current, card);
+    };
+    // Draw at once, then again in the site font once it has loaded.
+    draw();
+    void cardFontReady().then(draw);
+    return () => {
+      live = false;
+    };
   }, [card]);
 
   const download = async () => {

@@ -15,7 +15,7 @@
  * imported here; this is the same picture in a different shape.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createCanvas } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import { SEASONS, SEASON_ORDER } from '../src/lib/seasons-data.ts';
 import { SUBTYPES, subtypePalette } from '../src/lib/subtypes.ts';
 
@@ -29,8 +29,16 @@ const INK = '#15161a';
 const SOFT_INK = '#54585f';
 const HAIRLINE = 'rgba(21,22,26,0.12)';
 
-const DISPLAY = '"Iowan Old Style", "Palatino Linotype", Palatino, "Hoefler Text", Georgia, serif';
-const TEXT = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+// The site's font (src/fonts holds the browser's variable woff2). This canvas
+// draws one weight per registered file, so the static cuts live in tools/fonts.
+for (const weight of [400, 500, 700]) {
+  GlobalFonts.registerFromPath(
+    new URL(`./fonts/PlusJakartaSans-${weight}.ttf`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'),
+    'Plus Jakarta Sans',
+  );
+}
+const DISPLAY = '"Plus Jakarta Sans", sans-serif';
+const TEXT = '"Plus Jakarta Sans", sans-serif';
 
 const TILE_RADIUS = 14;
 
@@ -114,7 +122,7 @@ function card(name, draw) {
  * of the card starts from. */
 function drawHeader(ctx, title, subtitle, titleSize) {
   ctx.fillStyle = INK;
-  ctx.fillText(fitText(ctx, title, CONTENT, titleSize, titleSize - 12, 400, DISPLAY), MARGIN, MARGIN + 12);
+  ctx.fillText(fitText(ctx, title, CONTENT, titleSize, titleSize - 12, 700, DISPLAY), MARGIN, MARGIN + 12);
   const y = MARGIN + 12 + titleSize * 1.12;
   ctx.fillStyle = SOFT_INK;
   ctx.fillText(fitText(ctx, subtitle, CONTENT, 27, 20, 400), MARGIN, y);
@@ -182,7 +190,7 @@ written.push(
   card('default', (ctx) => {
     ctx.fillStyle = INK;
     ctx.fillText(
-      fitText(ctx, 'Find the colours that suit you', CONTENT, 76, 60, 400, DISPLAY),
+      fitText(ctx, 'Find the colours that suit you', CONTENT, 76, 60, 700, DISPLAY),
       MARGIN,
       MARGIN + 16,
     );

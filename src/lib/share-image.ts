@@ -9,6 +9,8 @@
  * gets its own numbers while the section drawers stay shared.
  */
 
+import { CARD_FONT, cardFontReady } from './card-font';
+
 export interface ShareSwatch {
   name: string;
   hex: string;
@@ -47,8 +49,8 @@ const INK = '#15161a';
 const SOFT_INK = '#54585f';
 const HAIRLINE = 'rgba(21,22,26,0.12)';
 
-const DISPLAY = '"Iowan Old Style", "Palatino Linotype", Palatino, "Hoefler Text", Georgia, serif';
-const TEXT = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const DISPLAY = CARD_FONT;
+const TEXT = CARD_FONT;
 
 const font = (weight: number, size: number, family: string = TEXT): string =>
   `${weight} ${size}px ${family}`;
@@ -175,7 +177,7 @@ function drawIdentity(
 ): number {
   let y = top;
   ctx.fillStyle = INK;
-  ctx.fillText(fitText(ctx, data.seasonName, w, l.seasonSize, l.seasonSize - 24, 400, DISPLAY), x, y);
+  ctx.fillText(fitText(ctx, data.seasonName, w, l.seasonSize, l.seasonSize - 24, 700, DISPLAY), x, y);
   y += l.seasonSize * 1.06;
 
   const meta = `${data.subtypeName} · ${data.undertoneLabel} · ${Math.round(clamp(data.confidencePct, 0, 100))}% match`;
@@ -382,6 +384,7 @@ export function drawShareImage(canvas: HTMLCanvasElement, data: ShareData, orien
 }
 
 export async function shareImageBlob(data: ShareData, orientation: ShareOrientation): Promise<Blob> {
+  await cardFontReady();
   const canvas = document.createElement('canvas');
   drawShareImage(canvas, data, orientation);
   return new Promise<Blob>((resolve, reject) => {

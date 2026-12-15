@@ -1,5 +1,6 @@
 import { track } from '../lib/analytics';
 import { useEffect, useRef, useState } from 'react';
+import { cardFontReady } from '../lib/card-font';
 import type { FullReportData } from '../lib/report';
 import { Icon } from './Icon';
 import {
@@ -47,11 +48,24 @@ export function ShareExport({ report }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    // A browser without a 2D context leaves the canvas blank rather than
-    // breaking the page; the download button is checked separately.
-    drawShareImage(canvas, shareData(report), orientation);
+    let live = true;
+    const draw = () => {
+      const canvas = canvasRef.current;
+      if (!live || !canvas) return;
+      // A browser without a 2D context leaves the canvas blank rather than
+      // breaking the page; the download button is checked separately.
+      try {
+        drawShareImage(canvas, shareData(report), orientation);
+      } catch {
+        /* see above */
+      }
+    };
+    // Draw at once, then again in the site font once it has loaded.
+    draw();
+    void cardFontReady().then(draw);
+    return () => {
+      live = false;
+    };
   }, [report, orientation]);
 
   const download = async () => {

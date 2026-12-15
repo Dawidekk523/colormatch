@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/app.css';
+import fontUrl from '../fonts/plus-jakarta-sans-latin.woff2?url';
 import { SUBTYPES } from '../lib/subtypes';
 
 interface Crumb {
@@ -130,6 +131,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     {
       noindex ? (
         <meta name="robots" content="noindex, nofollow" />

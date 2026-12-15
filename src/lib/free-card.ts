@@ -3,6 +3,7 @@
  * 1080×1920 picture, with the site's address at the foot. The full card, with
  * every color and the measurements, stays in the paid report.
  */
+import { CARD_FONT, cardFontReady } from './card-font';
 import type { Swatch } from './seasons-data';
 
 export const FREE_CARD_SIZE = { width: 1080, height: 1920 };
@@ -17,7 +18,7 @@ export interface FreeCardData {
 const SURFACE = '#f7f4ef';
 const INK = '#15161a';
 const SOFT_INK = '#54585f';
-const FONT = '"Segoe UI", -apple-system, Roboto, Helvetica, Arial, sans-serif';
+const FONT = CARD_FONT;
 
 /** Dark text on a pale chip, white text on a dark one. */
 function textOn(hex: string): string {
@@ -93,6 +94,7 @@ export function drawFreeCard(canvas: HTMLCanvasElement, data: FreeCardData): voi
 }
 
 export async function downloadFreeCard(data: FreeCardData): Promise<void> {
+  await cardFontReady();
   const canvas = document.createElement('canvas');
   drawFreeCard(canvas, data);
   const blob = await new Promise<Blob>((resolve, reject) =>

@@ -2,9 +2,29 @@
  * Design tokens. The whole site is built from these: one type scale, one
  * spacing scale, flat surfaces, no gradients and no decorative shadows.
  * Body text starts at 19px because the audience includes people who do not
- * want to reach for reading glasses. Headings use a system serif so the page
- * reads like a fashion page rather than a dashboard, with no web font to load.
+ * want to reach for reading glasses. One self-hosted sans (Plus Jakarta Sans,
+ * latin, variable 400–800, 27 KB) sets both the headings and the text; the
+ * Arial fallback is resized to its metrics so the swap does not shift the page.
  */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 106%;
+  ascent-override: 98%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
 :root {
   --ink: #15161a;
   --ink-soft: #54585f;
@@ -22,9 +42,9 @@
 
   --focus: #15161a;
 
-  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Hoefler Text', Georgia,
-    'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', 'Jakarta Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Arial,
+    sans-serif;
+  --font-display: var(--font-body);
 
   /* Phone first. A 19px body with a 21px button is comfortable on a laptop and
      shouting on a 390px screen — six words a line, and a price that wraps. The
@@ -100,8 +120,8 @@ h1,
 h2 {
   font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 h3 {
