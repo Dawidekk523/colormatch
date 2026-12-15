@@ -1,4 +1,4 @@
-import { json } from '../_shared';
+import { consumeDailyBudget, json } from '../_shared';
 
 interface Body {
   token?: unknown;
@@ -44,6 +44,9 @@ function currencyFor(country: unknown): string {
   return LOCAL_CURRENCY[code] ?? 'usd';
 }
 
+/** Generous: someone comparing seasons may open a few, but not hundreds. */
+const CHECKOUTS_PER_DAY = 30;
+
 const apiBase = (env: Env): string => (env.POLAR_API_BASE ?? 'https://api.polar.sh').replace(/\/+$/, '');
 
 /**
@@ -86,10 +89,19 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const visitor =
     typeof body.visitor === 'string' && /^[\w.$:-]{1,80}$/.test(body.visitor) ? body.visitor : null;
   const variant = typeof body.variant === 'string' && /^[\w.-]{1,40}$/.test(body.variant) ? body.variant : null;
-  const existing = await env.DB.prepare('SELECT token FROM results WHERE token = ?')
-    .bind(token)
-    .first<{ token: string }>();
-  if (!existing) return json({ error: 'Unknown result.' }, 404);
+  try {
+    // Each checkout is a call to Polar on our key; a script looping on one
+    // token should not be able to make thousands of them.
+    if (!(await consumeDailyBudget(env.DB, request, 'checkout', CHECKOUTS_PER_DAY))) {
+      return json({ available: false, reason: 'daily-limit-reached' }, 429);
+    }
+    const existing = await env.DB.prepare('SELECT token FROM results WHERE token = ?')
+      .bind(token)
+      .first<{ token: string }>();
+    if (!existing) return json({ error: 'Unknown result.' }, 404);
+  } catch {
+    return json({ available: false, reason: 'storage-unavailable' }, 503);
+  }
 
   const origin = new URL(request.url).origin;
   // Polar substitutes {CHECKOUT_ID}; the token in the path means the success
@@ -100,6 +112,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try {
     const response = await fetch(`${apiBase(env)}/v1/checkouts/`, {
       method: 'POST',
+      // A hung provider should end in a clear error, not a spinner.
+      signal: AbortSignal.timeout(15_000),
       headers: {
         authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}`,
         'content-type': 'application/json',

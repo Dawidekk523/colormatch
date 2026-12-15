@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   getResultSnapshot,
   getServerResultSnapshot,
@@ -16,11 +16,22 @@ import { ResultView } from './ResultView';
 type Remote =
   | { kind: 'idle' }
   | { kind: 'loading' }
-  | { kind: 'found'; result: StoredResult; paid: boolean; card: CardPayload | null }
+  | { kind: 'found'; result: StoredResult; paid: boolean; refunded: boolean; card: CardPayload | null }
   | { kind: 'missing' }
   | { kind: 'error' };
 
 const isToken = (value: string | null): value is string => Boolean(value && /^[0-9a-f]{32}$/.test(value));
+
+/**
+ * Polar sends the buyer back here as soon as the card is charged, which can be
+ * a few seconds before its webhook marks the result paid. The page asks again
+ * every two seconds for a minute instead of leaving a paid buyer looking at
+ * "still being confirmed" until they think of reloading.
+ */
+const POLL_EVERY_MS = 2_000;
+const POLL_FOR_MS = 60_000;
+
+type Confirming = 'idle' | 'polling' | 'gave-up';
 
 /**
  * The page a receipt email links to. There is no account to sign in to: the
@@ -50,6 +61,11 @@ export function PaidResult() {
   const [remote, setRemote] = useState<Remote>({ kind: 'idle' });
   const [preview, setPreview] = useState<SeasonId | null>(null);
   const [paidToken, setPaidToken] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<Confirming>('idle');
+  const [copied, setCopied] = useState(false);
+  // Bumped after every repeat ask, so a failed one still schedules the next.
+  const [attempt, setAttempt] = useState(0);
+  const pollStarted = useRef<number | null>(null);
 
   const snapshot = useSyncExternalStore(subscribeResult, getResultSnapshot, getServerResultSnapshot);
   const local = useMemo(() => readResult(snapshot), [snapshot]);
@@ -59,7 +75,11 @@ export function PaidResult() {
     setPreview(previewSeason(local?.season ?? null));
   }, [local]);
 
-  const load = useCallback(async (token: string, signal: AbortSignal) => {
+  /**
+   * A quiet load is a repeat while the payment clears: if it fails, the page
+   * keeps what it is showing and the next attempt tries again.
+   */
+  const load = useCallback(async (token: string, signal: AbortSignal, quiet = false) => {
     try {
       const response = await fetch(`/api/result/${token}`, { signal });
       if (response.status === 404) {
@@ -70,6 +90,7 @@ export function PaidResult() {
       const body = (await response.json()) as {
         found?: boolean;
         paid?: boolean;
+        refunded?: boolean;
         result?: StoredResult;
         card?: unknown;
       };
@@ -81,10 +102,11 @@ export function PaidResult() {
         kind: 'found',
         result: body.result,
         paid: Boolean(body.paid),
+        refunded: Boolean(body.refunded),
         card: readCard(body.card),
       });
     } catch (err) {
-      if ((err as Error)?.name === 'AbortError') return;
+      if ((err as Error)?.name === 'AbortError' || quiet) return;
       setRemote({ kind: 'error' });
     }
   }, []);
@@ -99,6 +121,52 @@ export function PaidResult() {
     void load(token, controller.signal);
     return () => controller.abort();
   }, [load]);
+
+  const awaitingPayment = remote.kind === 'found' && !remote.paid && !remote.refunded;
+
+  // Back from checkout and not paid yet: ask again until the webhook lands.
+  useEffect(() => {
+    if (!awaitingPayment || !paidToken) return;
+    const fromCheckout = new URLSearchParams(window.location.search).has('checkout_id');
+    // Without a checkout id (the link in an email) it only asks again after
+    // "Check again" is pressed.
+    if (!fromCheckout && pollStarted.current === null) return;
+    pollStarted.current ??= Date.now();
+    if (Date.now() - pollStarted.current >= POLL_FOR_MS) {
+      // oxlint-disable-next-line react-hooks-js/set-state-in-effect
+      setConfirming('gave-up');
+      return;
+    }
+    setConfirming('polling');
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void load(paidToken, controller.signal, true).then(() => {
+        if (!controller.signal.aborted) setAttempt((count) => count + 1);
+      });
+    }, POLL_EVERY_MS);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [awaitingPayment, paidToken, attempt, load]);
+
+  const checkAgain = useCallback(() => {
+    pollStarted.current = Date.now();
+    setConfirming('polling');
+    setAttempt((count) => count + 1);
+  }, []);
+
+  const copyLink = useCallback(async () => {
+    if (!paidToken) return;
+    const link = `${window.location.origin}/result/?t=${paidToken}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt('Copy this link to your report:', link);
+    }
+  }, [paidToken]);
 
   const result = remote.kind === 'found' ? remote.result : local;
   const paid = remote.kind === 'found' && remote.paid;
@@ -162,14 +230,33 @@ export function PaidResult() {
           <p className="note">
             Keep the email: its link opens this page on any device, including a phone in a shop.
           </p>
-
+          <div className="cluster">
+            <button type="button" className="btn btn--quiet btn--small" onClick={() => void copyLink()}>
+              {copied ? 'Link copied' : 'Copy the link to this report'}
+            </button>
+          </div>
+        </div>
+      ) : remote.kind === 'found' && remote.refunded ? (
+        <p className="note">This order was refunded, so the full report is no longer included. Your free colors are below.</p>
+      ) : remote.kind === 'found' ? (
+        <div className="stack" aria-live="polite">
+          <p className="note">
+            {confirming === 'gave-up'
+              ? 'Your payment has not been confirmed yet. It usually takes a few seconds, now and then a few minutes. The email with your report link is sent the moment it clears, so you can also close this page and open the link from there.'
+              : confirming === 'polling'
+                ? 'Confirming your payment… Your colors are below in the meantime, and the full report opens here by itself as soon as it clears.'
+                : 'Payment is still being confirmed. Your colors are below in the meantime; check again in a moment, or open the link in your receipt email.'}
+          </p>
+          {confirming !== 'polling' ? (
+            <div className="cluster">
+              <button type="button" className="btn btn--secondary btn--small" onClick={checkAgain}>
+                Check again
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : (
-        <p className="note">
-          {remote.kind === 'found'
-            ? 'Payment is still being confirmed. Your colors are below in the meantime, and the card appears here as soon as it clears.'
-            : 'This is the free report held in this browser.'}
-        </p>
+        <p className="note">This is the free report held in this browser.</p>
       )}
 
       {paid ? (

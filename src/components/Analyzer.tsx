@@ -190,6 +190,25 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
     [runFile],
   );
 
+  // A screenshot or a copied photo can be pasted straight in. Some pages carry
+  // two analyzers; only the one on screen takes the paste.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const idle = status !== 'working' && !shown;
+  useEffect(() => {
+    if (!idle) return;
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+      const file = [...(event.clipboardData?.files ?? [])].find((item) => item.type.startsWith('image/'));
+      const panel = panelRef.current?.getBoundingClientRect();
+      if (!file || !panel || panel.bottom < 0 || panel.top > window.innerHeight) return;
+      event.preventDefault();
+      handleFile(file);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [idle, handleFile]);
+
   const reset = useCallback(() => {
     readyRef.current = null;
     stagesDoneRef.current = false;
@@ -249,7 +268,7 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
   }
 
   return (
-    <div className="analyzer stack">
+    <div className="analyzer stack" ref={panelRef}>
       <div
         className={dragging ? 'dropzone dropzone--over' : 'dropzone'}
         onDragOver={(e) => {
@@ -272,7 +291,12 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
           className="visually-hidden"
           type="file"
           accept={ACCEPT_ATTRIBUTE}
-          onChange={(e) => handleFile(e.target.files?.[0])}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            // Cleared so choosing the same photo again still fires a change.
+            e.target.value = '';
+            handleFile(file);
+          }}
         />
         <PhotoTips />
       </div>

@@ -680,6 +680,23 @@
   letter-spacing: 0.02em;
 }
 
+/* The code is a button that copies itself, but reads as plain text. */
+button.swatch__hex {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: copy;
+}
+
+button.swatch__hex:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
 .tips {
   margin: 0;
   padding-left: 1.2em;
@@ -1779,6 +1796,11 @@
   display: grid;
   gap: var(--space-2);
   justify-items: start;
+}
+
+.lookbook__picture {
+  display: block;
+  width: 100%;
 }
 
 .lookbook__item img,

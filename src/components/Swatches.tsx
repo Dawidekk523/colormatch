@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { contrastRatio, hexToRgb } from '../lib/color';
 import type { Swatch } from '../lib/seasons-data';
 
@@ -14,6 +15,16 @@ interface Props {
  * meaning, so nothing depends on being able to tell two swatches apart.
  */
 export function Swatches({ title, description, swatches, tone = 'wear' }: Props) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (hex: string) => {
+    try {
+      await navigator.clipboard.writeText(hex);
+      setCopied(hex);
+      window.setTimeout(() => setCopied((current) => (current === hex ? null : current)), 1500);
+    } catch {
+      // No clipboard (an old browser or a denied permission): the code stays readable.
+    }
+  };
   return (
     <section className="swatch-block">
       <h3>{title}</h3>
@@ -29,7 +40,14 @@ export function Swatches({ title, description, swatches, tone = 'wear' }: Props)
                 aria-hidden="true"
               />
               <span className="swatch__name">{swatch.name}</span>
-              <span className="swatch__hex">{swatch.hex.toUpperCase()}</span>
+              <button
+                type="button"
+                className="swatch__hex"
+                onClick={() => void copy(swatch.hex.toUpperCase())}
+                aria-label={`Copy ${swatch.hex.toUpperCase()}`}
+              >
+                {copied === swatch.hex.toUpperCase() ? 'Copied' : swatch.hex.toUpperCase()}
+              </button>
               <span className="visually-hidden">
                 {tone === 'wear' ? 'Good color for you' : 'Color to use carefully'}
               </span>

@@ -25,7 +25,7 @@ export async function openCheckout(stored: StoredResult, from: 'result' | 'prici
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...stored, card: buildCard(stored.season, stored.undertone, stored.metrics) }),
   });
-  const parkedBody = (await parked.json()) as { token?: string };
+  const parkedBody = (await parked.json().catch(() => ({}))) as { token?: string };
   if (!parked.ok || typeof parkedBody.token !== 'string') throw new Error('not parked');
 
   const checkout = await checkoutFetch('/api/checkout', {
@@ -33,7 +33,7 @@ export async function openCheckout(stored: StoredResult, from: 'result' | 'prici
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ token: parkedBody.token, visitor: await visitorId(), variant: CHECKOUT_VARIANT }),
   });
-  const checkoutBody = (await checkout.json()) as { url?: string };
+  const checkoutBody = (await checkout.json().catch(() => ({}))) as { url?: string };
   if (!checkout.ok || typeof checkoutBody.url !== 'string') throw new Error('no checkout');
 
   return checkoutBody.url;

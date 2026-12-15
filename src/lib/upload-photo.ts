@@ -10,8 +10,8 @@ import { sampleDimensions } from './skin';
  *
  * Nothing is lost by trying: a photo that is already small enough in a format
  * the model takes is sent untouched, and any failure (a format the browser
- * cannot decode, a canvas that will not encode, a result no smaller than the
- * original) sends the original file exactly as before.
+ * cannot decode, a canvas that will not encode, a result no smaller than an
+ * original the model can read) sends the original file exactly as before.
  */
 export const UPLOAD_MAX_EDGE = 2048;
 export const UPLOAD_QUALITY = 0.9;
@@ -45,7 +45,10 @@ export async function shrinkForUpload(file: File): Promise<File> {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bitmap, 0, 0, width, height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', UPLOAD_QUALITY));
-    if (!blob || blob.size === 0 || blob.size >= file.size) return file;
+    if (!blob || blob.size === 0) return file;
+    // A bigger JPEG is still the one to send when the original is in a format
+    // the image model does not read (GIF, AVIF, BMP, HEIC and the like).
+    if (blob.size >= file.size && SENT_AS_IS.includes(file.type)) return file;
     return new File([blob], `${file.name.replace(/\.[^.]+$/, '') || 'photo'}.jpg`, { type: 'image/jpeg' });
   } catch {
     return file;

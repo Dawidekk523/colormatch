@@ -25,7 +25,20 @@ interface Props {
 type State =
   | { kind: 'checking' }
   | { kind: 'off' }
+  | { kind: 'failed' }
   | { kind: 'ready'; catalogue: Catalogue[]; made: Made[] };
+
+/** The server gives the model 90 s; past this the page stops waiting. */
+const PICTURE_TIMEOUT_MS = 120_000;
+
+/** A body that may not be JSON at all, such as an HTML error page from the edge. */
+async function readJson<T>(response: Response): Promise<Partial<T>> {
+  try {
+    return (await response.json()) as Partial<T>;
+  } catch {
+    return {};
+  }
+}
 
 /**
  * The one part of the site that sends a photograph anywhere, and it says so
@@ -42,10 +55,16 @@ export function Lookbook({ token }: Props) {
   const [problem, setProblem] = useState<string | null>(null);
   // The upload copy of the chosen photo, made once and reused for every look.
   const prepared = useRef<{ source: File; upload: Promise<File> } | null>(null);
+  // The request in flight, so "Stop" can end it and the rest of the batch.
+  const inFlight = useRef<AbortController | null>(null);
+  const stopped = useRef(false);
 
+  // The lookbook is paid for: a failed check must not hide it, only offer a retry.
   const load = useCallback(async () => {
+    setState({ kind: 'checking' });
     try {
       const response = await fetch(`/api/lookbook?token=${token}`);
+      if (!response.ok) throw new Error('bad status');
       const body = (await response.json()) as {
         available?: boolean;
         catalogue?: Catalogue[];
@@ -58,7 +77,7 @@ export function Lookbook({ token }: Props) {
       setState({ kind: 'ready', catalogue: body.catalogue ?? [], made: body.looks ?? [] });
       if ((body.looks ?? []).length > 0) setAgreed(true);
     } catch {
-      setState({ kind: 'off' });
+      setState({ kind: 'failed' });
     }
   }, [token]);
 
@@ -67,19 +86,37 @@ export function Lookbook({ token }: Props) {
     void load();
   }, [load]);
 
+  // Leaving mid-picture throws away a paid minute of work; say so first.
+  useEffect(() => {
+    if (busy === null) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [busy]);
+
   const make = useCallback(
     async (lookId: string, file: File) => {
       setBusy(lookId);
+      const controller = new AbortController();
+      inFlight.current = controller;
+      const timer = window.setTimeout(() => controller.abort(), PICTURE_TIMEOUT_MS);
       try {
         const form = new FormData();
         form.append('token', token);
         form.append('look', lookId);
         form.append('consent', CONSENT);
         form.append('photo', file);
-        const response = await fetch('/api/lookbook', { method: 'POST', body: form });
-        const body = (await response.json()) as { look?: Made; error?: string };
+        const response = await fetch('/api/lookbook', { method: 'POST', body: form, signal: controller.signal });
+        const body = await readJson<{ look: Made; error: string }>(response);
         if (!response.ok || !body.look) {
-          setProblem(body.error ?? 'That picture could not be made. Please try again.');
+          setProblem(
+            body.error ??
+              (response.status === 413
+                ? 'That photo is too large to send. Please choose a smaller one.'
+                : 'That picture could not be made. Please try again.'),
+          );
           return false;
         }
         const made = body.look;
@@ -90,14 +127,25 @@ export function Lookbook({ token }: Props) {
         );
         return true;
       } catch {
-        setProblem('That picture could not be made. Please try again.');
+        setProblem(
+          stopped.current
+            ? 'Stopped. Pictures already made are kept.'
+            : 'That picture took too long or the connection dropped. Please try again.',
+        );
         return false;
       } finally {
+        window.clearTimeout(timer);
+        inFlight.current = null;
         setBusy(null);
       }
     },
     [token],
   );
+
+  const stop = useCallback(() => {
+    stopped.current = true;
+    inFlight.current?.abort();
+  }, []);
 
   /**
    * One photo, four pictures: they are generated one after another rather than
@@ -113,6 +161,7 @@ export function Lookbook({ token }: Props) {
       }
       setProblem(null);
       setDone(0);
+      stopped.current = false;
       const wanted = state.kind === 'ready' ? state.catalogue.filter((l) => !only || l.id === only) : [];
       if (wanted.length === 0) return;
       if (prepared.current?.source !== file) prepared.current = { source: file, upload: shrinkForUpload(file) };
@@ -120,6 +169,7 @@ export function Lookbook({ token }: Props) {
       const upload = await prepared.current.upload;
       setBusy(null);
       for (const look of wanted) {
+        if (stopped.current) break;
         const ok = await make(look.id, upload);
         if (!ok) break;
         setDone((count) => count + 1);
@@ -131,12 +181,27 @@ export function Lookbook({ token }: Props) {
   const forget = useCallback(async () => {
     setProblem(null);
     try {
-      await fetch(`/api/lookbook?token=${token}`, { method: 'DELETE' });
+      const response = await fetch(`/api/lookbook?token=${token}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('bad status');
       setState((current) => (current.kind === 'ready' ? { ...current, made: [] } : current));
     } catch {
       setProblem('They could not be deleted just now. Please try again.');
     }
   }, [token]);
+
+  if (state.kind === 'failed') {
+    return (
+      <section className="stack lookbook">
+        <h3>Your lookbook</h3>
+        <p className="note" role="alert">Your lookbook could not be opened just now.</p>
+        <div className="cluster">
+          <button type="button" className="btn btn--secondary btn--small" onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   if (state.kind !== 'ready') return null;
 
@@ -181,6 +246,11 @@ export function Lookbook({ token }: Props) {
             Make all four again
           </button>
         ) : null}
+        {busy !== null && busy !== 'preparing' ? (
+          <button type="button" className="btn btn--quiet" onClick={stop}>
+            Stop
+          </button>
+        ) : null}
       </div>
 
       <ul className="lookbook__grid">
@@ -190,7 +260,9 @@ export function Lookbook({ token }: Props) {
           return (
             <li key={look.id} className="lookbook__item">
               {picture ? (
-                <img src={picture.src} alt={`You wearing ${picture.label.toLowerCase()}`} loading="lazy" />
+                <a href={picture.src} target="_blank" rel="noopener" className="lookbook__picture">
+                  <img src={picture.src} alt={`You wearing ${picture.label.toLowerCase()}`} loading="lazy" />
+                </a>
               ) : (
                 <span className="lookbook__empty" aria-hidden="true">
                   <Icon name="picture" size={24} />
@@ -202,14 +274,21 @@ export function Lookbook({ token }: Props) {
                 ) : null}
                 {look.label}
               </span>
-              <button
-                type="button"
-                className="btn btn--quiet btn--small"
-                disabled={!agreed || !photo || busy !== null}
-                onClick={() => photo && void makeAll(photo, look.id)}
-              >
-                {working ? 'Making it…' : picture ? 'Make it again' : 'Make this one'}
-              </button>
+              <div className="cluster">
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--small"
+                  disabled={!agreed || !photo || busy !== null}
+                  onClick={() => photo && void makeAll(photo, look.id)}
+                >
+                  {working ? 'Making it…' : picture ? 'Make it again' : 'Make this one'}
+                </button>
+                {picture ? (
+                  <a className="btn btn--quiet btn--small" href={picture.src} download={`colormatch-${look.id}.png`}>
+                    Download
+                  </a>
+                ) : null}
+              </div>
             </li>
           );
         })}
