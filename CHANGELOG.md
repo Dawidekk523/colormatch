@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 — Support address when a payment does not clear
+
+- When `/result/` gives up waiting for the Polar webhook, the note now names
+  `hello@getcolormatch.com` (the address receipts are sent from) as a mailto link.
+
 ## 2026-12-15 — Lookbook-first paywall at $4.99, analyzer on the palette pages
 
 - `/result/?preview=1` now works only on a development server; on the live site it

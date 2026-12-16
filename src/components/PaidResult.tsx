@@ -33,6 +33,9 @@ const POLL_FOR_MS = 60_000;
 
 type Confirming = 'idle' | 'polling' | 'gave-up';
 
+/** Where a buyer writes when a payment never clears; the address receipts come from. */
+const SUPPORT_EMAIL = 'hello@getcolormatch.com';
+
 /**
  * The page a receipt email links to. There is no account to sign in to: the
  * token in the address is the whole key, which is why it is long and random.
@@ -241,11 +244,18 @@ export function PaidResult() {
       ) : remote.kind === 'found' ? (
         <div className="stack" aria-live="polite">
           <p className="note">
-            {confirming === 'gave-up'
-              ? 'Your payment has not been confirmed yet. It usually takes a few seconds, now and then a few minutes. The email with your report link is sent the moment it clears, so you can also close this page and open the link from there.'
-              : confirming === 'polling'
-                ? 'Confirming your payment… Your colors are below in the meantime, and the full report opens here by itself as soon as it clears.'
-                : 'Payment is still being confirmed. Your colors are below in the meantime; check again in a moment, or open the link in your receipt email.'}
+            {confirming === 'gave-up' ? (
+              <>
+                Your payment has not been confirmed yet. It usually takes a few seconds, now and then a few minutes. The
+                email with your report link is sent the moment it clears, so you can also close this page and open the
+                link from there. If nothing arrives within an hour, write to{' '}
+                <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the email you paid with.
+              </>
+            ) : confirming === 'polling' ? (
+              'Confirming your payment… Your colors are below in the meantime, and the full report opens here by itself as soon as it clears.'
+            ) : (
+              'Payment is still being confirmed. Your colors are below in the meantime; check again in a moment, or open the link in your receipt email.'
+            )}
           </p>
           {confirming !== 'polling' ? (
             <div className="cluster">
