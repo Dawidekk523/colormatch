@@ -6,6 +6,7 @@ import SeasonStrips from '../components/SeasonStrips.astro';
 import { SeasonExplorer } from '../components/SeasonExplorer';
 import { ColourCompare } from '../components/ColourCompare';
 import { SEASONS, SEASON_ORDER } from '../lib/seasons-data';
+import { SEASON_PAGES } from '../lib/season-pages';
 import { SUBTYPES_BY_PARENT } from '../lib/subtypes';
 
 // Same source as the pricing page, so the FAQ never quotes a stale price.
@@ -15,6 +16,11 @@ const cardPrice = CARD_PRICE;
 const twelve = SEASON_ORDER.map((id) => ({ season: SEASONS[id], subtypes: SUBTYPES_BY_PARENT[id] }));
 
 const faq = [
+  {
+    question: 'How does the free colormatch test work?',
+    answer:
+      'colormatch runs a free seasonal color analysis (colorimetry test) right in your browser with no app download or sign-up. Upload a daylight photo or answer seven short questions to get your color season, undertone and six best colors with hex codes.',
+  },
   {
     question: 'What is color analysis?',
     answer:
@@ -77,8 +83,8 @@ const appSchema = [
       <div class="hero__words stack">
         <h1>Free Color Analysis From a Photo</h1>
         <p class="lede">
-          Upload a photo or answer seven short questions. You get your color season and your best colors
-          with names and codes. Free, and your photo stays on your device.
+          Upload a photo or answer seven short questions on colormatch. You get your color season and your
+          best colors with names and codes. Free, and your photo stays on your device.
         </p>
         <p class="hero__aside">
           Nothing is uploaded and nothing is stored. The reading happens inside this page, on your own
@@ -86,7 +92,7 @@ const appSchema = [
         </p>
         <SeasonStrips />
       </div>
-      <div class="hero__tool">
+      <div class="hero__tool" id="analyzer">
         <Analyzer client:load />
       </div>
     </div>
@@ -107,8 +113,11 @@ const appSchema = [
           <h3>Undertone: warm or cool</h3>
           <p>
             The color under the surface of your skin. The page reads the hue of your skin in the same color
-            space printers and paint makers use: golden and peachy skin sits on the warm side, pink and rosy skin
-            on the cool side, and the narrow band between is read as neutral.
+            space printers and paint makers use: golden and peachy skin sits on the{' '}
+            <a href="/warm-skin-tone-colors/">warm</a> side, pink and rosy skin on the{' '}
+            <a href="/cool-skin-tone-colors/">cool</a> side, and the narrow band between is read as{' '}
+            <a href="/neutral-skin-tone-colors/">neutral</a> — with green-tinted skin covered in our{' '}
+            <a href="/olive-skin-tone-colors/">olive</a> and <a href="/skin-tone-colors/">undertone guide</a>.
           </p>
         </li>
         <li>
@@ -186,7 +195,7 @@ const appSchema = [
             twelve.map(({ season, subtypes }) => (
               <tr>
                 <th scope="row">
-                  {season.name}
+                  <a href={`/${SEASON_PAGES[season.id].slug}/`}>{season.name}</a>
                   <span class="strips__row" aria-hidden="true">
                     {season.wear.slice(0, 5).map((chip) => (
                       <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
@@ -208,9 +217,8 @@ const appSchema = [
         </tbody>
       </table>
       <p class="narrow">
-        Every subtype with its palette and the other names it goes by is in the <a href="/seasonal-color-analysis/"
-          >seasonal color analysis guide</a
-        >.
+        Compare all four palettes side by side in <a href="/color-seasons/">the four color seasons</a>, or see
+        every subtype with its other names in the <a href="/seasonal-color-analysis/">seasonal color analysis guide</a>.
       </p>
     </div>
   </section>
@@ -259,9 +267,14 @@ const appSchema = [
       <div class="narrow stack">
         <p>
           A stylist sees your face in person, which no photo can match. Start here, check the palette in a mirror
-          against a few clothes you already own, and book a session only if you still want a second opinion. No
-          photo you trust? <a href="/color-analysis-quiz/">Take the color analysis quiz</a> instead.
+          against a few clothes you already own, and book a session only if you still want a second opinion. You
+          can also extract a <a href="/color-palette-from-image/">color palette from an image</a> or walk through
+          our <a href="/find-my-color-palette/">step-by-step palette guide</a>.
         </p>
+        <div class="cluster">
+          <a class="btn btn--primary" href="#analyzer">Try the free photo test</a>
+          <a class="btn btn--secondary" href="/color-analysis-quiz/">Take the 7-question quiz</a>
+        </div>
       </div>
     </div>
   </section>
