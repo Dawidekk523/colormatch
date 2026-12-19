@@ -1,46 +1,45 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Faq from '../../components/Faq.astro';
-import RivalTable from '../../components/RivalTable.astro';
 import UploadCta from '../../components/UploadCta.astro';
 import { Analyzer } from '../../components/Analyzer';
 import { RIVALS_CHECKED, RIVALS_CHECKED_ISO, colormatchApp } from '../../lib/rivals';
-
 import { CARD_PRICE } from '../../lib/price';
+
 const cardPrice = CARD_PRICE;
 
 const faq = [
   {
-    question: 'Is color-analysis.app free?',
+    question: 'Does color-analysis.app give a free result?',
     answer:
-      'The quiz is free to take, the result is not. After about twenty questions it asks for your email address, then shows the result behind a $1 seven-day trial that renews at $29.99 every three months until you cancel. Checked on its own checkout page on 21 October 2026.',
+      'No. You can complete roughly twenty intake questions for free, but the site asks for an email address before unlocking anything and then gates the verdict behind a $1 seven-day trial that auto-renews at $29.99 every three months. Verified directly on its checkout screen on 21 October 2026.',
   },
   {
-    question: 'How do I cancel color-analysis.app?',
+    question: 'How do you stop the $29.99 quarterly renewal on color-analysis.app?',
     answer:
-      'Its help page says to log in to your account, where a link opens the Stripe customer portal to manage or cancel the subscription. You keep access until the end of the period already paid. Cancel before the seven-day trial ends to avoid the first $29.99 charge.',
+      'According to its support documentation, you sign in to your account and follow the billing link to the Stripe customer portal to cancel. Access continues through the current billing cycle, so cancelling before day seven prevents the $29.99 renewal.',
   },
   {
-    question: 'Is there a free color analysis with no email required?',
+    question: 'Why pay once or nothing instead of a recurring plan for a color palette?',
     answer:
-      'Yes. colormatch shows your season, undertone and palette straight away, with no email address, account or upload — and the photo never leaves your browser. Colorwise and ColorMe also need no sign-up.',
+      'Your skin undertone stays stable from month to month, and your seasonal palette only shifts slowly over years as hair lightens or grays. A recurring quarterly subscription charges you repeatedly for static reference swatches you only need to look up once.',
   },
   {
-    question: 'What season am I? Is there a free color analysis quiz?',
+    question: 'Which category of color analysis tool is safest for photo privacy?',
     answer:
-      'The colormatch quiz is seven questions about your veins, jewellery, hair and eyes, takes about ninety seconds and shows the result at once, free and with no email. It gives one of the four seasons with your six best colors, each with a hex code.',
+      'Client-side browser analyzers and text questionnaires are the safest. Client-side tools such as colormatch process pixels locally in memory so the image never crosses the network, while questionnaires do not require a photograph at all. Cloud AI apps upload selfies to remote inference servers.',
   },
   {
-    question: 'What is the best free seasonal color analysis app?',
+    question: 'Can an automated photo analyzer replace manual fabric draping?',
     answer:
-      'For a result you do not have to steer, with a quiz when the photo is poor and every color coded: colormatch. For twelve seasons for free if you pick your own skin, hair and eye colors: Colorwise. Both run in the browser with no account.',
+      'A well-lit window selfie gives a fast, objective baseline for undertone and value, which is enough for most everyday wardrobe choices. In-person or mirror draping remains useful when your coloring sits near a border between two seasons and you want to see how dyed fabric reflects onto your skin.',
   },
 ];
 ---
 
 <BaseLayout
-  title="color-analysis.app Alternatives — Free, No Email, No Trial | colormatch"
-  description="color-analysis.app shows its result after a $1 trial that renews at $29.99 every 3 months. Free alternatives with no email: colormatch, Colorwise.me, ColorMe. Checked."
+  title="color-analysis.app Alternatives — Types of Color Analysis Apps Compared | colormatch"
+  description="color-analysis.app locks results behind a $1 trial renewing at $29.99 per quarter. Compare AI photo apps, local browser analyzers, manual draping tools and quizzes."
   path="/alternatives/color-analysis-app/"
   crumb="color-analysis.app alternatives"
   schema={[colormatchApp(cardPrice)]}
@@ -52,13 +51,13 @@ const faq = [
       <div class="hero__words stack">
         <h1>color-analysis.app alternatives</h1>
         <p class="lede">
-          color-analysis.app shows its result only after your email and a $1 seven-day trial that renews at $29.99 every
-          three months. colormatch gives your season and palette straight away, free and with no email — from a photo
-          that never leaves your browser, or from seven questions.
+          color-analysis.app collects your email after twenty questions and hides the season behind a $1 seven-day
+          trial that renews at $29.99 every quarter. Before paying a recurring fee for a static palette, compare the
+          four distinct ways online color tools work — and try a local browser reading here for free.
         </p>
         <p class="hero__aside">
-          Checked by taking the color-analysis.app quiz to its checkout on{' '}
-          <time datetime={RIVALS_CHECKED_ISO}>{RIVALS_CHECKED}</time>.
+          Checkout pricing verified on <time datetime={RIVALS_CHECKED_ISO}>{RIVALS_CHECKED}</time> by completing the
+          color-analysis.app intake flow.
         </p>
       </div>
       <div class="hero__tool">
@@ -69,69 +68,139 @@ const faq = [
 
   <section class="section section--tint">
     <div class="shell stack-lg">
-      <RivalTable
-        ids={['color-analysis-app', 'colormatch', 'colorwise', 'tonebook', 'colorme']}
-        cardPrice={cardPrice}
-        caption="color-analysis.app and four alternatives"
-      />
-      <UploadCta />
+      <section class="rivals" aria-labelledby="app-types-heading">
+        <h2 id="app-types-heading">Four types of color analysis apps compared</h2>
+        <div class="rivals__scroll" tabindex="0" role="region" aria-labelledby="app-types-heading">
+          <table class="rivals-table" style="--tool-count: 4">
+            <thead>
+              <tr>
+                <th scope="col" class="rivals-table__corner"><span class="visually-hidden">Dimension</span></th>
+                <th scope="col">On-device photo analyzers (e.g. colormatch)</th>
+                <th scope="col">Cloud AI &amp; subscription apps (e.g. color-analysis.app, Tonebook)</th>
+                <th scope="col">Manual pixel-pick &amp; live mirror tools (e.g. Colorwise.me, ColorMe)</th>
+                <th scope="col">Self-assessment quizzes (e.g. 7-question quiz)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Typical price</th>
+                <td>Free core season and 6 hex-coded swatches; optional {cardPrice} one-time report</td>
+                <td>$1 trials renewing at $29.99/quarter (~$121/year) or recurring Pro plans</td>
+                <td>Free web analyzers; optional one-time mobile app unlocks</td>
+                <td>Free with instant results, no credit card or account</td>
+              </tr>
+              <tr>
+                <th scope="row">Photo privacy</th>
+                <td>Image stays inside browser RAM and is never transmitted to a server</td>
+                <td>Selfie is uploaded to vendor servers or third-party AI APIs (such as OpenAI)</td>
+                <td>Photos stay on-device in browser memory, by each tool's published statement</td>
+                <td>No photograph required at any step</td>
+              </tr>
+              <tr>
+                <th scope="row">How undertone is measured</th>
+                <td>Samples central facial skin automatically and computes warmth, depth and contrast</td>
+                <td>Remote vision model or questionnaire weights estimate undertone server-side</td>
+                <td>User clicks skin, hair and eye pixels manually, or judges live frames by eye</td>
+                <td>Combines vein hue, metal flattery, sun reaction and natural hair contrast</td>
+              </tr>
+              <tr>
+                <th scope="row">Offline &amp; web support</th>
+                <td>Runs in any desktop or mobile browser; works offline once loaded</td>
+                <td>Requires an active internet connection; some apps are iOS-only</td>
+                <td>Runs in modern browsers; live mirrors need camera permission</td>
+                <td>Works in any browser on slow or restricted connections</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          Category benchmarks reflect publicly stated policies and hands-on checks from {RIVALS_CHECKED}. Server-side
+          retention claims cannot be independently audited from outside.
+        </p>
+      </section>
+      <UploadCta label="Test an on-device reading" />
     </div>
   </section>
 
   <section class="section">
     <div class="shell stack-lg">
       <div class="narrow stack">
-        <h2>What the trial costs over a year</h2>
+        <h2>Why recurring subscriptions rarely fit personal color analysis</h2>
         <p>
-          About $121 in the first year — for a season and a palette that do not change from month to month. Every
-          alternative below gives you the result without a subscription.
+          A $1 introductory trial that rolls into $29.99 every three months adds up to roughly $121 across twelve
+          months. Unlike a streaming library or cloud storage, seasonal coloring does not refresh every quarter.
+          Once you know whether warm golden tones or cool blue-based shades flatter your complexion — and have a
+          handful of reliable hex codes for shopping — paying four times a year yields little extra value.
+        </p>
+        <p>
+          Choosing an alternative comes down to how much manual judgment you want to do yourself and whether you are
+          comfortable uploading a bare-faced portrait to a remote server.
         </p>
       </div>
 
       <div class="grid-2 grid-2--top">
         <div class="stack">
-          <h3>colormatch</h3>
+          <h3>1. Local browser photo analysis</h3>
           <p>
-            Free season, undertone and your six best colors, each with a name and a hex code — from
-            a photo read inside your browser or from <a href="/color-analysis-quiz/">seven questions</a>. No email, no
-            account. The full report with your twelve-season subtype and every color measured is an optional{' '}
-            {cardPrice}, paid once.
+            Tools that run pixel math directly inside your browser give the speed of automation without the privacy
+            trade-off of cloud uploads. colormatch isolates skin regions, evaluates undertone temperature, lightness
+            and facial contrast, and returns one of the four primary seasons with six named hex swatches immediately.
+            If you want all twelve subtypes and extended shopping notes later, the full report is a single {cardPrice}{' '}
+            purchase.
           </p>
         </div>
 
         <div class="stack">
-          <h3>Colorwise.me</h3>
+          <h3>2. Manual color-picking &amp; digital draping</h3>
           <p>
-            Free, no sign-up, the photo stays in the browser, and the result is one of twelve seasons. You pick the
-            colors of your skin, hair and eyes on the selfie yourself, so the result is only as good as those clicks.
-            See <a href="/vs/colorwise/">colormatch vs Colorwise</a> and{' '}
-            <a href="/alternatives/colorwise/">Colorwise alternatives</a>.
+            If you prefer steering the inputs yourself, manual eyedropper tools such as{' '}
+            <a href="/vs/colorwise/">Colorwise.me</a> let you click specific skin, hair and eye pixels to receive one
+            of twelve seasons for free. Live mirror tools like ColorMe skip automated verdicts entirely and wrap
+            digital drapes around your webcam feed so your own eye decides. Both avoid subscriptions, though results
+            shift if you click shadowed pixels.
           </p>
         </div>
 
         <div class="stack">
-          <h3>Tonebook</h3>
+          <h3>3. Cloud AI mobile apps</h3>
           <p>
-            An iPhone app with a free preview of your season and up to ten colors; the full version is a Pro plan. The
-            photo goes to OpenAI for the analysis, by Tonebook's own account, and there is no Android app.
+            Native iPhone apps such as Tonebook bundle seasonal readings with wardrobe styling prompts, usually by
+            forwarding your selfie to a remote vision model. They can be convenient if you want outfit inspiration on
+            iOS, provided you accept server uploads and recurring Pro tiers.
           </p>
         </div>
 
         <div class="stack">
-          <h3>ColorMe</h3>
+          <h3>4. Structured questionnaires without a selfie</h3>
           <p>
-            A free live mirror that frames your face with each palette, corrects the white balance and lets you judge.
-            It never names a season, so it suits people who trust their own eye more than a verdict.
+            Indoor bulbs, phone auto-white-balance and tinted windows easily distort skin temperature in photos. When
+            you cannot step next to a daylight window, a structured{' '}
+            <a href="/color-analysis-quiz/">seven-question color quiz</a> evaluates jewelry metals, wrist veins,
+            tanning response and contrast directly — no camera, no upload and no paywall.
           </p>
         </div>
       </div>
     </div>
   </section>
 
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>How to pick the right alternative in thirty seconds</h2>
+      <p>
+        Start with an on-device browser reading using a daylight window selfie. If the lighting looks warm or
+        shadowed, cross-check the season with the seven-question quiz and read the{' '}
+        <a href="/seasonal-color-analysis/">complete seasonal color analysis guide</a> to verify undertone, value and
+        chroma in a mirror. Want a closer look at specific competitors? Browse our{' '}
+        <a href="/alternatives/colorwise/">Colorwise alternatives</a> or{' '}
+        <a href="/alternatives/dressika/">browser alternatives to Dressika</a>.
+      </p>
+    </div>
+  </section>
+
   <section class="section section--close">
     <div class="shell stack-lg">
-      <Faq title="Questions about color-analysis.app" items={faq} />
-      <UploadCta />
+      <Faq title="Billing and privacy questions about color-analysis.app" items={faq} />
+      <UploadCta label="Analyze a photo locally" />
     </div>
   </section>
 </BaseLayout>

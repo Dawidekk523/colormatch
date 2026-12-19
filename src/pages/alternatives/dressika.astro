@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Faq from '../../components/Faq.astro';
-import RivalTable from '../../components/RivalTable.astro';
 import UploadCta from '../../components/UploadCta.astro';
 import { Analyzer } from '../../components/Analyzer';
 import { DRESSIKA_CHECKED, DRESSIKA_CHECKED_ISO, colormatchApp } from '../../lib/rivals';
@@ -11,35 +10,35 @@ const cardPrice = CARD_PRICE;
 
 const faq = [
   {
-    question: 'What is a good Dressika alternative?',
+    question: 'Does Dressika offer a web or desktop browser version?',
     answer:
-      'colormatch, if you would rather not install an app: it runs in any browser, reads your photo on your own device without uploading it, and gives your season and six best colors free with no account. Colorwise.me, if you want a twelve-season result in the browser and do not mind picking your own skin, hair and eye colors. ColorMe, if you want a live mirror to judge palettes yourself.',
+      'No web version is listed on Dressika\'s store pages — it is distributed exclusively as a native app for iPhone, iPad and Android. If you want a seasonal reading without installing software, browser-based tools such as colormatch and Colorwise.me run immediately on any phone or laptop.',
   },
   {
-    question: 'Is Dressika free?',
-    answer: `Dressika is free to install and sells in-app purchases on both the App Store and Google Play; the store listings do not show the prices, which appear inside the app. Its founder's replies to reviews mention a free Basic version, reached from "Continue with Basic version" on the Premium page. Checked ${DRESSIKA_CHECKED}.`,
+    question: 'How much does Dressika cost after you download it?',
+    answer: `The App Store and Google Play listings mark Dressika as free to install with in-app purchases, without publishing exact subscription or unlock prices upfront. Developer replies to user reviews mention a Basic tier accessible via "Continue with Basic version" on the Premium prompt. Store listings checked ${DRESSIKA_CHECKED}.`,
   },
   {
-    question: 'Does Dressika work in a browser?',
+    question: 'Why is the Dressika download around 190 MB?',
     answer:
-      'No browser version is listed: Dressika is an iPhone, iPad and Android app. If you want a color analysis without installing anything, colormatch and Colorwise.me both work in a phone or computer browser.',
+      'Dressika packs a full wardrobe organizer, virtual fitting room, 120 clothing swatches per season, 170 makeup shades and a 180-shade hair color previewer into one mobile binary. If you only need your color season and shopping hex codes, a lightweight browser tool avoids the storage footprint.',
   },
   {
-    question: 'How does Dressika decide your season?',
+    question: 'What data does Dressika collect according to its App Store privacy label?',
     answer:
-      'By its own description, it uses AI photo analysis of skin undertone, eye color and hair color, or a manual quiz, and places you in one of twelve seasons. Its founder notes in review replies that you can correct the detected eye or hair color. colormatch measures undertone, value and contrast in the photo itself and gives one of four seasons, with the twelve-season subtype in the optional report.',
+      'Its Apple App Store privacy nutrition label lists user content collected and not linked to your identity. By contrast, client-side browser analyzers like colormatch never transmit your photograph off your device at all.',
   },
   {
-    question: 'What does Dressika do besides color analysis?',
+    question: 'Can I still get a 12-season subtype without installing Dressika?',
     answer:
-      'Its store listings describe a virtual wardrobe, a virtual fitting room for clothes from online stores, 120 clothing colors per season, 170 makeup shades and a hair color changer with 180 colors. colormatch does not try to be a wardrobe app: it answers the color question and gives the codes to shop with.',
+      'Yes. Colorwise.me outputs one of twelve seasons in the browser for free if you pick your own skin, hair and eye pixels. colormatch gives your core season and six hex-coded colors free automatically, with the full twelve-season subtype and extended report available as a single one-time unlock.',
   },
 ];
 ---
 
 <BaseLayout
-  title="Dressika Alternatives — Color Analysis Without an App | colormatch"
-  description="Dressika alternatives that run in the browser: colormatch reads your photo without uploading it, free and with no account; Colorwise gives twelve seasons; ColorMe is a live mirror."
+  title="Dressika Alternatives — Lightweight Browser Color Analysis | colormatch"
+  description="Want a Dressika alternative without a 190 MB app install or hidden in-app prices? Compare browser-based color analysis tools that run privately on any device."
   path="/alternatives/dressika/"
   crumb="Dressika alternatives"
   schema={[colormatchApp(cardPrice)]}
@@ -51,12 +50,13 @@ const faq = [
       <div class="hero__words stack">
         <h1>Dressika alternatives</h1>
         <p class="lede">
-          Dressika is a phone app with in-app purchases. If you would rather not install anything, colormatch reads
-          your photo in the browser, never uploads it, and gives your season and best colors free with no account.
+          Dressika bundles seasonal color analysis inside a ~190 MB mobile app with virtual try-ons and in-app
+          purchases whose prices only appear after installation. If you simply want your season and wearable colors
+          right now in a browser — with transparent pricing and zero downloads — start here.
         </p>
         <p class="hero__aside">
-          Try colormatch right here. Dressika's details below come from its App Store and Google Play listings, checked{' '}
-          <time datetime={DRESSIKA_CHECKED_ISO}>{DRESSIKA_CHECKED}</time>.
+          Dressika store specifications checked on <time datetime={DRESSIKA_CHECKED_ISO}>{DRESSIKA_CHECKED}</time>{' '}
+          via Apple App Store and Google Play listings.
         </p>
       </div>
       <div class="hero__tool">
@@ -67,62 +67,109 @@ const faq = [
 
   <section class="section section--tint">
     <div class="shell stack-lg">
-      <RivalTable
-        ids={['dressika', 'colormatch', 'colorwise', 'colorme', 'tonebook']}
-        cardPrice={cardPrice}
-        caption="Dressika and four alternatives"
-      />
-      <UploadCta />
+      <section class="rivals" aria-labelledby="dressika-alts-heading">
+        <h2 id="dressika-alts-heading">Dressika vs browser-first and lightweight alternatives</h2>
+        <div class="rivals__scroll" tabindex="0" role="region" aria-labelledby="dressika-alts-heading">
+          <table class="rivals-table" style="--tool-count: 4">
+            <thead>
+              <tr>
+                <th scope="col" class="rivals-table__corner"><span class="visually-hidden">Criteria</span></th>
+                <th scope="col">
+                  <a href="https://apps.apple.com/us/app/color-analysis-dressika/id1536745174" rel="nofollow noopener" target="_blank">Dressika</a>
+                </th>
+                <th scope="col">colormatch</th>
+                <th scope="col">
+                  <a href="https://colorwise.me/self-analysis" rel="nofollow noopener" target="_blank">Colorwise.me</a>
+                </th>
+                <th scope="col">
+                  <a href="https://colorme.style/" rel="nofollow noopener" target="_blank">ColorMe</a>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Install required</th>
+                <td>Yes (~190 MB iOS / Android app; no browser version)</td>
+                <td>None — instant web page on phone or desktop</td>
+                <td>None — runs directly in any web browser</td>
+                <td>None — browser webcam mirror</td>
+              </tr>
+              <tr>
+                <th scope="row">Pricing transparency</th>
+                <td>In-app purchase prices hidden until after install</td>
+                <td>Free core palette; optional {cardPrice} one-time report stated upfront</td>
+                <td>Free web tool; paid unlock only inside separate phone app</td>
+                <td>100% free with no paywall</td>
+              </tr>
+              <tr>
+                <th scope="row">Scope of tool</th>
+                <td>Full closet organizer, fitting room, makeup &amp; hair simulator</td>
+                <td>Focused seasonal reading, hex codes and concise guides</td>
+                <td>12-season self-analysis, draping studio and stylist directory</td>
+                <td>Live visual palette framing without algorithmic labels</td>
+              </tr>
+              <tr>
+                <th scope="row">Privacy footprint</th>
+                <td>App Store label notes user content collected (not linked to identity)</td>
+                <td>Zero upload — photo analyzed locally in browser memory</td>
+                <td>Browser-local processing, per their published policy</td>
+                <td>Camera feed remains on-device, per their statement</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <UploadCta label="Run a zero-install browser reading" />
     </div>
   </section>
 
   <section class="section">
     <div class="shell stack-lg">
       <div class="narrow stack">
-        <h2>Why people look for an alternative</h2>
+        <h2>When a browser tool beats an all-in-one wardrobe app</h2>
         <p>
-          Dressika is a large app — about 190 MB on iPhone — that does much more than color analysis: a virtual
-          wardrobe, a fitting room for shop clothes, makeup and hair color try-ons. If all you want is to know your
-          season and the colors to buy, that is a lot to install, and the prices for the paid parts are only shown
-          once you are inside the app.
+          Dressika is built for shoppers who want a mobile closet manager: cataloguing garments, previewing 170
+          lipstick tones and testing virtual hair dyes. That breadth is helpful if you plan to live inside the app
+          every morning, but overkill when your goal is simply to confirm whether warm earth tones or crisp cool
+          jewel shades flatter your complexion before ordering a coat online.
         </p>
       </div>
 
       <div class="grid-2 grid-2--top">
         <div class="stack">
-          <h3>colormatch</h3>
+          <h3>Zero-install automatic reading: colormatch</h3>
           <p>
-            Pick it if you want an answer in the browser, today, without an account. It finds the skin in your photo,
-            measures undertone, value and contrast on your own device, and gives one of the four seasons with your six
-            best colors, each with a name and a hex code. No photo you trust? <a href="/color-analysis-quiz/">Seven
-            questions</a> get you the same kind of result. The twelve-season subtype, the whole palette and an AI
-            lookbook of you in your colors are in an optional {cardPrice} report, paid once.
+            Open the page on any laptop or phone, select a daylight portrait and receive your primary season,
+            undertone and six hex-coded shades in seconds without creating an account. If you prefer not to use a
+            photo, take the <a href="/color-analysis-quiz/">seven-question quiz</a> instead. Upgrading to the
+            twelve-season subtype and full palette is a single {cardPrice} payment with no recurring billing.
           </p>
         </div>
 
         <div class="stack">
-          <h3>Colorwise.me</h3>
+          <h3>Free 12-season web card: Colorwise.me</h3>
           <p>
-            Pick it if you want twelve seasons for free in the browser. You click the pixels that stand for your skin,
-            hair and eyes on a selfie, and the season follows from those clicks. More on the{' '}
-            <a href="/alternatives/colorwise/">Colorwise alternatives</a> page and in{' '}
-            <a href="/vs/colorwise/">colormatch vs Colorwise</a>.
+            Colorwise.me delivers a twelve-season result in the browser with no download. You click your own skin,
+            hair and eye swatches on a selfie to generate the card. Compare both workflows in our{' '}
+            <a href="/vs/colorwise/">colormatch vs Colorwise.me guide</a>.
           </p>
         </div>
 
         <div class="stack">
-          <h3>ColorMe</h3>
+          <h3>Live mirror check: ColorMe</h3>
           <p>
-            Pick it if you trust your own eye more than any verdict. It is a live camera mirror that frames your face
-            with each palette and leaves the judgement to you. It never names a season.
+            Prefer seeing colors next to your actual skin rather than trusting an AI classifier? ColorMe frames your
+            live webcam feed with each seasonal wheel so you can compare brightness and warmth immediately in the
+            browser.
           </p>
         </div>
 
         <div class="stack">
-          <h3>Tonebook</h3>
+          <h3>Learn the system yourself</h3>
           <p>
-            Pick it if you want another iPhone app with outfit ideas. The free preview shows your season and up to ten
-            colors; the rest is a Pro plan. The photo is sent to OpenAI for the analysis, by Tonebook's own account.
+            Apps come and go, but understanding undertone, value and chroma lets you spot flattering fabrics in any
+            store within seconds. Read our <a href="/seasonal-color-analysis/">seasonal color analysis guide</a> for
+            a complete home daylight mirror test.
           </p>
         </div>
       </div>
@@ -131,8 +178,8 @@ const faq = [
 
   <section class="section section--close">
     <div class="shell stack-lg">
-      <Faq title="Questions about Dressika alternatives" items={faq} />
-      <UploadCta />
+      <Faq title="Questions about switching from Dressika" items={faq} />
+      <UploadCta label="Try colormatch with no download" />
     </div>
   </section>
 </BaseLayout>

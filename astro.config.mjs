@@ -20,7 +20,6 @@ export default defineConfig({
     // so every page is as fresh as the deploy that made it.
     sitemap({
       filter: (page) => !page.includes('/result/'),
-      lastmod: new Date(),
       // Each palette page has a share card drawn from that palette, so Google
       // Images is told about it here rather than left to find it in a meta tag.
       // The palette slugs all end in `-color-palette`, and the card is named
@@ -28,7 +27,7 @@ export default defineConfig({
       serialize: (item) => {
         const palette = new URL(item.url).pathname.match(/^\/(.+)-color-palette\/$/);
         const card = palette ? `/og/${palette[1]}.png` : '/og/default.png';
-        return { ...item, img: [{ url: new URL(card, site).href }] };
+        return { ...item, lastmod: '2026-12-20', img: [{ url: new URL(card, site).href }] };
       },
     }),
   ],

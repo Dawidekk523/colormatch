@@ -70,7 +70,6 @@ export function PhotoTips() {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
   }, [open]);
 
   return (
@@ -79,44 +78,46 @@ export function PhotoTips() {
         What makes a good photo?
       </button>
 
-      <dialog ref={ref} className="sheet" onClose={close} aria-labelledby="photo-tips-heading">
-        <div className="sheet__body stack">
-          <h2 id="photo-tips-heading">What makes a good photo</h2>
-          <p className="note">
-            Any file works — the reading is what changes. These six things move the result more than anything
-            else you can do.
-          </p>
+      {open ? (
+        <dialog ref={ref} className="sheet" onClose={close} aria-labelledby="photo-tips-heading">
+          <div className="sheet__body stack">
+            <h2 id="photo-tips-heading">What makes a good photo</h2>
+            <p className="note">
+              Any file works — the reading is what changes. These six things move the result more than anything
+              else you can do.
+            </p>
 
-          <ul className="tip-list">
-            {TIPS.map((tip) => (
-              <li key={tip.title}>
-                <span className="tip-list__shot">
-                  <img
-                    src={tip.photo}
-                    alt=""
-                    width={96}
-                    height={96}
-                    loading="lazy"
-                    decoding="async"
-                    style={{ objectPosition: tip.position, filter: tip.filter }}
-                  />
-                  {tip.caption ? <span className="tip-list__flag">{tip.caption}</span> : null}
-                </span>
-                <span className="tip-list__words">
-                  <strong>{tip.title}</strong>
-                  <span>{tip.detail}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+            <ul className="tip-list">
+              {TIPS.map((tip) => (
+                <li key={tip.title}>
+                  <span className="tip-list__shot">
+                    <img
+                      src={tip.photo}
+                      alt=""
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: tip.position, filter: tip.filter }}
+                    />
+                    {tip.caption ? <span className="tip-list__flag">{tip.caption}</span> : null}
+                  </span>
+                  <span className="tip-list__words">
+                    <strong>{tip.title}</strong>
+                    <span>{tip.detail}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
 
-          <div className="cluster">
-            <button type="button" className="btn btn--primary" onClick={close}>
-              Got it
-            </button>
+            <div className="cluster">
+              <button type="button" className="btn btn--primary" onClick={close}>
+                Got it
+              </button>
+            </div>
           </div>
-        </div>
-      </dialog>
+        </dialog>
+      ) : null}
     </>
   );
 }

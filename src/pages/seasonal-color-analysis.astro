@@ -7,11 +7,11 @@ import { SEASONS, SEASON_ORDER } from '../lib/seasons-data';
 import { SUBTYPES_BY_PARENT, subtypePalette } from '../lib/subtypes';
 
 const LEAN_NOTE: Record<string, string> = {
-  light: 'the lightest version, pulled towards',
-  deep: 'the deepest version, pulled towards',
-  soft: 'the most muted version, pulled towards',
-  bright: 'the clearest version, pulled towards',
-  true: 'the season at its purest, with no pull from a neighbour',
+  light: 'the lightest branch, borrowing softness or brightness from',
+  deep: 'the deepest branch, borrowing richness from',
+  soft: 'the most muted branch, blending gently toward',
+  bright: 'the clearest branch, borrowing crisp contrast from',
+  true: 'the purest expression of the season, with no neighbouring pull',
 };
 
 const groups = SEASON_ORDER.map((id) => ({
@@ -28,41 +28,41 @@ const groups = SEASON_ORDER.map((id) => ({
 
 const faq = [
   {
-    question: 'What is seasonal color analysis?',
+    question: 'What is the difference between skin surface tone and undertone?',
     answer:
-      'It is a way of sorting colors by how they sit next to a face. Each season — Spring, Summer, Autumn and Winter — is a family of shades that share an undertone, a depth and a level of clarity. Your season is the family whose three qualities match your own skin, hair and eyes, so its colors make you look rested instead of tired.',
+      'Surface tone is how pale, medium or deep your skin looks at a glance — and it shifts when you tan or flush. Undertone is the subtle hue beneath the surface: golden or peachy for warm seasons, pink, rosy or bluish for cool seasons, and balanced for neutral-leaning subtypes. People of every skin depth appear in all four seasons.',
   },
   {
-    question: 'What is the difference between 4-season and 12-season color analysis?',
+    question: 'Should I start with the 4-season or 12-season system?',
     answer:
-      'The four-season system answers one question at a time: warm or cool, then light or deep. The twelve-season system keeps the four families but splits each into three, according to which of its qualities is strongest. A Summer whose coloring is mostly gentle and dusty becomes a Soft Summer; one whose coloring is mostly pale becomes a Light Summer.',
+      'Begin with the four primary seasons to lock in temperature (warm vs cool) and overall value (light vs deep). Once you know your home family, the twelve-season system refines which trait dominates — for example, separating a delicate Light Summer from a dusty Soft Summer.',
   },
   {
-    question: 'What is a "true" summer, autumn, winter or spring?',
+    question: 'What do "True", "Dark", "Muted" and "Clear" mean in different color books?',
     answer:
-      'The true subtype is the season at its purest, with no pull towards a neighbouring season. True Summer is the same as Cool Summer, True Winter is Cool Winter, True Autumn is Warm Autumn and True Spring is Warm Spring. Different books use different names for the same twelve palettes.',
+      'Analysts use several naming conventions for the same twelve palettes. True is interchangeable with Warm or Cool at a season\'s center; Dark means Deep; Muted means Soft; and Clear means Bright. The underlying colors remain the same.',
   },
   {
-    question: 'Is dark autumn the same as deep autumn?',
+    question: 'Where does olive skin fit in seasonal color analysis?',
     answer:
-      'Yes. Dark Autumn and Deep Autumn are two names for one subtype, and Dark Winter and Deep Winter are another pair. Clear and Bright are interchangeable in the same way, and so are Muted and Soft.',
+      'Olive skin carries a subtle greenish cast that can sit on either the cool or warm side of neutral. Olive complexions frequently land in Soft Autumn, Deep Autumn, Soft Summer or Deep Winter depending on hair-to-eye contrast and whether golden or cool jewel tones brighten the face.',
   },
   {
-    question: 'How accurate is color analysis from a photo?',
+    question: 'Can my color season change as my hair turns gray?',
     answer:
-      'A photo can judge undertone and depth well when the light is daylight and the face is free of filters. Clarity is harder, because screens and cameras shift it. Treat a photo result as a strong first answer, then check it by holding two or three shades from the palette against your face in a mirror.',
+      'Your underlying skin temperature rarely flips, so you almost always stay on the same warm or cool half of the wheel. However, silver or white hair lowers or alters overall contrast and depth, which can move you one step toward a lighter or softer neighbouring subtype.',
   },
   {
-    question: 'Do I need an in-person draping session?',
+    question: 'Why do indoor photos often give the wrong color season?',
     answer:
-      'No. Draping — holding dyed fabric under the chin, one color after another — is the classic method and it is pleasant to have done, but it answers the same three questions you can answer at home with daylight, a mirror and a few garments you already own.',
+      'Household LEDs and tungsten lamps cast strong amber or yellow light across the face, pushing cool skin into warm readings. Cameras also apply automatic white balance that flattens contrast. Indirect midday light near a north- or east-facing window avoids both errors.',
   },
 ];
 ---
 
 <BaseLayout
-  title="Seasonal Color Analysis — Find Your Season Free (Photo or Quiz)"
-  description="Free seasonal color analysis from a photo or seven questions. Find your season, then see all twelve subtypes with their palettes and other names."
+  title="Seasonal Color Analysis — Complete Guide to 4 & 12 Seasons | colormatch"
+  description="Learn how seasonal color analysis works across undertone, value and chroma. Compare 4 vs 12 seasons, follow a daylight mirror test, and browse all 12 palettes."
   path="/seasonal-color-analysis/"
   crumb="Seasonal color analysis"
   breadcrumbs={[{ name: 'Home', path: '/' }]}
@@ -73,13 +73,13 @@ const faq = [
       <div class="hero__words stack">
         <h1>Seasonal Color Analysis</h1>
         <p class="lede">
-          Seasonal color analysis sorts every color into four families named after the seasons, then
-          matches you to the family that shares your coloring.<span class="lede__extra"> Upload a photo or answer seven short
-          questions to find your season, then read on for how it works and all twelve palettes.</span>
+          Seasonal color analysis groups wearable shades by three measurable properties — undertone, value and chroma —
+          and matches them to the natural harmony of your skin, hair and eyes.<span class="lede__extra"> Run a free
+          local reading from a daylight photo or seven questions, then use the guide below to verify your season by
+          eye.</span>
         </p>
         <p class="hero__aside">
-          Free, no sign-up. The reading happens inside this page, on your own device, and your photo is
-          never uploaded.
+          Free with no sign-up. Photo measurements execute locally in your browser and never upload your image.
         </p>
         <SeasonStrips />
       </div>
@@ -92,34 +92,36 @@ const faq = [
   <section class="section section--tint">
     <div class="shell stack-lg">
       <div class="narrow stack">
-        <h2>Three qualities decide your season</h2>
+        <h2>The three dimensions behind every color season</h2>
         <p>
-          Every color, and every face, can be described by the same three qualities. A season is simply a
-          group of colors that agree on them, which is why colors from your season sit easily on you:
-          they repeat what is already there.
+          Every fabric color and every human complexion sits at a specific point along three axes. A flattering
+          garment near your chin echoes those same coordinates, making your skin look even and rested; a clashing
+          garment pulls attention away from your eyes and amplifies shadows.
         </p>
       </div>
       <ol class="steps">
         <li>
-          <h3>Undertone: warm or cool</h3>
+          <h3>Undertone (temperature: warm vs cool)</h3>
           <p>
-            Whether the skin carries golden, peachy warmth or pink and blue coolness. Spring and Autumn
-            are warm. Summer and Winter are cool. This is the first and most important split.
+            Undertone measures whether your skin leans golden, peach and yellow-based (warm) or pink, blue and
+            ash-based (cool). Spring and Autumn belong to the warm half of the spectrum; Summer and Winter sit on the
+            cool half. Some neutral-leaning faces borrow traits from both sides.
           </p>
         </li>
         <li>
-          <h3>Depth: light or deep</h3>
+          <h3>Value (depth: light vs deep)</h3>
           <p>
-            How light or dark your coloring reads overall — skin, hair and eyes together. Spring and
-            Summer are light. Autumn and Winter are deep.
+            Value describes how light or dark your overall coloring reads when skin, hair and eyes are viewed
+            together. High-value (light) palettes belong to Spring and Summer, while low-value (deep) palettes anchor
+            Autumn and Winter.
           </p>
         </li>
         <li>
-          <h3>Clarity: bright or soft</h3>
+          <h3>Chroma (clarity: bright vs soft)</h3>
           <p>
-            Whether your coloring is clear and high in contrast, or blended and gentle. Spring and
-            Winter are clear. Summer and Autumn are soft. Clarity is what separates the twelve subtypes
-            most often.
+            Chroma measures saturation and contrast — whether your features look crisp and clear or gently blended
+            and muted. Spring and Winter handle clear, saturated colors; Summer and Autumn harmonize with softened,
+            grayed or earthy pigments.
           </p>
         </li>
       </ol>
@@ -129,11 +131,84 @@ const faq = [
   <section class="section">
     <div class="shell stack-lg">
       <div class="narrow stack">
-        <h2>All twelve seasons, with their other names</h2>
+        <h2>4-season vs 12-season color analysis</h2>
         <p>
-          Each season has three subtypes: one at its purest, and two that lean towards a neighbouring
-          season. Different books and analysts name them differently, so the other names are listed too.
-          Open any of them for the full palette with codes, the neutrals and the shades to avoid.
+          The original four-season framework popularized in 1980 by Carole Jackson's <em>Color Me Beautiful</em>{' '}
+          (building on Bauhaus color theorist Johannes Itten) sorted people using temperature and depth alone. It
+          works well for textbook coloring, but leaves anyone with neutral undertones or moderate contrast caught
+          between two camps.
+        </p>
+        <p>
+          The twelve-season system keeps the four core families and splits each into three branches based on which
+          dimension dominates: one pure ("True") subtype at the center, plus two border subtypes that lean toward a
+          neighbouring season.
+        </p>
+      </div>
+
+      <section class="rivals" aria-labelledby="season-traits-heading">
+        <h3 id="season-traits-heading">Core traits of the four seasonal families</h3>
+        <div class="rivals__scroll" tabindex="0" role="region" aria-labelledby="season-traits-heading">
+          <table class="rivals-table" style="--tool-count: 4">
+            <thead>
+              <tr>
+                <th scope="col" class="rivals-table__corner"><span class="visually-hidden">Trait</span></th>
+                <th scope="col"><a href="/spring-color-palette/">Spring</a></th>
+                <th scope="col"><a href="/summer-color-palette/">Summer</a></th>
+                <th scope="col"><a href="/autumn-color-palette/">Autumn</a></th>
+                <th scope="col"><a href="/winter-color-palette/">Winter</a></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Undertone</th>
+                <td>Warm (golden, peach)</td>
+                <td>Cool (pink, rose, blue)</td>
+                <td>Warm (golden, bronze, olive)</td>
+                <td>Cool (blue, crisp neutral-cool)</td>
+              </tr>
+              <tr>
+                <th scope="row">Value</th>
+                <td>Light to medium</td>
+                <td>Light to medium</td>
+                <td>Medium to deep</td>
+                <td>Deep or high-contrast light/dark</td>
+              </tr>
+              <tr>
+                <th scope="row">Chroma</th>
+                <td>Clear and bright</td>
+                <td>Soft and muted</td>
+                <td>Soft and earthy</td>
+                <td>Clear, sharp and vivid</td>
+              </tr>
+              <tr>
+                <th scope="row">Best metals</th>
+                <td>Light yellow gold, champagne</td>
+                <td>Brushed silver, rose gold, pewter</td>
+                <td>Antique gold, brass, copper</td>
+                <td>Polished silver, platinum, white gold</td>
+              </tr>
+              <tr>
+                <th scope="row">Core neutrals</th>
+                <td>Warm ivory, camel, light navy</td>
+                <td>Soft white, dove gray, cocoa</td>
+                <td>Cream, espresso, olive, warm taupe</td>
+                <td>Pure white, charcoal, true black, icy navy</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>All twelve subtypes and their alternate names</h2>
+        <p>
+          Select any subtype below to inspect its full swatch table, shopping hex codes, best neutrals and shades to
+          avoid. Alternate names used across European, American and Korean personal-color systems are listed beside
+          each branch.
         </p>
       </div>
       <div class="twelve">
@@ -171,62 +246,45 @@ const faq = [
   <section class="section section--warm">
     <div class="shell grid-2">
       <div class="stack">
-        <h2>Three ways to find your season</h2>
+        <h2>How to run a daylight mirror test at home</h2>
         <p>
-          <strong>Draping.</strong> The classic method: an analyst holds dyed fabrics under your chin in
-          daylight and watches what each one does to your skin. It is thorough and it costs money and an
-          appointment.
+          <strong>1. Set up neutral light.</strong> Face a bright window between late morning and mid-afternoon with
+          overhead lamps switched off. Pull dyed hair back with a neutral headband and start with bare skin.
         </p>
         <p>
-          <strong>A photo.</strong> A clear, unfiltered photo in daylight shows undertone and depth well.
-          colormatch reads the skin in your browser — the reading never uploads your photo — and gives you a
-          season, an undertone and a palette.
+          <strong>2. Test temperature first.</strong> Alternate a warm cream or camel top against a crisp optic white
+          or cool silver-gray top right under your jawline. Watch the under-eye area and jaw shadows: the wrong
+          temperature turns skin sallow or gray; the right one brightens your eyes immediately.
         </p>
         <p>
-          <strong>A quiz.</strong> Seven questions about your veins, how you tan, your natural hair and
-          which jewellery flatters you. It works where a photo cannot, such as under poor light.
+          <strong>3. Check clarity and depth.</strong> Next, compare a muted dusty shade (like sage or heather)
+          against a clear, saturated shade (like emerald or cobalt). If clear colors overpower your features, you
+          belong in Summer or Autumn; if muted shades make you look tired, look toward Spring or Winter.
         </p>
         <div class="cluster">
-          <a class="btn btn--primary" href="/color-palette-from-image/">Use a photo</a>
-          <a class="btn btn--secondary" href="/find-my-color-palette/">Do it by hand</a>
+          <a class="btn btn--primary" href="/color-palette-from-image/">Analyze a daylight photo</a>
+          <a class="btn btn--secondary" href="/find-my-color-palette/">Manual step-by-step guide</a>
         </div>
       </div>
       <div class="panel stack">
-        <h3>Where seasonal analysis comes from</h3>
+        <h3>Putting your palette to practical use</h3>
         <p>
-          The idea that coloring falls into seasonal families goes back to the color teaching of the
-          Bauhaus painter Johannes Itten. It became popular in 1980 with Carole Jackson's book <em>Color Me Beautiful</em>,
-          which used four seasons. The twelve-season system came later, to
-          place the many people who sat between two of the four.
+          Seasonal palettes matter most for pieces that reflect light onto your face: tops, jackets, scarves,
+          eyeglass frames, lip colors and hair dye. Trousers, skirts, belts and shoes sit far enough from the chin
+          that you can wear almost any shade you enjoy.
         </p>
         <p>
-          Personal color analysis is especially popular in Korea, where the same seasons are often
-          called by their undertone first: spring warm, summer cool, autumn warm, winter cool.
+          As hair transitions to silver or white, overall contrast shifts even while undertone stays constant. See
+          our <a href="/best-colors-to-wear-with-gray-hair/">gray hair color guide</a> if your longtime neutrals have
+          started feeling too heavy, or check <a href="/color-seasons/">all four seasons side by side</a>.
         </p>
       </div>
     </div>
   </section>
 
   <section class="section">
-    <div class="shell narrow stack">
-      <h2>What a season is good for, and what it is not</h2>
-      <p>
-        A season is a shortcut for the colors worn near your face: tops, scarves, glasses, lipstick and
-        hair color. It narrows a rail of forty tops to the five worth trying on. It says nothing about
-        trousers, shoes or rooms, and it is not a rule anyone has to obey.
-      </p>
-      <p>
-        Your undertone stays the same through life, so your half of the wheel rarely moves. Depth and
-        contrast do change — most of all as hair turns gray — which is why many people drift to a softer
-        or lighter neighbour of their season over the years. The <a href="/best-colors-to-wear-with-gray-hair/">guide to colors with gray hair</a>
-        covers that change.
-      </p>
-    </div>
-  </section>
-
-  <section class="section section--tint">
     <div class="shell">
-      <Faq title="Questions about seasonal color analysis" items={faq} />
+      <Faq title="Seasonal color analysis: common questions" items={faq} />
     </div>
   </section>
 </BaseLayout>

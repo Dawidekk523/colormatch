@@ -1,46 +1,45 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Faq from '../../components/Faq.astro';
-import RivalTable from '../../components/RivalTable.astro';
 import UploadCta from '../../components/UploadCta.astro';
 import { Analyzer } from '../../components/Analyzer';
-import { colormatchApp } from '../../lib/rivals';
-
+import { RIVALS_CHECKED, RIVALS_CHECKED_ISO, colormatchApp } from '../../lib/rivals';
 import { CARD_PRICE } from '../../lib/price';
+
 const cardPrice = CARD_PRICE;
 
 const faq = [
   {
-    question: 'Is Colorwise free?',
+    question: 'Is Colorwise.me genuinely free to use on the web?',
     answer:
-      'Yes. The color analysis on colorwise.me is free with no sign-up: you upload a selfie, pick your skin, hair and eye colors on it, and get one of twelve seasons with 18 colors and 8 to avoid. Their My Best Colors phone app sells a one-time premium unlock on top.',
+      'Yes. The self-analysis tool on colorwise.me requires no account and no card: after you upload a portrait and select your own skin, hair and eye swatches, it outputs one of twelve seasons with an 18-color palette card and 8 shades to avoid. Paid upgrades live inside their separate My Best Colors mobile app.',
   },
   {
-    question: 'Which is more accurate, Colorwise or colormatch?',
+    question: 'Why do Colorwise.me and colormatch sometimes give different seasons for the same photo?',
     answer:
-      'Neither has published a test against professional draping, so any accuracy figure would be a guess. They fail in different ways: Colorwise depends on which pixels you pick as your skin, hair and eyes, and colormatch on how fair a record of your face the photo is. Running both on the same daylight photo and checking the overlap in a mirror is the honest test.',
+      'They measure different things. Colorwise scores the exact three pixels you click with its eyedropper, so clicking a slightly shadowed cheek or sunlit strand of hair shifts the outcome. colormatch averages across the central skin zone automatically, which avoids click bias but still depends on neutral window daylight.',
   },
   {
-    question: 'What is a good Colorwise.me alternative?',
+    question: 'Which tool is more accurate against an in-person draping session?',
     answer:
-      'colormatch, if you would rather not pick your own skin tone on the photo: it measures the photo by itself, or asks seven questions if you have no photo you trust, and names every color with its hex code. ColorMe, if you want a live mirror to judge palettes against your own face. Both are free and keep the photo on your device.',
+      'Neither platform has published a peer-reviewed benchmark against professional fabric draping, so anyone quoting a percentage is guessing. The most reliable check is to run the same unfiltered daylight portrait through both and hold two garments from each suggested palette under your chin in a mirror.',
   },
   {
-    question: 'Is there an AI color analysis tool that does not upload my photo?',
+    question: 'Does Colorwise.me give hex codes for online shopping?',
     answer:
-      'Yes. colormatch reads the photo inside your browser and never sends it anywhere — it even works in aeroplane mode once the page has loaded. Colorwise and ColorMe also say the photo stays on your device. Tonebook sends it to OpenAI and color-analysis.app uploads it, by their own statements.',
+      'The free Colorwise.me web card displays visual color blocks rather than hex codes. colormatch prints a named shade and exact hex value beside every swatch in both the free four-season result and the full twelve-season report.',
   },
   {
-    question: 'What is the best free seasonal color analysis app?',
+    question: 'Can I use Colorwise.me without uploading a selfie?',
     answer:
-      'For a free twelve-season result, Colorwise. For a result you do not have to steer yourself, with every color named and coded and a quiz when there is no good photo, colormatch. Both are free in the browser, with no account and no upload.',
+      'No — Colorwise.me self-analysis is built around picking pixels off a photograph. If you are indoors under yellow bulbs or prefer not to use a selfie, colormatch includes a seven-question fallback that produces a season and hex-coded palette without an image.',
   },
 ];
 ---
 
 <BaseLayout
-  title="colormatch vs Colorwise — Free Color Analysis Compared | colormatch"
-  description="colormatch vs Colorwise.me: both free, both keep your photo in the browser. Colorwise gives 12 seasons if you pick your colors; colormatch reads the photo for you."
+  title="colormatch vs Colorwise.me — Honest Side-by-Side Comparison | colormatch"
+  description="A factual comparison of colormatch and Colorwise.me: automatic skin reading vs manual eyedropper, 4 vs 12 free seasons, privacy, mobile apps and when each wins."
   path="/vs/colorwise/"
   crumb="colormatch vs Colorwise"
   schema={[colormatchApp(cardPrice)]}
@@ -50,15 +49,16 @@ const faq = [
   <section class="hero hero--split hero--rivals">
     <div class="shell hero__inner">
       <div class="hero__words stack">
-        <h1>colormatch vs Colorwise</h1>
+        <h1>colormatch vs Colorwise.me</h1>
         <p class="lede">
-          Both are free, need no account and keep your photo in the browser. Colorwise gives one of twelve seasons once
-          you pick your skin, hair and eye colors on the selfie. colormatch reads the photo by itself, or asks seven
-          questions, and names and codes every color.
+          Both tools are free in the browser, require no registration and keep your portrait on your device. The real
+          split is workflow: Colorwise.me hands you an eyedropper to pick your own skin, hair and eye colors for a
+          twelve-season card, while colormatch measures the photo automatically — or runs a seven-question quiz — and
+          outputs hex-coded shades.
         </p>
         <p class="hero__aside">
-          Twelve seasons for free and happy to pick colors: Colorwise. Rather not judge your own skin tone: try
-          colormatch here.
+          Features verified hands-on on <time datetime={RIVALS_CHECKED_ISO}>{RIVALS_CHECKED}</time>. No invented
+          accuracy scores — just concrete differences in UX, privacy and pricing.
         </p>
       </div>
       <div class="hero__tool">
@@ -69,67 +69,113 @@ const faq = [
 
   <section class="section section--tint">
     <div class="shell stack-lg">
-      <RivalTable
-        ids={['colormatch', 'colorwise']}
-        cardPrice={cardPrice}
-        caption="colormatch and Colorwise side by side"
-      />
-      <UploadCta />
+      <section class="rivals" aria-labelledby="vs-colorwise-heading">
+        <h2 id="vs-colorwise-heading">Head-to-head: colormatch and Colorwise.me</h2>
+        <div class="rivals__scroll" tabindex="0" role="region" aria-labelledby="vs-colorwise-heading">
+          <table class="rivals-table rivals-table--fit" style="--tool-count: 2">
+            <thead>
+              <tr>
+                <th scope="col" class="rivals-table__corner"><span class="visually-hidden">Aspect</span></th>
+                <th scope="col">colormatch</th>
+                <th scope="col">
+                  <a href="https://colorwise.me/self-analysis" rel="nofollow noopener" target="_blank">Colorwise.me</a>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Free seasons</th>
+                <td>4 core seasons with undertone breakdown and 6 named hex swatches</td>
+                <td>12 subtypes with an 18-color visual card and 8 shades to avoid</td>
+              </tr>
+              <tr>
+                <th scope="row">Input method</th>
+                <td>Automatic skin detection on photo, or a 7-question text quiz</td>
+                <td>Manual pixel picking for skin, hair and eyes on an uploaded selfie</td>
+              </tr>
+              <tr>
+                <th scope="row">Color codes</th>
+                <td>Every swatch includes a plain name and copyable hex code</td>
+                <td>Visual palette card only on the free web output (no hex codes)</td>
+              </tr>
+              <tr>
+                <th scope="row">Privacy model</th>
+                <td>Processed strictly in browser memory; works offline after page load</td>
+                <td>Browser-side processing with no server upload, by their statement</td>
+              </tr>
+              <tr>
+                <th scope="row">Paid upgrades</th>
+                <td>Optional {cardPrice} one-time report (12-season subtype, full palette, lookbook)</td>
+                <td>Web tool is free; My Best Colors iOS/Android app offers a one-time unlock</td>
+              </tr>
+              <tr>
+                <th scope="row">Extra ecosystem</th>
+                <td>Focused single-purpose guides, subtype comparisons and readable typography</td>
+                <td>Digital draping studio, wardrobe extractor, community forum and stylist directory</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <UploadCta label="Try colormatch's automatic reading" />
     </div>
   </section>
 
   <section class="section">
     <div class="shell grid-2 grid-2--top">
       <div class="stack">
-        <h2>Where Colorwise is better</h2>
+        <h2>When Colorwise.me is the better choice</h2>
         <p>
-          The free result goes further. You get a season out of twelve rather than four, and a palette card with
-          eighteen colors and eight to avoid, without paying for anything.
+          Colorwise.me is unusually generous at the free tier. If you already know how to spot your truest, unshadowed
+          skin tone on a selfie, its web analyzer hands you one of twelve subtypes — such as Soft Autumn or Bright
+          Winter — alongside eighteen recommended tones and eight colors to skip without spending a cent.
         </p>
         <p>
-          It is also more than one tool: a draping studio for trying fabrics against a photo, palettes from a picture of
-          your wardrobe, a forum and a directory of stylists, and phone apps that check a color through the camera
-          while you shop.
+          It also goes well beyond a single seasonal verdict. Around the core analyzer sit a virtual fabric-draping
+          workspace, a wardrobe palette extractor, a user forum, a directory of human consultants and the companion
+          <em>My Best Colors</em> phone app with a live camera swatch matcher for in-store shopping.
         </p>
       </div>
       <div class="stack">
-        <h2>Where colormatch is better</h2>
+        <h2>When colormatch is the better choice</h2>
         <p>
-          You do not have to decide what color your own skin is. Colorwise asks you to click the pixels that represent
-          your skin, hair and eyes, and the result follows from those clicks. colormatch finds the skin in the middle of
-          the photo and measures undertone, value and contrast itself.
+          Self-picking pixels is harder than it looks. Most portraits mix warm forehead highlights, cool cheek shadows
+          and lens color casts; moving the eyedropper a few millimetres can flip a Summer into an Autumn. Colorwise's
+          own help notes acknowledge that repeating clicks can produce different seasons. colormatch removes that
+          guesswork by sampling facial skin and measuring undertone, depth and contrast automatically.
         </p>
         <p>
-          It works without a photo: seven questions about your veins, jewellery, hair and eyes give the same kind of
-          result. Every color in your palette comes with a name and a hex code you can paste into a shop filter, and
-          the pages are set in large type with high contrast, so they are easy to read at any age.
+          colormatch is also built for two situations Colorwise does not cover: poor indoor lighting (where our{' '}
+          <a href="/color-analysis-quiz/">seven-question quiz</a> still delivers a result) and online shopping (where
+          every shade is paired with a copyable hex code). Pages use clean, high-contrast typography that stays easy
+          to read on small phone screens.
         </p>
       </div>
     </div>
   </section>
 
   <section class="section section--tint">
-    <div class="shell">
-      <div class="narrow stack">
-        <h2>How to use both</h2>
-        <p>
-          Take one photo by a window in daylight, with no filter and little make-up. Run it through both. If they agree on
-          warm or cool and on light or deep, you have your answer. If they disagree, hold two colors from each palette
-          under your chin in a mirror: the one that makes your skin look even and your eyes brighter wins.
-        </p>
-        <p>
-          Comparing more tools? See the <a href="/alternatives/colorwise/">Colorwise alternatives</a> and the{' '}
-          <a href="/alternatives/color-analysis-app/"><span class="nowrap">color-analysis.app</span> alternatives</a>, or{' '}
-          <a href="/color-analysis-quiz/">take the seven-question quiz</a>.
-        </p>
-      </div>
+    <div class="shell narrow stack">
+      <h2>A practical way to cross-check both tools</h2>
+      <p>
+        Stand facing a daylight window around midday with no beauty filters and minimal makeup, and take one neutral
+        head-and-shoulders photograph. Run that single image through both colormatch and Colorwise.me. When both
+        agree on temperature (warm vs cool) and depth (light vs deep), you have a high-confidence starting palette.
+      </p>
+      <p>
+        If they disagree — most often on neutral-warm or neutral-cool borders — skip chasing a third app and test
+        two real garments under your chin in natural light. For a deeper breakdown of how undertone, value and chroma
+        interact, read the <a href="/seasonal-color-analysis/">seasonal color analysis guide</a>, or explore broader{' '}
+        <a href="/alternatives/colorwise/">Colorwise alternatives</a> and{' '}
+        <a href="/alternatives/color-analysis-app/">color-analysis.app alternatives</a>.
+      </p>
     </div>
   </section>
 
   <section class="section section--close">
     <div class="shell stack-lg">
-      <Faq title="colormatch and Colorwise: questions" items={faq} />
-      <UploadCta />
+      <Faq title="Common questions: colormatch vs Colorwise.me" items={faq} />
+      <UploadCta label="Compare with your own photo" />
     </div>
   </section>
 </BaseLayout>
