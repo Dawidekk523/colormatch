@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/app.css';
 import fontUrl from '../fonts/plus-jakarta-sans-latin.woff2?url';
+import { DEFAULT_LOCALE, getStrings, LOCALE_META, LOCALE_ORDER, type Locale } from '../lib/i18n';
 import { SUBTYPES } from '../lib/subtypes';
 
 interface Crumb {
@@ -25,14 +26,32 @@ interface Props {
   crumb?: string;
   /** Extra JSON-LD for what this page in particular is. */
   schema?: Record<string, unknown>[];
+  /** Page language. Defaults to English so existing pages stay unchanged. */
+  locale?: Locale;
+  /** Reciprocal hreflang alternates for this page (including self and x-default). */
+  alternates?: { lang: string; path: string }[];
 }
 
-const { title, description, path, faq, noindex, image, breadcrumbs, crumb, schema = [] } = Astro.props;
+const {
+  title,
+  description,
+  path,
+  faq,
+  noindex,
+  image,
+  breadcrumbs,
+  crumb,
+  schema = [],
+  locale = DEFAULT_LOCALE,
+  alternates,
+} = Astro.props;
+const t = getStrings(locale);
+const meta = LOCALE_META[locale];
 const here = crumb ?? title.split(' | ')[0]!;
 const canonical = new URL(path, Astro.site).href;
 const shareImage = new URL(image ?? '/og/default.png', Astro.site).href;
 
-const nav = [
+const nav = t.layout.nav ?? [
   { href: '/', label: 'Home' },
   { href: '/color-analysis-quiz/', label: 'Quiz' },
   { href: '/color-palette-from-image/', label: 'From a photo' },
@@ -40,6 +59,7 @@ const nav = [
   { href: '/color-seasons/', label: 'The four seasons' },
   { href: '/find-my-color-palette/', label: 'How to find yours' },
 ];
+const homeHref = locale === 'en' ? '/' : meta.path;
 
 const origin = new URL('/', Astro.site).href;
 
@@ -70,6 +90,7 @@ const graph: Record<string, unknown>[] = [
     url: canonical,
     name: title,
     description,
+    inLanguage: locale,
     isPartOf: { '@id': `${origin}#website` },
     primaryImageOfPage: shareImage,
     dateModified: new Date().toISOString(),
@@ -98,7 +119,7 @@ if (breadcrumbs?.length && !schema.length && !noindex) {
     headline: here,
     description,
     image: shareImage,
-    inLanguage: 'en',
+    inLanguage: locale,
     dateModified: new Date().toISOString(),
     author: { '@id': `${origin}#organisation` },
     publisher: { '@id': `${origin}#organisation` },
@@ -121,7 +142,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <!-- Lets the stylesheet collapse the mobile menu before the first paint, so
          the page does not jump when the menu script at the bottom runs. -->
@@ -131,6 +152,11 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {
+      alternates?.map((alt) => (
+        <link rel="alternate" hreflang={alt.lang} href={new URL(alt.path, Astro.site).href} />
+      ))
+    }
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     {
       noindex ? (
@@ -143,7 +169,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     }
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="colormatch" />
-    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale" content={meta.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -163,11 +189,11 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to the main content</a>
+    <a class="skip-link" href="#main">{t.layout.skipToMain}</a>
 
     <header class="masthead">
       <div class="shell masthead__inner">
-        <a class="wordmark" href="/">
+        <a class="wordmark" href={homeHref}>
           <img class="wordmark__mark" src="/favicon-96x96.png" alt="" width="96" height="96" />
           colormatch
         </a>
@@ -180,9 +206,9 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
           hidden
         >
           <span class="nav-toggle__bars" aria-hidden="true"></span>
-          <span class="nav-toggle__label">Menu</span>
+          <span class="nav-toggle__label">{t.layout.menuLabel}</span>
         </button>
-        <nav aria-label="Main" id="site-nav" class="site-nav">
+        <nav aria-label={t.layout.mainNavLabel} id="site-nav" class="site-nav">
           <ul class="nav">
             {
               nav.map((item) => (
@@ -201,7 +227,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <main id="main">
       {
         breadcrumbs?.length ? (
-          <nav class="crumbs" aria-label="Breadcrumb">
+          <nav class="crumbs" aria-label={t.layout.breadcrumbLabel}>
             <div class="shell">
               <ol>
                 {breadcrumbs.map((crumb) => (
@@ -219,72 +245,129 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     </main>
 
     <footer class="footer">
-      <div class="shell footer__grid">
-        <div>
-          <h2>colormatch</h2>
-          <p class="note">
-            A free color guide for choosing clothes you feel good in. Everything runs in your browser and
-            the reading never uploads your photo.
-          </p>
-        </div>
-        <div>
-          <h2>Find your colors</h2>
-          <ul>
-            <li><a href="/color-analysis-quiz/">Take the quiz</a></li>
-            <li><a href="/color-palette-from-image/">Use a photo</a></li>
-            <li><a href="/find-my-color-palette/">How to find your palette</a></li>
-            <li><a href="/seasonal-color-analysis/">Seasonal color analysis</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>The palettes</h2>
-          <ul>
-            <li><a href="/spring-color-palette/">Spring</a></li>
-            <li><a href="/summer-color-palette/">Summer</a></li>
-            <li><a href="/autumn-color-palette/">Autumn</a></li>
-            <li><a href="/winter-color-palette/">Winter</a></li>
-            <li><a href="/color-seasons/">All four, side by side</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>The twelve subtypes</h2>
-          <ul>
-            {SUBTYPES.map((subtype) => (
-              <li><a href={`/${subtype.slug}/`}>{subtype.name}</a></li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h2>Skin tone</h2>
-          <ul>
-            <li><a href="/skin-tone-colors/">Undertone, explained</a></li>
-            <li><a href="/warm-skin-tone-colors/">Warm</a></li>
-            <li><a href="/cool-skin-tone-colors/">Cool</a></li>
-            <li><a href="/neutral-skin-tone-colors/">Neutral</a></li>
-            <li><a href="/olive-skin-tone-colors/">Olive</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2>More</h2>
-          <ul>
-            <li><a href="/what-colors-look-good-on-me/">What colors suit me?</a></li>
-            <li><a href="/color-analysis-app/">The app</a></li>
-            <li><a href="/best-colors-to-wear-with-gray-hair/">Colors with gray hair</a></li>
-            <li><a href="/best-colors-to-wear-to-an-interview/">Colors for an interview</a></li>
-            <li><a href="/best-colors-to-wear-for-a-photoshoot/">Colors for a photoshoot</a></li>
-            <li><a href="/pricing/">Plans</a></li>
-            <li><a href="/vs/colorwise/">colormatch vs Colorwise</a></li>
-            <li><a href="/alternatives/colorwise/">Colorwise alternatives</a></li>
-            <li><a href="/alternatives/color-analysis-app/"><span class="nowrap">color-analysis.app</span> alternatives</a></li>
-            <li><a href="/alternatives/dressika/">Dressika alternatives</a></li>
-          </ul>
-        </div>
-      </div>
+      {
+        locale === 'en' ? (
+          <div class="shell footer__grid">
+            <div>
+              <h2>colormatch</h2>
+              <p class="note">{t.layout.footerAbout}</p>
+            </div>
+            <div>
+              <h2>Find your colors</h2>
+              <ul>
+                <li><a href="/color-analysis-quiz/">Take the quiz</a></li>
+                <li><a href="/color-palette-from-image/">Use a photo</a></li>
+                <li><a href="/find-my-color-palette/">How to find your palette</a></li>
+                <li><a href="/seasonal-color-analysis/">Seasonal color analysis</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>The palettes</h2>
+              <ul>
+                <li><a href="/spring-color-palette/">Spring</a></li>
+                <li><a href="/summer-color-palette/">Summer</a></li>
+                <li><a href="/autumn-color-palette/">Autumn</a></li>
+                <li><a href="/winter-color-palette/">Winter</a></li>
+                <li><a href="/color-seasons/">All four, side by side</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>The twelve subtypes</h2>
+              <ul>
+                {SUBTYPES.map((subtype) => (
+                  <li><a href={`/${subtype.slug}/`}>{subtype.name}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>Skin tone</h2>
+              <ul>
+                <li><a href="/skin-tone-colors/">Undertone, explained</a></li>
+                <li><a href="/warm-skin-tone-colors/">Warm</a></li>
+                <li><a href="/cool-skin-tone-colors/">Cool</a></li>
+                <li><a href="/neutral-skin-tone-colors/">Neutral</a></li>
+                <li><a href="/olive-skin-tone-colors/">Olive</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>More</h2>
+              <ul>
+                <li><a href="/what-colors-look-good-on-me/">What colors suit me?</a></li>
+                <li><a href="/color-analysis-app/">The app</a></li>
+                <li><a href="/best-colors-to-wear-with-gray-hair/">Colors with gray hair</a></li>
+                <li><a href="/best-colors-to-wear-to-an-interview/">Colors for an interview</a></li>
+                <li><a href="/best-colors-to-wear-for-a-photoshoot/">Colors for a photoshoot</a></li>
+                <li><a href="/pricing/">Plans</a></li>
+                <li><a href="/vs/colorwise/">colormatch vs Colorwise</a></li>
+                <li><a href="/alternatives/colorwise/">Colorwise alternatives</a></li>
+                <li><a href="/alternatives/color-analysis-app/"><span class="nowrap">color-analysis.app</span> alternatives</a></li>
+                <li><a href="/alternatives/dressika/">Dressika alternatives</a></li>
+              </ul>
+            </div>
+          </div>
+        ) : (
+          <div class="shell footer__grid footer__grid--localized">
+            <div>
+              <h2>colormatch</h2>
+              <p class="note">{t.layout.footerAbout}</p>
+            </div>
+            <div>
+              <h2>{t.layout.footerLinksHeading}</h2>
+              <ul>
+                {(t.layout.footerLinks ?? []).map((item) => (
+                  <li><a href={item.href}>{item.label}</a></li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>{t.layout.languagesLabel}</h2>
+              <ul>
+                {LOCALE_ORDER.map((code) => {
+                  const target = LOCALE_META[code];
+                  return (
+                    <li>
+                      <a
+                        href={target.path}
+                        hreflang={code}
+                        lang={code}
+                        aria-current={code === locale ? 'page' : undefined}
+                      >
+                        {target.nativeName}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        )
+      }
+      {
+        locale === 'en' && alternates?.length ? (
+          <nav class="shell footer__langs" aria-label={t.layout.languagesLabel}>
+            <span class="footer__langs-label">{t.layout.languagesLabel}:</span>
+            <ul>
+              {LOCALE_ORDER.map((code) => {
+                const target = LOCALE_META[code];
+                return (
+                  <li>
+                    <a
+                      href={target.path}
+                      hreflang={code}
+                      lang={code}
+                      aria-current={code === locale ? 'page' : undefined}
+                    >
+                      {target.nativeName}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null
+      }
       <div class="shell">
-        <p class="note footer__small">
-          This site gives style suggestions only. It is not a professional consultation and not a health or
-          medical assessment.
-        </p>
+        <p class="note footer__small">{t.layout.footerDisclaimer}</p>
       </div>
     </footer>
 

@@ -33,6 +33,10 @@ const pages: { path: string; title: string; about: string }[] = [
   { path: '/alternatives/colorwise/', title: 'Colorwise alternatives', about: 'colormatch, ColorMe, Tonebook and color-analysis.app, with prices' },
   { path: '/alternatives/dressika/', title: 'Dressika alternatives', about: 'browser tools instead of the Dressika phone app, compared' },
   { path: '/alternatives/color-analysis-app/', title: 'color-analysis.app alternatives', about: 'free tools with no email and no trial' },
+  { path: '/it/test-armocromia/', title: 'Test di armocromia gratis online (Italiano)', about: 'free Italian color analysis test from a photo or 7 questions, with seasons, undertone and hex palette' },
+  { path: '/fr/test-colorimetrie/', title: 'Test de colorimétrie gratuit en ligne (Français)', about: 'free French color analysis test from a photo or 7 questions, with seasons, undertone and hex palette' },
+  { path: '/es/test-colorimetria/', title: 'Test de colorimetría gratis online (Español)', about: 'free Spanish color analysis test from a photo or 7 questions, with seasons, undertone and hex palette' },
+  { path: '/pl/analiza-kolorystyczna-test/', title: 'Analiza kolorystyczna online — darmowy test (Polski)', about: 'free Polish color analysis test from a photo or 7 questions, plus how it compares with an in-person stylist' },
 ];
 
 export function llmsTxt(site: URL): string {
@@ -121,6 +125,7 @@ export function llmsFullTxt(site: URL): string {
       return [`### ${r.name} (${r.url})`, '', ...(r.checked ? [`Checked ${r.checked}.`, ''] : []), ...rivalColumns.map((c) => `- ${c.label}: ${r[c.key]}`), ''];
     }),
     `Comparison pages: ${link('/vs/colorwise/')}, ${link('/alternatives/colorwise/')}, ${link('/alternatives/color-analysis-app/')}, ${link('/alternatives/dressika/')}`,
+    `Localized free test pages: ${link('/it/test-armocromia/')} (Italian), ${link('/fr/test-colorimetrie/')} (French), ${link('/es/test-colorimetria/')} (Spanish), ${link('/pl/analiza-kolorystyczna-test/')} (Polish).`,
     '',
   ].join('\n');
 }

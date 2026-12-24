@@ -211,6 +211,43 @@
   .footer__grid > :first-child {
     grid-column: auto;
   }
+
+  .footer__grid--localized {
+    grid-template-columns: 1.6fr 1fr 1fr;
+  }
+}
+
+.footer__langs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-5);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.footer__langs-label {
+  font-weight: 600;
+}
+
+.footer__langs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer__langs li + li {
+  margin-top: 0;
+}
+
+.footer__langs a[aria-current='page'],
+.footer__grid--localized a[aria-current='page'] {
+  font-weight: 700;
+  color: var(--ink);
 }
 
 /* The disclaimer sits inside its own shell so it lines up with the first
@@ -298,6 +335,41 @@
   background: #fff;
 }
 
+.hero--split .quiz.panel {
+  background: #fff;
+}
+
+.localized-test__tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin-bottom: 0;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.localized-test__tabs .tab {
+  min-height: 46px;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--step--1);
+}
+
+.analyzer__switch-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--brand-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.analyzer__switch-btn:hover {
+  color: var(--accent);
+}
+
 /* One line of color, read left to right through the four seasons: it shows
    the whole product in the space a stock photograph would have wasted. */
 .strips {
@@ -333,7 +405,7 @@
   color: var(--ink-soft);
 }
 
-.hero--split:not(:has(.analyzer--result)) {
+.hero--split:not(:has(.analyzer--result)):not(:has(.quiz--result)) {
   display: grid;
   align-content: center;
   min-height: calc(100svh - 76px);
@@ -345,7 +417,7 @@
 /* On a phone the tool already fills the screen, and centring it would move the
    whole hero up as a slow connection delivers the rest of the page. */
 @media (max-width: 47.99rem) {
-  .hero--split:not(:has(.analyzer--result)) {
+  .hero--split:not(:has(.analyzer--result)):not(:has(.quiz--result)) {
     align-content: start;
   }
 }
@@ -368,12 +440,14 @@
 
   /* Once a result is on screen the sales copy has done its job, so the column
      folds away and the report gets the whole page. */
-  .hero--split .hero__inner:has(.analyzer--result) {
+  .hero--split .hero__inner:has(.analyzer--result),
+  .hero--split .hero__inner:has(.quiz--result) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.hero__inner:has(.analyzer--result) .hero__words {
+.hero__inner:has(.analyzer--result) .hero__words,
+.hero__inner:has(.quiz--result) .hero__words {
   display: none;
 }
 

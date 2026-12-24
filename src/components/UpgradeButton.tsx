@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { openCheckout } from '../lib/checkout';
+import { DEFAULT_LOCALE, getStrings, LOCALE_META, type Locale } from '../lib/i18n';
 import {
   getResultSnapshot,
   getServerResultSnapshot,
@@ -20,7 +21,10 @@ type Plan =
  * the token it comes back with rides through checkout so the receipt email can
  * lead back to the same card on any device.
  */
-export function UpgradeButton() {
+export function UpgradeButton({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
+  const all = getStrings(locale);
+  const t = all.upgradeButton;
+  const englishNote = all.teaser.englishReportNote;
   const [plan, setPlan] = useState<Plan>({ kind: 'checking' });
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -61,30 +65,32 @@ export function UpgradeButton() {
     setStarting(true);
     setProblem(null);
     try {
-      window.location.href = await openCheckout(stored, 'pricing');
+      window.location.href = await openCheckout(stored, 'pricing', locale !== 'en' ? locale : undefined);
     } catch {
       setStarting(false);
-      setProblem('We could not open checkout just now. Please try again in a moment.');
+      setProblem(t.checkoutError);
     }
-  }, [stored]);
+  }, [locale, stored, t.checkoutError]);
 
   if (plan.kind === 'hosted') {
     return (
-      <a className="btn btn--primary btn--block" href={plan.url}>
-        Continue to checkout
-      </a>
+      <div className="stack">
+        <a className="btn btn--primary btn--block" href={plan.url}>
+          {t.continueCheckout}
+        </a>
+        {englishNote ? <p className="note">{englishNote}</p> : null}
+      </div>
     );
   }
 
   if (plan.kind === 'open' && !stored) {
     return (
       <div className="stack">
-        <a className="btn btn--primary btn--block" href="/">
-          Get your colors first
+        <a className="btn btn--primary btn--block" href={LOCALE_META[locale].path}>
+          {t.getColorsFirst}
         </a>
-        <p className="note">
-          The report is made from your own result, so the free one comes first. It takes about a minute.
-        </p>
+        <p className="note">{t.freeFirstNote}</p>
+        {englishNote ? <p className="note">{englishNote}</p> : null}
       </div>
     );
   }
@@ -93,11 +99,12 @@ export function UpgradeButton() {
     return (
       <div className="stack">
         <button type="button" className="btn btn--primary btn--block" onClick={() => void start()} disabled={starting}>
-          {starting ? 'Opening checkout…' : 'Get the full report'}
+          {starting ? t.openingCheckout : t.getFullReport}
         </button>
         <p className="note" aria-live="polite">
-          {problem ?? 'One payment. Your report arrives by email, and the link in it works on any device.'}
+          {problem ?? t.onePaymentNote}
         </p>
+        {englishNote ? <p className="note">{englishNote}</p> : null}
       </div>
     );
   }
@@ -110,15 +117,12 @@ export function UpgradeButton() {
         disabled={plan.kind === 'checking'}
         aria-disabled="true"
       >
-        {plan.kind === 'checking' ? 'Checking…' : 'Not open yet'}
+        {plan.kind === 'checking' ? t.checking : t.notOpenYet}
       </button>
       <p className="note" aria-live="polite">
-        {plan.kind === 'error'
-          ? 'We could not check the plan just now. The free color report works as usual.'
-          : plan.kind === 'checking'
-            ? 'Checking whether the paid plan is open.'
-            : 'The paid plan is not open yet. Everything on the free plan stays free.'}
+        {plan.kind === 'error' ? t.errorNote : plan.kind === 'checking' ? t.checkingNote : t.closedNote}
       </p>
+      {englishNote ? <p className="note">{englishNote}</p> : null}
       {plan.kind === 'error' ? (
         <button
           type="button"
@@ -128,7 +132,7 @@ export function UpgradeButton() {
             void load();
           }}
         >
-          Try again
+          {t.tryAgain}
         </button>
       ) : null}
     </div>

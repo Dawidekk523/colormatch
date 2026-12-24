@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
 import { QUIZ_QUESTIONS, resolveQuiz, unansweredQuestionIds, type QuizAnswers } from '../lib/quiz';
 import { metricsFromQuiz } from '../lib/report';
 import {
@@ -14,8 +15,13 @@ import { track } from '../lib/analytics';
 import { AnalysisProgress } from './AnalysisProgress';
 import { ResultView } from './ResultView';
 
-function reportAnonymously(season: SeasonId) {
-  track('core_action_completed', { tool: 'quiz', ok: true, season });
+function reportAnonymously(season: SeasonId, locale: Locale) {
+  track('core_action_completed', {
+    tool: 'quiz',
+    ok: true,
+    season,
+    ...(locale !== 'en' ? { locale } : {}),
+  });
   void fetch('/api/analysis', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -26,20 +32,8 @@ function reportAnonymously(season: SeasonId) {
   });
 }
 
-/**
- * One question per screen: less scrolling, larger targets, and only one thing to
- * decide at a time.
- */
-/** The same order the scoring works in, one line per pass. */
-const STAGES = [
-  'Adding up your answers',
-  'Reading warm against cool',
-  'Placing depth and contrast',
-  'Choosing the season those three point to',
-  'Building your palette',
-];
-
-export function Quiz() {
+export function Quiz({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
+  const t = getStrings(locale).quiz;
   const [step, setStep] = useState(0);
   const [working, setWorking] = useState(false);
   const [answers, setAnswers] = useState<QuizAnswers>({});
@@ -70,12 +64,12 @@ export function Quiz() {
   const submit = useCallback(
     (finalAnswers: QuizAnswers) => {
       if (unansweredQuestionIds(finalAnswers).length > 0) {
-        setWarning('Please choose one answer before you continue.');
+        setWarning(t.chooseOneWarning);
         return;
       }
       setWorking(true);
     },
-    [],
+    [t.chooseOneWarning],
   );
 
   /** Held until the stages on screen finish, so the answer is not thrown at you. */
@@ -90,9 +84,9 @@ export function Quiz() {
         source: 'quiz',
         metrics: metricsFromQuiz(result.score),
       });
-      reportAnonymously(result.season);
+      reportAnonymously(result.season, locale);
     },
-    [],
+    [locale],
   );
 
   const restart = useCallback(() => {
@@ -106,14 +100,14 @@ export function Quiz() {
   if (working) {
     return (
       <div className="quiz panel stack">
-        <AnalysisProgress steps={STAGES} onComplete={() => reveal(answers)} />
+        <AnalysisProgress steps={t.stages} onComplete={() => reveal(answers)} />
       </div>
     );
   }
 
   if (shown) {
     return (
-      <div className="quiz quiz--result" ref={resultRef} tabIndex={-1} aria-label="Your color result">
+      <div className="quiz quiz--result" ref={resultRef} tabIndex={-1} aria-label={t.resultAriaLabel}>
         <ResultView
           season={shown.season}
           undertone={shown.undertone}
@@ -121,24 +115,26 @@ export function Quiz() {
           confidence={shown.confidence}
           metrics={shown.metrics}
           onRestart={restart}
-          restartLabel="Take the quiz again"
+          restartLabel={t.restartLabel}
+          locale={locale}
         />
       </div>
     );
   }
 
   const question = QUIZ_QUESTIONS[step]!;
+  const qText = t.questions[question.id];
   const isLast = step === QUIZ_QUESTIONS.length - 1;
   const chosen = answers[question.id];
   const progress = Math.round(((step + 1) / QUIZ_QUESTIONS.length) * 100);
 
   const next = () => {
     if (!chosen) {
-      setWarning('Please choose one answer before you continue.');
+      setWarning(t.chooseOneWarning);
       return;
     }
     setWarning(null);
-    if (step === 0) track('core_action_started', { tool: 'quiz' });
+    if (step === 0) track('core_action_started', { tool: 'quiz', ...(locale !== 'en' ? { locale } : {}) });
     if (isLast) {
       submit(answers);
     } else {
@@ -149,7 +145,7 @@ export function Quiz() {
   return (
     <div className="quiz panel stack">
       <p className="quiz__progress">
-        Question {step + 1} of {QUIZ_QUESTIONS.length}
+        {t.questionProgress(step + 1, QUIZ_QUESTIONS.length)}
         <span className="quiz__bar" aria-hidden="true">
           <span className="quiz__bar-fill" style={{ width: `${progress}%` }} />
         </span>
@@ -158,10 +154,10 @@ export function Quiz() {
       <fieldset className="quiz__field">
         <legend>
           <h2 className="quiz__question" tabIndex={-1} ref={headingRef}>
-            {question.question}
+            {qText?.question ?? question.question}
           </h2>
         </legend>
-        {question.help ? <p className="note">{question.help}</p> : null}
+        {(qText?.help ?? question.help) ? <p className="note">{qText?.help ?? question.help}</p> : null}
 
         <div className="quiz__options">
           {question.options.map((option) => (
@@ -179,7 +175,7 @@ export function Quiz() {
                   setAnswers((prev) => ({ ...prev, [question.id]: option.id }));
                 }}
               />
-              <span>{option.label}</span>
+              <span>{qText?.options[option.id] ?? option.label}</span>
             </label>
           ))}
         </div>
@@ -193,7 +189,7 @@ export function Quiz() {
 
       <div className="cluster">
         <button type="button" className="btn btn--primary" onClick={next}>
-          {isLast ? 'Show my colors' : 'Next question'}
+          {isLast ? t.showColors : t.nextQuestion}
         </button>
         {step > 0 ? (
           <button
@@ -204,11 +200,11 @@ export function Quiz() {
               setStep((s) => s - 1);
             }}
           >
-            Go back
+            {t.goBack}
           </button>
         ) : null}
         <button type="button" className="btn btn--quiet" onClick={restart}>
-          Start over
+          {t.startOver}
         </button>
       </div>
     </div>

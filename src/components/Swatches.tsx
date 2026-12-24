@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { contrastRatio, hexToRgb } from '../lib/color';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
 import type { Swatch } from '../lib/seasons-data';
 
 interface Props {
@@ -8,13 +9,15 @@ interface Props {
   swatches: Swatch[];
   /** Colors to steer away from are marked in words, never by color alone. */
   tone?: 'wear' | 'avoid';
+  locale?: Locale;
 }
 
 /**
  * The color itself is decoration; the name and the hex code below it carry the
  * meaning, so nothing depends on being able to tell two swatches apart.
  */
-export function Swatches({ title, description, swatches, tone = 'wear' }: Props) {
+export function Swatches({ title, description, swatches, tone = 'wear', locale = DEFAULT_LOCALE }: Props) {
+  const t = getStrings(locale).swatches;
   const [copied, setCopied] = useState<string | null>(null);
   const copy = async (hex: string) => {
     try {
@@ -44,12 +47,12 @@ export function Swatches({ title, description, swatches, tone = 'wear' }: Props)
                 type="button"
                 className="swatch__hex"
                 onClick={() => void copy(swatch.hex.toUpperCase())}
-                aria-label={`Copy ${swatch.hex.toUpperCase()}`}
+                aria-label={t.copyAria(swatch.hex.toUpperCase())}
               >
-                {copied === swatch.hex.toUpperCase() ? 'Copied' : swatch.hex.toUpperCase()}
+                {copied === swatch.hex.toUpperCase() ? t.copied : swatch.hex.toUpperCase()}
               </button>
               <span className="visually-hidden">
-                {tone === 'wear' ? 'Good color for you' : 'Color to use carefully'}
+                {tone === 'wear' ? t.wearSr : t.avoidSr}
               </span>
             </li>
           );

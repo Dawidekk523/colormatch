@@ -5,6 +5,7 @@ import { Analyzer } from '../components/Analyzer';
 import SeasonStrips from '../components/SeasonStrips.astro';
 import { SeasonExplorer } from '../components/SeasonExplorer';
 import { ColourCompare } from '../components/ColourCompare';
+import { HREFLANG_LINKS } from '../lib/i18n';
 import { SEASONS, SEASON_ORDER } from '../lib/seasons-data';
 import { SEASON_PAGES } from '../lib/season-pages';
 import { SUBTYPES_BY_PARENT } from '../lib/subtypes';
@@ -75,6 +76,7 @@ const appSchema = [
   title="Color Analysis Online — Free Test From a Photo or Quiz | colormatch"
   description="Free color analysis online: upload a photo or answer 7 questions to find your color season and best palette. No sign-up, and your photo stays on your device."
   path="/"
+  alternates={HREFLANG_LINKS}
   schema={appSchema}
   faq={faq}
 >

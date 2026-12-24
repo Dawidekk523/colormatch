@@ -13,6 +13,8 @@ export interface FreeCardData {
   tagline: string;
   colors: Swatch[];
   accent: string;
+  kicker?: string;
+  footer?: string;
 }
 
 const SURFACE = '#f7f4ef';
@@ -53,7 +55,7 @@ export function drawFreeCard(canvas: HTMLCanvasElement, data: FreeCardData): voi
 
   ctx.fillStyle = SOFT_INK;
   ctx.font = `600 40px ${FONT}`;
-  ctx.fillText('MY COLOR SEASON', margin, 200);
+  ctx.fillText(data.kicker ?? 'MY COLOR SEASON', margin, 200);
 
   ctx.fillStyle = INK;
   ctx.font = `800 150px ${FONT}`;
@@ -90,11 +92,16 @@ export function drawFreeCard(canvas: HTMLCanvasElement, data: FreeCardData): voi
   ctx.fillText('getcolormatch.com', margin, footY);
   ctx.fillStyle = SOFT_INK;
   ctx.font = `500 34px ${FONT}`;
-  ctx.fillText('Free color analysis from one photo', margin, footY + 56);
+  ctx.fillText(data.footer ?? 'Free color analysis from one photo', margin, footY + 56);
+}
+
+/** Every letter on the card, so the font loader fetches the subset files it needs. */
+export function freeCardText(data: FreeCardData): string {
+  return ['A', data.seasonName, data.tagline, data.kicker ?? '', data.footer ?? '', ...data.colors.map((c) => c.name)].join('');
 }
 
 export async function downloadFreeCard(data: FreeCardData): Promise<void> {
-  await cardFontReady();
+  await cardFontReady(freeCardText(data));
   const canvas = document.createElement('canvas');
   drawFreeCard(canvas, data);
   const blob = await new Promise<Blob>((resolve, reject) =>

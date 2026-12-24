@@ -1,0 +1,284 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/LocalizedTest';
+import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'pl';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const seasonRows = [
+  {
+    id: 'spring' as const,
+    undertone: 'Ciepła (złocista, brzoskwiniowa)',
+    contrast: 'Jasny i czysty, średni lub wyraźny kontrast',
+    colors: 'Koral, brzoskwinia, złoty żółty, zieleń jabłkowa, ciepły turkus, kość słoniowa',
+  },
+  {
+    id: 'summer' as const,
+    undertone: 'Chłodna (różowa, niebieskawa)',
+    contrast: 'Stonowany i miękki, niski lub średni kontrast',
+    colors: 'Pudrowy błękit, brudny róż, lawenda, zieleń szałwiowa, błękit łupkowy, złamana biel',
+  },
+  {
+    id: 'autumn' as const,
+    undertone: 'Ciepła (złocista, miedziana, oliwkowa)',
+    contrast: 'Głęboki i miękki, niski lub średni kontrast',
+    colors: 'Terakota, rdza, musztarda, zieleń oliwkowa, głęboki morski, krem i czekolada',
+  },
+  {
+    id: 'winter' as const,
+    undertone: 'Chłodna (niebieskawa, neutralno-chłodna)',
+    contrast: 'Wysoki kontrast, czyste i wyraziste barwy',
+    colors: 'Czysta czerwień, królewski błękit, szmaragd, fuksja, szafir, śnieżna biel i czerń',
+  },
+];
+
+const faq = [
+  {
+    question: 'Jak działa darmowa analiza kolorystyczna online?',
+    answer:
+      'Możesz wybrać jedną z dwóch bezpłatnych metod: dodać zdjęcie twarzy w świetle dziennym albo odpowiedzieć na siedem krótkich pytań o żyły, biżuterię, słońce, włosy i oczy. Od razu dostajesz swój typ urody (Wiosna, Lato, Jesień lub Zima), prawdopodobną tonację, sześć najlepszych kolorów z kodami hex oraz darmową kartę PNG na telefon.',
+  },
+  {
+    question: 'Czy moje zdjęcie jest wysyłane na serwer?',
+    answer:
+      'Nie. W darmowym teście zdjęcie nigdy nie opuszcza Twojego urządzenia — przeglądarka analizuje je lokalnie na małym elemencie canvas i od razu zwalnia pamięć, bez zapisywania pliku ani zakładania konta. Jedynym wyjątkiem jest płatny lookbook AI w pełnym raporcie: jeśli zdecydujesz się go wygenerować, wybrane osobno zdjęcie trafia do usługi generowania obrazów, a gotowe zdjęcia możesz w każdej chwili usunąć.',
+  },
+  {
+    question: 'Czym test online różni się od spotkania ze stylistką?',
+    answer:
+      'Podczas stacjonarnej analizy kolorystycznej stylistka przykłada fizyczne chusty pod brodę w stałym świetle dziennym i na żywo obserwuje reakcję skóry. Test online trwa około minuty i jest darmowy, ale polega na jednym zdjęciu lub siedmiu odpowiedziach. Najlepiej traktować go jako konkretny punkt wyjścia: sprawdź sugerowane kolory przed lustrem, a wizytę u stylistki umów dopiero wtedy, gdy nadal potrzebujesz drugiej opinii.',
+  },
+  {
+    question: 'Lepiej zrobić test ze zdjęcia czy quiz z 7 pytaniami?',
+    answer:
+      'Zdjęcie działa najlepiej, gdy powstaje przodem do okna, bez filtrów i bez kryjącego makijażu. Jeśli masz pod ręką tylko zdjęcia przy sztucznym świetle albo nie chcesz używać aparatu, quiz daje niezależną drugą wskazówkę. Zgodność obu wyników mocno potwierdza kierunek.',
+  },
+  {
+    question: 'Czym różni się jasność cery od tonacji (podtonu)?',
+    answer:
+      'Jasność cery to to, czy skóra jest blada, średnia czy ciemna — i zmienia się po opalaniu. Tonacja to stały odcień pod powierzchnią: złocisty lub brzoskwiniowy u typów ciepłych, różowy lub niebieskawy u chłodnych oraz zrównoważony u neutralnych. Bardzo jasna i ciemna karnacja występują w każdej z czterech pór roku.',
+  },
+  {
+    question: 'Jak działa podział na 12 typów urody?',
+    answer:
+      'Każda z czterech głównych pór roku dzieli się na trzy podtypy według dominującej cechy: jasny, czysty ciepły/chłodny, czysty wyrazisty, zgaszony lub ciemny. Darmowy test wyznacza główny typ urody i sześć kluczowych odcieni; opcjonalny pełny raport (jednorazowo ' +
+      cardPrice +
+      ', w języku angielskim) dodaje dokładny podtyp z dwunastu, pełną paletę i lookbook AI.',
+  },
+  {
+    question: 'Czy test jest naprawdę darmowy i bez rejestracji?',
+    answer:
+      'Tak. Typ urody, tonacja, sześć najlepszych kolorów z kodami hex i pionowa karta do pobrania na telefon są całkowicie bezpłatne — bez konta i bez podawania adresu e-mail.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Analiza kolorystyczna online',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Dowolna przeglądarka',
+    inLanguage: 'pl',
+    url: 'https://getcolormatch.com/pl/analiza-kolorystyczna-test/',
+    description:
+      'Darmowa analiza kolorystyczna online ze zdjęcia lub w 7 pytaniach: wyznacz typ urody, tonację i sześć najlepszych kolorów z kodami hex w przeglądarce.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<BaseLayout
+  title="Analiza kolorystyczna online — darmowy test | colormatch"
+  description="Darmowa analiza kolorystyczna online ze zdjęcia lub w 7 pytaniach: poznaj swój typ urody, tonację i 6 najlepszych kolorów z kodami hex. Bez rejestracji."
+  path="/pl/analiza-kolorystyczna-test/"
+  locale={locale}
+  alternates={HREFLANG_LINKS}
+  crumb="Analiza kolorystyczna"
+  breadcrumbs={[{ name: 'colormatch', path: '/' }]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Analiza kolorystyczna online — darmowy test</h1>
+        <p class="lede">
+          Sprawdź swój typ urody — Wiosna, Lato, Jesień lub Zima — na podstawie zdjęcia w świetle dziennym albo siedmiu
+          krótkich pytań.<span class="lede__extra"> Dostajesz prawdopodobną tonację, sześć najlepszych kolorów blisko
+          twarzy z nazwami i kodami hex oraz darmową kartę na telefon.</span>
+        </p>
+        <p class="hero__aside">
+          Bez rejestracji i bez podawania e-maila. Analiza zdjęcia działa lokalnie w Twojej przeglądarce — plik nigdy
+          nie opuszcza urządzenia.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="jak-dziala">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Czym jest analiza kolorystyczna i jak działa test?</h2>
+        <p>
+          Analiza kolorystyczna dobiera paletę barw do naturalnej harmonii Twojej skóry, włosów i oczu. Kolor założony
+          blisko twarzy odbija światło na cerę: dobrze dobrany wygładza rysy i dodaje świeżości, a nietrafiony podkreśla
+          cienie pod oczami oraz zmęczenie.
+        </p>
+        <p>
+          Ten darmowy test ocenia te same trzy cechy, na które patrzy kolorystka podczas spotkania — zarówno na podstawie
+          zdjęcia analizowanego w przeglądarce, jak i przez quiz z siedmioma pytaniami.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Tonacja: ciepła czy chłodna</h3>
+          <p>
+            Ze środkowej części zdjęcia przeglądarka odczytuje odcień skóry w przestrzeni barw CIELAB: złocista i
+            brzoskwiniowa cera trafia na stronę ciepłą, różowa lub niebieskawa na stronę chłodną, a wąski pas pośrodku
+            oznaczany jest jako tonacja neutralna.
+          </p>
+        </li>
+        <li>
+          <h3>Jasność: jasny czy głęboki typ</h3>
+          <p>
+            Ogólna jasność urody obliczana jest za pomocą indywidualnego kąta typologicznego (ITA), aby oddzielić typy
+            jasne (Wiosna i Lato) od głębokich (Jesień i Zima) bardziej rzetelnie niż zwykły pomiar jasności zdjęcia.
+          </p>
+        </li>
+        <li>
+          <h3>Kontrast: czysty czy zgaszony</h3>
+          <p>
+            Różnica jasności między skórą a najciemniejszymi elementami twarzy (włosami, brwiami i oczami) decyduje o
+            tym, czy lepiej działają czyste, wyraźne kolory, czy spokojniejsze i przydymione odcienie.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="typy-urody">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Cztery typy urody w analizie kolorystycznej</h2>
+        <p>
+          Podział na cztery pory roku to najprostszy i najbardziej praktyczny początek. Zanim zagłębisz się w dwanaście
+          podtypów, sama główna paleta pozwala szybko uporządkować ubrania noszone blisko twarzy.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Typ urody</th>
+            <th scope="col">Tonacja</th>
+            <th scope="col">Kontrast i nasycenie</th>
+            <th scope="col">Korzystne kolory</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            seasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                  </th>
+                  <td data-label="Tonacja">{row.undertone}</td>
+                  <td data-label="Kontrast i nasycenie">{row.contrast}</td>
+                  <td data-label="Korzystne kolory">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Po teście dostajesz za darmo swój typ ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')}) i sześć kolorów
+        z kodami hex do skopiowania jednym kliknięciem.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="zdjecie">
+    <div class="shell grid-2 grid-2--top">
+      <div class="stack">
+        <h2>Jak zrobić zdjęcie do analizy kolorystycznej</h2>
+        <p>
+          Na wynik najbardziej wpływa oświetlenie, a nie aparat w telefonie. Ciepła żarówka w pokoju dodaje skórze
+          żółtego zafarbu i potrafi zamienić chłodną tonację w ciepłą, z kolei zimne świetlówki gaszą złocistą cerę.
+        </p>
+        <ul class="prose">
+          <li>Stań przodem do okna w ciągu dnia przy zgaszonych lampach i bez ostrego słońca prosto na twarz.</li>
+          <li>Ustaw za sobą gładką, neutralną ścianę (białą lub szarą), aby tło nie odbijało kolorów na skórę.</li>
+          <li>Zrób kadr głowy i ramion bez filtrów, bez okularów i najlepiej bez podkładu, z widoczną linią włosów.</li>
+          <li>Jeśli iPhone zapisuje plik jako HEIC i przeglądarka go nie otwiera, zrób zrzut ekranu zdjęcia i dodaj go tutaj.</li>
+        </ul>
+      </div>
+      <div class="panel stack" id="tonacja">
+        <h3>Jak sprawdzić tonację skóry w domu</h3>
+        <p>
+          Dla pewności możesz połączyć odczyt ze zdjęcia z trzema prostymi próbami przed lustrem w świetle dziennym —
+          dokładnie na nich opiera się quiz:
+        </p>
+        <ul class="prose">
+          <li>
+            <strong>Złoto kontra srebro:</strong> przyłóż do twarzy biżuterię w kolorze złota i srebra. Jeśli złoto
+            rozświetla cerę, a srebro ją szarzy, tonacja jest raczej ciepła; jeśli wygrywa srebro — chłodna.
+          </li>
+          <li>
+            <strong>Śnieżna biel kontra krem:</strong> porównaj pod brodą czystą biel i odcień kremowy. Śnieżna biel
+            zwykle służy kontrastowym typom chłodnym, a krem łagodnie współgra z typami ciepłymi.
+          </li>
+          <li>
+            <strong>Żyły na nadgarstku:</strong> w dziennym świetle zielonkawe żyły często towarzyszą tonacji ciepłej,
+            niebieskie lub fioletowe chłodnej, a mieszane — neutralnej.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>Test online a analiza kolorystyczna u stylistki</h2>
+      <p>
+        Wiele osób szukających analizy kolorystycznej zastanawia się, czy test w internecie zastąpi spotkanie z
+        ekspertką. Odpowiedź brzmi: nie w pełni. Podczas wizyty na żywo stylistka przykłada prawdziwe chusty w
+        kontrolowanym świetle dziennym i od razu widzi, jak dany odcień wpływa na cienie pod oczami czy linię żuchwy.
+        Aparat w telefonie stosuje automatyczny balans bieli, a każdy ekran lekko zmienia kolory i kontrast — szczególnie
+        u osób na granicy dwóch typów, na przykład Zgaszonego Lata i Zgaszonej Jesieni albo przy cerze oliwkowej.
+      </p>
+      <p>
+        Darmowy test online świetnie sprawdza się jednak jako pierwszy, bezkosztowy krok: trwa minutę, pozwala porównać
+        zdjęcie z quizem i od razu wskazuje, jakie kolory przymierzyć przed lustrem ze swojej szafy. Jeśli potem
+        zechcesz poznać dokładny podtyp z dwunastu oraz zobaczyć siebie w lookbooku AI, pełny raport jest dostępny jako
+        jednorazowy zakup ({cardPrice}, w języku angielskim), bez subskrypcji.
+      </p>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Zrób darmowy test</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Najczęstsze pytania o analizę kolorystyczną" items={faq} />
+    </div>
+  </section>
+</BaseLayout>

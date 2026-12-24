@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
-  ANALYSIS_FAILURE_MESSAGE,
   AnalysisError,
   analyzeImageFile,
   analyzeImageSource,
 } from '../lib/analyze-image';
-import { ACCEPT_ATTRIBUTE, checkFile, FILE_PROBLEM_MESSAGE } from '../lib/image-input';
+import { ACCEPT_ATTRIBUTE, checkFile } from '../lib/image-input';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
 import {
   clearResult,
   getResultSnapshot,
@@ -25,25 +25,21 @@ import { ResultView } from './ResultView';
 
 type Status = 'idle' | 'working';
 
-/** Named for what the reading is doing while each one is on screen. */
-const STAGES = [
-  'Opening your photo on this device',
-  'Finding the skin, hair and eyes',
-  'Measuring undertone, depth and contrast',
-  'Comparing the reading with the four seasons',
-  'Building your palette',
-];
-
-const SAMPLES = [
-  { src: '/samples/light-warm.jpg', label: 'Light skin, warm tone' },
-  { src: '/samples/light-cool.jpg', label: 'Light skin, cool tone' },
-  { src: '/samples/golden-warm.jpg', label: 'Golden skin, warm tone' },
-  { src: '/samples/deep-cool.jpg', label: 'Deep skin, cool tone' },
+const SAMPLE_SRCS = [
+  '/samples/light-warm.jpg',
+  '/samples/light-cool.jpg',
+  '/samples/golden-warm.jpg',
+  '/samples/deep-cool.jpg',
 ];
 
 /** Records the outcome only. It never blocks the result and never sends the photo. */
-function reportAnonymously(season: SeasonId, source: 'photo' | 'quiz') {
-  track('core_action_completed', { tool: source, ok: true, season });
+function reportAnonymously(season: SeasonId, source: 'photo' | 'quiz', locale: Locale) {
+  track('core_action_completed', {
+    tool: source,
+    ok: true,
+    season,
+    ...(locale !== 'en' ? { locale } : {}),
+  });
   void fetch('/api/analysis', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -68,9 +64,19 @@ interface AnalyzerProps {
    * screen and load at once.
    */
   embedded?: boolean;
+  /** Page language; defaults to English so existing pages stay unchanged. */
+  locale?: Locale;
+  /** When the quiz sits on the same page, switch to it instead of navigating away. */
+  onSwitchToQuiz?: () => void;
 }
 
-export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProps) {
+export function Analyzer({
+  bareSamples = false,
+  embedded = false,
+  locale = DEFAULT_LOCALE,
+  onSwitchToQuiz,
+}: AnalyzerProps) {
+  const t = getStrings(locale);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -106,8 +112,8 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
       source: 'photo',
       metrics: metricsFromPhoto(result),
     });
-    reportAnonymously(result.season, 'photo');
-  }, []);
+    reportAnonymously(result.season, 'photo', locale);
+  }, [locale]);
 
   /** Called by whichever finishes last: the reading, or the stages on screen. */
   const release = useCallback(
@@ -121,17 +127,23 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
 
   const stagesComplete = useCallback(() => release(null), [release]);
 
-  const fail = useCallback((err: unknown) => {
-    readyRef.current = null;
-    stagesDoneRef.current = false;
-    setStatus('idle');
-    track('core_action_completed', { tool: 'photo', ok: false, error: err instanceof AnalysisError ? err.kind : 'unknown' });
-    setError(
-      err instanceof AnalysisError
-        ? ANALYSIS_FAILURE_MESSAGE[err.kind]
-        : 'Something went wrong while reading the photo. Please try again.',
-    );
-  }, []);
+  const fail = useCallback(
+    (err: unknown) => {
+      readyRef.current = null;
+      stagesDoneRef.current = false;
+      setStatus('idle');
+      track('core_action_completed', {
+        tool: 'photo',
+        ok: false,
+        error: err instanceof AnalysisError ? err.kind : 'unknown',
+        ...(locale !== 'en' ? { locale } : {}),
+      });
+      setError(
+        err instanceof AnalysisError ? t.analyzer.analysisFailure[err.kind] : t.analyzer.genericError,
+      );
+    },
+    [locale, t],
+  );
 
   const run = useCallback(
     async (src: string, label: string) => {
@@ -141,7 +153,7 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
       setPreviewLabel(label);
       setPreview(src);
       setStatus('working');
-      track('core_action_started', { tool: 'photo', input: 'sample' });
+      track('core_action_started', { tool: 'photo', input: 'sample', ...(locale !== 'en' ? { locale } : {}) });
       try {
         release(await analyzeImageSource(src));
       } catch (err) {
@@ -150,7 +162,7 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
         busyRef.current = false;
       }
     },
-    [fail, release],
+    [fail, locale, release],
   );
 
   const runFile = useCallback(
@@ -158,9 +170,9 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
       if (busyRef.current) return;
       busyRef.current = true;
       setError(null);
-      setPreviewLabel('The photo you chose');
+      setPreviewLabel(t.analyzer.chosenPhotoLabel);
       setStatus('working');
-      track('core_action_started', { tool: 'photo', input: 'upload' });
+      track('core_action_started', { tool: 'photo', input: 'upload', ...(locale !== 'en' ? { locale } : {}) });
       try {
         // The photo is decoded straight to the sizes we need, so nothing larger
         // than a thumbnail is ever held — any camera file is fair game.
@@ -174,21 +186,26 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
         busyRef.current = false;
       }
     },
-    [fail, release],
+    [fail, locale, release, t],
   );
 
   const handleFile = useCallback(
     (file: File | null | undefined) => {
       const problem = checkFile(file);
       if (problem) {
-        track('core_action_completed', { tool: 'photo', ok: false, error: problem });
-        setError(FILE_PROBLEM_MESSAGE[problem]);
+        track('core_action_completed', {
+          tool: 'photo',
+          ok: false,
+          error: problem,
+          ...(locale !== 'en' ? { locale } : {}),
+        });
+        setError(t.analyzer.fileProblem[problem]);
         setStatus('idle');
         return;
       }
       void runFile(file!);
     },
-    [runFile],
+    [locale, runFile, t],
   );
 
   // A screenshot or a copied photo can be pasted straight in. Some pages carry
@@ -241,14 +258,14 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
             <span>{previewLabel}</span>
           </p>
         ) : null}
-        <AnalysisProgress steps={STAGES} onComplete={stagesComplete} />
+        <AnalysisProgress steps={t.analyzer.stages} onComplete={stagesComplete} />
       </div>
     );
   }
 
   if (shown) {
     return (
-      <div className="analyzer analyzer--result" ref={resultRef} tabIndex={-1} aria-label="Your color result">
+      <div className="analyzer analyzer--result" ref={resultRef} tabIndex={-1} aria-label={t.analyzer.resultAriaLabel}>
         {preview ? (
           <p className="analyzer__preview-line">
             <img className="analyzer__preview" src={preview} alt="" width={96} height={96} />
@@ -262,7 +279,8 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
           confidence={shown.confidence}
           metrics={shown.metrics}
           onRestart={reset}
-          restartLabel="Try another photo"
+          restartLabel={t.analyzer.restartLabel}
+          locale={locale}
         />
       </div>
     );
@@ -284,7 +302,7 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
         }}
       >
         <label className="btn btn--primary btn--block dropzone__button" htmlFor={inputId}>
-          Upload a photo
+          {t.analyzer.uploadButton}
         </label>
         <input
           ref={inputRef}
@@ -299,38 +317,41 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
             handleFile(file);
           }}
         />
-        <PhotoTips />
+        <PhotoTips locale={locale} />
       </div>
 
       <div className={bareSamples ? 'samples samples--bare' : 'samples'}>
         <p className="samples__title" id={`${inputId}-samples`}>
-          No photo to hand? Try one of these photos:
+          {t.analyzer.samplesTitle}
         </p>
         <ul className="samples__row" aria-labelledby={`${inputId}-samples`}>
-          {SAMPLES.map((sample) => (
-            <li key={sample.src}>
-              <button
-                type="button"
-                className="samples__item"
-                onClick={() => run(sample.src, sample.label)}
-              >
-                <Photo
-                  src={sample.src}
-                  alt=""
-                  sizes={
-                    bareSamples
-                      ? '(min-width: 62rem) 209px, min(265px, calc(50vw - 27px))'
-                      : '(min-width: 30rem) 126px, calc(50vw - 27px)'
-                  }
-                  width={640}
-                  height={640}
-                  loading={embedded ? 'lazy' : 'eager'}
-                  decoding="async"
-                />
-                <span>{sample.label}</span>
-              </button>
-            </li>
-          ))}
+          {SAMPLE_SRCS.map((src) => {
+            const label = t.analyzer.samples[src] ?? '';
+            return (
+              <li key={src}>
+                <button
+                  type="button"
+                  className="samples__item"
+                  onClick={() => run(src, label)}
+                >
+                  <Photo
+                    src={src}
+                    alt=""
+                    sizes={
+                      bareSamples
+                        ? '(min-width: 62rem) 209px, min(265px, calc(50vw - 27px))'
+                        : '(min-width: 30rem) 126px, calc(50vw - 27px)'
+                    }
+                    width={640}
+                    height={640}
+                    loading={embedded ? 'lazy' : 'eager'}
+                    decoding="async"
+                  />
+                  <span>{label}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -341,7 +362,14 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
       ) : null}
 
       <p className="note">
-        Prefer not to use a photo? <a href="/color-analysis-quiz/">Answer seven short questions instead.</a>
+        {t.analyzer.preferQuizPrefix}{' '}
+        {onSwitchToQuiz ? (
+          <button type="button" className="analyzer__switch-btn" onClick={onSwitchToQuiz}>
+            {t.analyzer.preferQuizLink}
+          </button>
+        ) : (
+          <a href="/color-analysis-quiz/">{t.analyzer.preferQuizLink}</a>
+        )}
       </p>
     </div>
   );

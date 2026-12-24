@@ -1,5 +1,13 @@
 ---
-import { SEASONS, SEASON_ORDER } from '../lib/seasons-data';
+import { DEFAULT_LOCALE, getLocalizedWear, getStrings, type Locale } from '../lib/i18n';
+import { SEASON_ORDER } from '../lib/seasons-data';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const t = getStrings(locale);
 
 /**
  * The four palettes at a glance, in the hero. It is decoration only in the
@@ -8,8 +16,8 @@ import { SEASONS, SEASON_ORDER } from '../lib/seasons-data';
  * of it.
  */
 const strips = SEASON_ORDER.map((id) => ({
-  name: SEASONS[id].name,
-  swatches: SEASONS[id].wear.slice(0, 6),
+  name: t.seasons[id].name,
+  swatches: getLocalizedWear(locale, id).slice(0, 6),
 }));
 ---
 

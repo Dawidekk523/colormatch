@@ -6,6 +6,20 @@ import sitemap from '@astrojs/sitemap';
 // canonical URLs and the sitemap point at the real domain.
 const site = process.env.PUBLIC_SITE_URL ?? 'https://getcolormatch.com';
 
+const LOCALIZED_ALTERNATES = [
+  { lang: 'en', path: '/' },
+  { lang: 'it', path: '/it/test-armocromia/' },
+  { lang: 'fr', path: '/fr/test-colorimetrie/' },
+  { lang: 'es', path: '/es/test-colorimetria/' },
+  { lang: 'pl', path: '/pl/analiza-kolorystyczna-test/' },
+  { lang: 'x-default', path: '/' },
+];
+const ALTERNATE_PATHS = new Set(LOCALIZED_ALTERNATES.map((entry) => entry.path));
+const ALTERNATE_LINKS = LOCALIZED_ALTERNATES.map((entry) => ({
+  lang: entry.lang,
+  url: new URL(entry.path, site).href,
+}));
+
 export default defineConfig({
   site,
   output: 'static',
@@ -25,9 +39,15 @@ export default defineConfig({
       // The palette slugs all end in `-color-palette`, and the card is named
       // after what comes before it.
       serialize: (item) => {
-        const palette = new URL(item.url).pathname.match(/^\/(.+)-color-palette\/$/);
+        const pathname = new URL(item.url).pathname;
+        const palette = pathname.match(/^\/(.+)-color-palette\/$/);
         const card = palette ? `/og/${palette[1]}.png` : '/og/default.png';
-        return { ...item, lastmod: '2026-12-20', img: [{ url: new URL(card, site).href }] };
+        return {
+          ...item,
+          lastmod: '2026-12-24',
+          ...(ALTERNATE_PATHS.has(pathname) ? { links: ALTERNATE_LINKS } : {}),
+          img: [{ url: new URL(card, site).href }],
+        };
       },
     }),
   ],

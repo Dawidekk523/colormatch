@@ -1,0 +1,285 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/LocalizedTest';
+import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'es';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const seasonRows = [
+  {
+    id: 'spring' as const,
+    undertone: 'Cálido (dorado, durazno)',
+    contrast: 'Claro y luminoso, contraste medio a alto',
+    colors: 'Coral, durazno, amarillo dorado, verde manzana, turquesa cálido, marfil',
+  },
+  {
+    id: 'summer' as const,
+    undertone: 'Frío (rosado, azulado)',
+    contrast: 'Suave y empolvado, contraste bajo o medio',
+    colors: 'Azul empolvado, rosa empolvado, lavanda, verde salvia, azul pizarra, blanco suave',
+  },
+  {
+    id: 'autumn' as const,
+    undertone: 'Cálido (dorado, ámbar, oliva)',
+    contrast: 'Profundo y suave, contraste bajo o medio',
+    colors: 'Terracota, óxido, mostaza, verde oliva, verde azulado oscuro, crema y chocolate',
+  },
+  {
+    id: 'winter' as const,
+    undertone: 'Frío (azulado, neutro-frío)',
+    contrast: 'Contraste alto, colores puros y nítidos',
+    colors: 'Rojo puro, azul rey, esmeralda, fucsia, zafiro, blanco puro y negro',
+  },
+];
+
+const faq = [
+  {
+    question: '¿Cómo funciona este test de colorimetría gratis online?',
+    answer:
+      'Puedes elegir entre subir una foto de tu rostro con luz natural o responder siete preguntas sobre venas, joyería, sol, cabello y ojos. Al instante obtienes tu estación (Primavera, Verano, Otoño o Invierno), tu subtono probable, tus seis mejores colores con códigos hex y una tarjeta PNG gratis para guardar en el teléfono.',
+  },
+  {
+    question: '¿Mi foto se sube a algún servidor?',
+    answer:
+      'No. En el test gratuito la foto nunca sale de tu dispositivo: el navegador la reduce y la analiza localmente en un canvas, y luego la descarta sin guardar archivos ni pedir correo. La única excepción es el lookbook con IA del informe completo de pago: si decides generarlo, envías de forma voluntaria una foto a un servicio de imágenes y puedes borrar los resultados cuando quieras.',
+  },
+  {
+    question: '¿Conviene más usar una foto o el cuestionario de 7 preguntas?',
+    answer:
+      'La foto funciona muy bien cuando se toma junto a una ventana, sin filtros y sin maquillaje cubriente. Si solo tienes fotos con luz artificial cálida o prefieres no usar cámara, el cuestionario te da una segunda opinión independiente. Si ambos coinciden en la misma estación, es una muy buena señal.',
+  },
+  {
+    question: '¿Cuál es la diferencia entre tono de piel y subtono?',
+    answer:
+      'El tono superficial indica qué tan clara, media u oscura es tu piel y cambia cuando te bronceas. El subtono es el matiz estable que hay debajo: dorado o durazno en las estaciones cálidas, rosado o azulado en las frías, y equilibrado en los perfiles neutros. Existen pieles claras y profundas en las cuatro estaciones.',
+  },
+  {
+    question: '¿Un test de colorimetría online es igual que una sesión presencial?',
+    answer:
+      'Es una guía práctica y rápida para empezar, no un reemplazo del drapeado en persona. En una asesoría presencial se comparan telas reales bajo luz controlada, mientras que cámaras y pantallas siempre modifican un poco el color y el contraste. Usa tu paleta como referencia y comprueba dos o tres prendas frente al espejo con luz natural.',
+  },
+  {
+    question: '¿Qué es la colorimetría de 12 estaciones?',
+    answer:
+      'El sistema de 12 estaciones divide cada estación principal en tres subtipos según el rasgo predominante (claro, puro cálido/frío, brillante, suave o profundo). El test gratuito identifica tu estación principal y sus seis colores clave; el informe completo opcional (pago único de ' +
+      cardPrice +
+      ', en inglés) añade tu subtipo de doce, la paleta completa y el lookbook con IA.',
+  },
+  {
+    question: '¿El test es realmente gratis y sin registro?',
+    answer:
+      'Sí. Tu estación, tu subtono, tus seis colores con códigos hex y la imagen vertical descargable son gratuitos, sin crear cuenta ni dejar tu correo electrónico.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Test de colorimetría online',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Cualquier navegador',
+    inLanguage: 'es',
+    url: 'https://getcolormatch.com/es/test-colorimetria/',
+    description:
+      'Test de colorimetría gratis online con una foto o 7 preguntas: descubre tu estación, tu subtono y tus seis mejores colores con códigos hex en tu navegador.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<BaseLayout
+  title="Test de colorimetría gratis — foto o quiz | colormatch"
+  description="Haz tu test de colorimetría gratis online con una foto o 7 preguntas: descubre tu estación, subtono y 6 colores ideales con códigos hex. Sin registro."
+  path="/es/test-colorimetria/"
+  locale={locale}
+  alternates={HREFLANG_LINKS}
+  crumb="Test colorimetría"
+  breadcrumbs={[{ name: 'colormatch', path: '/' }]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Test de colorimetría gratis online</h1>
+        <p class="lede">
+          Descubre tu estación de colorimetría — Primavera, Verano, Otoño o Invierno — subiendo una foto con luz del día
+          o respondiendo siete preguntas rápidas.<span class="lede__extra"> Obtienes tu subtono probable, tus seis
+          mejores colores con nombres y códigos hex y una tarjeta gratuita para tu teléfono.</span>
+        </p>
+        <p class="hero__aside">
+          Sin registro y sin correo electrónico. La lectura de la foto se ejecuta dentro de tu navegador y la imagen
+          nunca sale de tu dispositivo.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="como-funciona">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Qué es la colorimetría y cómo funciona este test</h2>
+        <p>
+          La colorimetría personal agrupa los colores que mejor armonizan con tu piel, tu cabello y tus ojos. Cuando una
+          prenda cerca del rostro coincide con tu temperatura, profundidad y contraste naturales, la piel se ve más
+          uniforme y descansada; cuando choca con ellos, marca sombras bajo los ojos y el mentón.
+        </p>
+        <p>
+          Este test gratuito mide esos mismos tres ejes, ya sea analizando tu foto directamente en el navegador o
+          mediante siete preguntas pensadas para responder frente al espejo.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Subtono: cálido o frío</h3>
+          <p>
+            A partir de la piel en el centro de la foto, el navegador mide el matiz en el espacio de color CIELAB: las
+            pieles doradas o durazno se ubican en el lado cálido, las rosadas o azuladas en el frío, y la franja
+            intermedia se interpreta como subtono neutro.
+          </p>
+        </li>
+        <li>
+          <h3>Profundidad: clara u oscura</h3>
+          <p>
+            Calcula qué tan clara o profunda es tu coloración general usando el ángulo tipológico individual (ITA), que
+            separa las estaciones claras (Primavera y Verano) de las profundas (Otoño e Invierno) sin depender solo del
+            brillo de la cámara.
+          </p>
+        </li>
+        <li>
+          <h3>Contraste: nítido o suave</h3>
+          <p>
+            Compara la claridad de tu piel con las zonas más oscuras del rostro — cabello, cejas y ojos. Un contraste
+            alto pide colores limpios y definidos; un contraste suave favorece tonos empolvados y armoniosos.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="estaciones">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Las cuatro estaciones de la colorimetría</h2>
+        <p>
+          El sistema de cuatro estaciones es el punto de partida más útil. Reconocer tu familia principal te ayuda de
+          inmediato a elegir mejores blusas, camisas, bufandas, gafas y labiales sin memorizar teoría compleja.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Estación</th>
+            <th scope="col">Subtono</th>
+            <th scope="col">Contraste e intensidad</th>
+            <th scope="col">Colores que favorecen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            seasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                  </th>
+                  <td data-label="Subtono">{row.undertone}</td>
+                  <td data-label="Contraste e intensidad">{row.contrast}</td>
+                  <td data-label="Colores que favorecen">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Al terminar el test recibes gratis tu estación ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')}) con
+        seis códigos hex listos para copiar con un clic.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="foto">
+    <div class="shell grid-2 grid-2--top">
+      <div class="stack">
+        <h2>Cómo tomar una buena foto para el test</h2>
+        <p>
+          La iluminación cambia el resultado mucho más que el modelo del teléfono. Una lámpara interior cálida tiñe la
+          piel de amarillo y puede hacer que un subtono frío se lea como cálido; una luz fluorescente apaga los tonos
+          dorados.
+        </p>
+        <ul class="prose">
+          <li>Colócate frente a una ventana a plena luz del día, con las lámparas interiores apagadas y sin sol directo.</li>
+          <li>Usa una pared lisa y neutra detrás (blanca, gris o beige suave) para evitar reflejos de color en la cara.</li>
+          <li>Encuadra cabeza y hombros de cerca, con la piel limpia, sin filtros ni gafas de sol y con el cabello visible.</li>
+          <li>Si tu iPhone guarda la foto en formato HEIC y tu navegador no la abre, toma una captura de pantalla y súbela.</li>
+        </ul>
+      </div>
+      <div class="panel stack" id="subtono">
+        <h3>Cómo comprobar tu subtono en casa</h3>
+        <p>
+          Si quieres confirmar la lectura de la foto o responder el cuestionario con más seguridad, haz estas tres
+          pruebas sencillas frente a un espejo con luz natural:
+        </p>
+        <ul class="prose">
+          <li>
+            <strong>Oro frente a plata:</strong> acerca joyería dorada y plateada a tu rostro. Si el oro da calidez y la
+            plata apaga la piel, tiendes a cálido; si la plata ilumina y el oro amarillea, tiendes a frío.
+          </li>
+          <li>
+            <strong>Blanco puro frente a crema:</strong> sostén una prenda blanca óptica y otra crema bajo la barbilla.
+            El blanco puro favorece a estaciones frías con contraste; el crema suaviza a las estaciones cálidas.
+          </li>
+          <li>
+            <strong>Venas de la muñeca:</strong> con luz de día, las venas verdosas suelen acompañar subtonos cálidos,
+            las azules o moradas subtonos fríos, y una mezcla de ambas un subtono neutro.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>Límites de un test de colorimetría online</h2>
+      <p>
+        Un test desde el navegador es una primera orientación muy útil, no una medición exacta. Las cámaras corrigen el
+        balance de blancos de forma automática y cada pantalla muestra los tonos con ligeras variaciones. Además, las
+        personas en el límite entre dos estaciones — como Verano Suave y Otoño Suave, o con piel oliva — suelen obtener
+        lecturas muy cercanas entre sí.
+      </p>
+      <p>
+        Por eso colormatch indica qué tan clara fue la lectura y te permite comparar gratis la foto con el cuestionario.
+        Prueba dos o tres colores de tu resultado frente al espejo con luz natural: tu ojo confirmará enseguida qué tonos
+        iluminan el rostro. Si luego quieres el subtipo de 12 estaciones y el lookbook con IA, el informe completo es un
+        pago único ({cardPrice}, en inglés), sin suscripciones.
+      </p>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Hacer el test gratis</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Preguntas frecuentes sobre el test de colorimetría" items={faq} />
+    </div>
+  </section>
+</BaseLayout>

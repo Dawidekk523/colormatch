@@ -1,0 +1,289 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/LocalizedTest';
+import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'it';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const seasonRows = [
+  {
+    id: 'spring' as const,
+    undertone: 'Caldo (dorato, pesca)',
+    contrast: 'Chiaro e brillante, contrasto medio-alto',
+    colors: 'Corallo, pesca, giallo oro, verde mela, turchese caldo, avorio',
+  },
+  {
+    id: 'summer' as const,
+    undertone: 'Freddo (rosato, bluastro)',
+    contrast: 'Delicato e polveroso, contrasto basso o medio',
+    colors: 'Azzurro polvere, rosa antico, lavanda, verde salvia, blu ardesia, bianco morbido',
+  },
+  {
+    id: 'autumn' as const,
+    undertone: 'Caldo (dorato, ambrato, olivastro)',
+    contrast: 'Profondo e morbido, contrasto basso o medio',
+    colors: 'Terracotta, ruggine, senape, verde oliva, ottanio scuro, panna e cioccolato',
+  },
+  {
+    id: 'winter' as const,
+    undertone: 'Freddo (bluastro, neutro-freddo)',
+    contrast: 'Alto contrasto, colori puri e netti',
+    colors: 'Rosso puro, blu reale, smeraldo, fucsia, zaffiro, bianco ottico e nero',
+  },
+];
+
+const faq = [
+  {
+    question: 'Come funziona il test di armocromia gratis online?',
+    answer:
+      'Puoi scegliere tra due modalità: caricare una foto del viso alla luce naturale oppure rispondere a sette domande su vene, gioielli, sole, capelli e occhi. In entrambi i casi ricevi subito la tua stagione (Primavera, Estate, Autunno o Inverno), il probabile sottotono, sei colori consigliati con codici hex e una scheda PNG scaricabile gratis.',
+  },
+  {
+    question: 'La mia foto viene caricata su un server?',
+    answer:
+      'No, nel test gratuito la foto non lascia mai il tuo dispositivo. Viene ridotta e letta localmente su un canvas del browser e poi eliminata dalla memoria; sul server non viene salvato alcun file immagine né dato personale. Solo se scegli il report completo a pagamento e decidi di creare il lookbook AI, una foto scelta da te viene inviata a un servizio esterno per generare le quattro immagini, che puoi eliminare in qualsiasi momento.',
+  },
+  {
+    question: 'Meglio il test di armocromia con foto o il quiz di 7 domande?',
+    answer:
+      'La foto funziona bene se è scattata davanti a una finestra, senza filtri e con trucco minimo. Se hai solo foto con luce artificiale calda o preferisci non usare la fotocamera, il quiz offre una seconda verifica indipendente. Se foto e quiz danno la stessa stagione, è un ottimo segnale.',
+  },
+  {
+    question: 'Qual è la differenza tra sottotono e carnagione?',
+    answer:
+      'La carnagione è quanto la pelle appare chiara o scura in superficie e cambia quando ti abbronzi. Il sottotono è la componente cromatica stabile sotto la superficie: dorata o pesca nei tipi caldi, rosata o bluastra nei tipi freddi, bilanciata nei tipi neutri. Persone con pelle chiarissima o molto scura esistono in tutte e quattro le stagioni.',
+  },
+  {
+    question: 'Un test armocromia online è affidabile quanto una consulenza dal vivo?',
+    answer:
+      'È un ottimo punto di partenza, non una sostituzione del drappeggio dal vivo. Una consulente osserva come i tessuti reali riflettono la luce sulla pelle in tempo reale, mentre fotocamere e schermi possono alterare contrasto e bilanciamento del bianco. Usa il risultato come guida e verificane l’effetto davanti allo specchio con due o tre capi che già possiedi.',
+  },
+  {
+    question: 'Come funziona l’armocromia a 12 stagioni?',
+    answer:
+      'Ogni stagione principale si divide in tre sottogruppi in base alla caratteristica dominante: chiaro, caldo/freddo puro, brillante, soft o profondo. Il test gratuito identifica la tua stagione principale e i suoi sei colori chiave; il report completo opzionale (pagamento unico di ' +
+      cardPrice +
+      ', in inglese) aggiunge il sottogruppo su dodici, tutta la palette e il lookbook AI.',
+  },
+  {
+    question: 'Il test è davvero gratuito e senza registrazione?',
+    answer:
+      'Sì. Stagione, sottotono, sei colori migliori con codici hex e immagine verticale da salvare sul telefono sono completamente gratuiti, senza account e senza lasciare la tua email.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Test di armocromia online',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Qualsiasi browser',
+    inLanguage: 'it',
+    url: 'https://getcolormatch.com/it/test-armocromia/',
+    description:
+      'Test di armocromia gratuito online da una foto o con 7 domande: trova stagione, sottotono e sei colori con codici hex direttamente nel browser.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+
+<BaseLayout
+  title="Test armocromia gratis online — foto o quiz | colormatch"
+  description="Fai il test di armocromia gratis online con una foto o 7 domande: scopri stagione, sottotono e i 6 colori migliori con codici hex. Senza registrazione."
+  path="/it/test-armocromia/"
+  locale={locale}
+  alternates={HREFLANG_LINKS}
+  crumb="Test armocromia"
+  breadcrumbs={[{ name: 'colormatch', path: '/' }]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Test di armocromia gratis online</h1>
+        <p class="lede">
+          Scopri la tua stagione di armocromia — Primavera, Estate, Autunno o Inverno — caricando una foto alla luce del
+          giorno oppure rispondendo a sette domande.<span class="lede__extra"> Ottieni subito il probabile sottotono, i
+          sei colori più adatti vicino al viso con nomi e codici hex e una scheda gratuita per il telefono.</span>
+        </p>
+        <p class="hero__aside">
+          Nessuna registrazione e nessuna email richiesta. L’analisi della foto avviene localmente nel tuo browser e il
+          file non lascia mai il dispositivo.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="come-funziona">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Cos’è l’armocromia e come funziona questo test</h2>
+        <p>
+          L’armocromia è il metodo che associa le tonalità di abiti, accessori e trucco alle caratteristiche naturali di
+          pelle, capelli e occhi. Quando un colore vicino al viso condivide temperatura, chiarezza e intensità del tuo
+          mix cromatico, l’incarnato appare più uniforme e riposato; un colore in conflitto accentua invece ombre e
+          stanchezza.
+        </p>
+        <p>
+          Questo test gratuito analizza gli stessi tre parametri osservati durante una consulenza, offrendo sia la
+          lettura automatica da fotografia sia un quiz di sette domande da fare davanti allo specchio.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Sottotono: caldo o freddo</h3>
+          <p>
+            Nella lettura da foto, il browser isola l’area centrale della pelle e ne misura la tonalità nello spazio
+            colore CIELAB: le pelli dorate o pesca cadono sul lato caldo, quelle rosate o bluastre sul lato freddo e la
+            fascia intermedia viene letta come neutra.
+          </p>
+        </li>
+        <li>
+          <h3>Valore: chiaro o profondo</h3>
+          <p>
+            Indica quanto l’insieme di pelle, occhi e capelli sia luminoso o scuro. Il calcolo usa l’angolo tipologico
+            individuale (ITA) per distinguere le stagioni chiare (Primavera ed Estate) da quelle profonde (Autunno e
+            Inverno).
+          </p>
+        </li>
+        <li>
+          <h3>Contrasto: brillante o morbido</h3>
+          <p>
+            Misura il divario di luminosità tra la pelle e le zone più scure del viso come sopracciglia, occhi e
+            capelli. Un contrasto alto regge colori puri e nitidi; un contrasto basso si armonizza con tinte polverose e
+            morbide.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="stagioni">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Le quattro stagioni dell’armocromia a confronto</h2>
+        <p>
+          Le quattro stagioni rappresentano la base del sistema cromatico. Prima di scendere nei dodici sottogruppi,
+          identificare la tua famiglia principale basta già per eliminare gli errori più comuni negli acquisti.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Stagione</th>
+            <th scope="col">Sottotono</th>
+            <th scope="col">Contrasto e intensità</th>
+            <th scope="col">Colori valorizzanti</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            seasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                  </th>
+                  <td data-label="Sottotono">{row.undertone}</td>
+                  <td data-label="Contrasto e intensità">{row.contrast}</td>
+                  <td data-label="Colori valorizzanti">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Alla fine del test ricevi gratis la tua stagione ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')}) e sei
+        colori con codici hex copiabili con un clic.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="foto">
+    <div class="shell grid-2 grid-2--top">
+      <div class="stack">
+        <h2>Come scattare una foto affidabile per il test</h2>
+        <p>
+          La precisione dell’analisi online dipende quasi interamente dalla qualità della luce. Una lampadina calda in
+          casa aggiunge una patina gialla al viso e può trasformare un sottotono freddo in caldo; al contrario, una luce
+          neon molto fredda spegne le pelli dorate.
+        </p>
+        <ul class="prose">
+          <li>Mettiti davanti a una finestra tra metà mattina e metà pomeriggio, con le luci interne spente.</li>
+          <li>Scegli una parete neutra alle tue spalle (bianca, grigia o chiara) per evitare riflessi colorati.</li>
+          <li>Scatta un primo piano di testa e spalle con viso struccato, capelli naturali visibili e zero filtri.</li>
+          <li>Se lo smartphone salva in formato HEIC e il browser non lo apre, fai uno screenshot della foto e carica quello.</li>
+        </ul>
+      </div>
+      <div class="panel stack" id="sottotono">
+        <h3>Come verificare il sottotono a casa</h3>
+        <p>
+          Oltre alla foto, puoi fare tre verifiche rapide allo specchio alla luce naturale — le stesse su cui si basa il
+          quiz di sette domande:
+        </p>
+        <ul class="prose">
+          <li>
+            <strong>Prova dei metalli:</strong> accosta oro giallo e argento al viso. Se l’oro scalda l’incarnato e
+            l’argento lo ingrigisce, tendi al caldo; se l’argento illumina e l’oro ingiallisce, tendi al freddo.
+          </li>
+          <li>
+            <strong>Bianco ottico contro crema:</strong> tieni una maglia bianca pura e una avorio sotto il mento. Il
+            bianco puro favorisce le stagioni fredde ad alto contrasto; crema e avorio armonizzano quelle calde.
+          </li>
+          <li>
+            <strong>Vene del polso:</strong> alla luce del giorno, vene prevalentemente verdi indicano spesso una base
+            calda, mentre vene blu o viola puntano verso il freddo. Se vedi entrambi i toni, potresti avere un sottotono
+            neutro.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>Limiti di un test di armocromia online</h2>
+      <p>
+        Nessun algoritmo può sostituire del tutto l’occhio umano davanti a tessuti reali. Le fotocamere applicano un
+        bilanciamento automatico del bianco che attenua le dominanti naturali, e ogni schermo riproduce i colori in modo
+        leggermente diverso. Inoltre, chi si trova sul confine tra due stagioni (per esempio tra Estate Soft e Autunno
+        Soft, oppure con pelle olivastra) può ottenere risultati vicini tra loro.
+      </p>
+      <p>
+        Per questo colormatch mostra anche quanto è netto il risultato e ti permette di confrontare foto e quiz gratis.
+        Prendi la tua palette come punto di partenza concreto: accosta i colori suggeriti al viso davanti a uno specchio
+        alla luce naturale e osserva quali illuminano davvero lo sguardo. Se poi desideri approfondire con il sottogruppo
+        a 12 stagioni e il lookbook AI, il report completo è disponibile con pagamento unico ({cardPrice}, in inglese),
+        senza abbonamenti.
+      </p>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Fai il test gratuito</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Domande frequenti sul test di armocromia" items={faq} />
+    </div>
+  </section>
+</BaseLayout>

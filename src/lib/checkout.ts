@@ -11,7 +11,11 @@ export const CHECKOUT_VARIANT = 'lookbook-v2';
  * checkout URL. The token rides through checkout so the receipt email can lead
  * back to the same card on any device. Throws when either step fails.
  */
-export async function openCheckout(stored: StoredResult, from: 'result' | 'pricing'): Promise<string> {
+export async function openCheckout(
+  stored: StoredResult,
+  from: 'result' | 'pricing',
+  locale?: string,
+): Promise<string> {
   track('checkout_started', {
     plan: 'full_report',
     from,
@@ -19,6 +23,7 @@ export async function openCheckout(stored: StoredResult, from: 'result' | 'prici
     source: stored.source,
     price: CARD_PRICE,
     variant: CHECKOUT_VARIANT,
+    ...(locale ? { locale } : {}),
   });
   const parked = await checkoutFetch('/api/result', {
     method: 'POST',
