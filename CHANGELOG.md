@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24 — Lighter photos, same colors
+
+- The sample faces and season portraits are shown as AVIF copies sized for the
+  screen, with their color profiles kept. The analyzer still reads the original
+  JPEGs, so sample results do not change.
+
 ## 2026-12-16 — Support address when a payment does not clear
 
 - When `/result/` gives up waiting for the Polar webhook, the note now names

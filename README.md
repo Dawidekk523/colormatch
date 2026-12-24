@@ -147,5 +147,6 @@ advertises. All three derive from `PUBLIC_SITE_URL`.
 The sample inputs (`public/samples`) and the season portraits (`public/photos`)
 are Unsplash photographs, fetched and cropped by `node tools/prepare-photos.mjs`,
 with the source and photographer of every file recorded in
-`PHOTO-CREDITS.md`. The samples are square face crops because clicking one
+`PHOTO-CREDITS.md`. The pages show the AVIF copies that
+`node tools/make-photo-variants.mjs` makes from them. The samples are square face crops because clicking one
 runs the real analyser. When replacing a photo, check that its result matches the tile.

@@ -198,6 +198,16 @@ svg {
   height: auto;
 }
 
+/* The wrapper that offers AVIF: only the img inside takes part in the layout.
+   An unhidden <source> would count as a grid or flex item and add a gap. */
+picture {
+  display: contents;
+}
+
+picture > source {
+  display: none;
+}
+
 :where(a, button, input, select, summary, label, [tabindex]):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;

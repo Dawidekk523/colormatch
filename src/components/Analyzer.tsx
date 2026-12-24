@@ -19,6 +19,7 @@ import type { AnalysisResult } from '../lib/season';
 import type { SeasonId } from '../lib/seasons-data';
 import { track } from '../lib/analytics';
 import { AnalysisProgress } from './AnalysisProgress';
+import { Photo } from './Photo';
 import { PhotoTips } from './PhotoTips';
 import { ResultView } from './ResultView';
 
@@ -56,15 +57,15 @@ function reportAnonymously(season: SeasonId, source: 'photo' | 'quiz') {
 interface AnalyzerProps {
   /**
    * The comparison pages read as a document, so the sample faces there are
-   * photographs with a caption underneath rather than framed cards. They also
-   * load at once: on those pages the strip sits in the opening screen, and a
-   * lazy image that has not been scrolled to leaves an empty gray square.
+   * photographs with a caption underneath rather than framed cards.
    */
   bareSamples?: boolean;
   /**
    * On the palette pages the analyzer sits inside an article people came to
    * read. There a result saved on an earlier visit is not shown in place of the
-   * upload panel, and the page only moves to a result made on this page.
+   * upload panel, and the page only moves to a result made on this page. The
+   * sample photos wait until they are near; elsewhere they are on the opening
+   * screen and load at once.
    */
   embedded?: boolean;
 }
@@ -313,12 +314,17 @@ export function Analyzer({ bareSamples = false, embedded = false }: AnalyzerProp
                 className="samples__item"
                 onClick={() => run(sample.src, sample.label)}
               >
-                <img
+                <Photo
                   src={sample.src}
                   alt=""
+                  sizes={
+                    bareSamples
+                      ? '(min-width: 62rem) 209px, min(265px, calc(50vw - 27px))'
+                      : '(min-width: 30rem) 126px, calc(50vw - 27px)'
+                  }
                   width={640}
                   height={640}
-                  loading={bareSamples ? 'eager' : 'lazy'}
+                  loading={embedded ? 'lazy' : 'eager'}
                   decoding="async"
                 />
                 <span>{sample.label}</span>

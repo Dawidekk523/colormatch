@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Photo } from './Photo';
 
 interface Tip {
   title: string;
@@ -91,9 +92,10 @@ export function PhotoTips() {
               {TIPS.map((tip) => (
                 <li key={tip.title}>
                   <span className="tip-list__shot">
-                    <img
+                    <Photo
                       src={tip.photo}
                       alt=""
+                      sizes="84px"
                       width={96}
                       height={96}
                       loading="lazy"

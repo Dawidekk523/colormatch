@@ -1,3 +1,5 @@
+import { Photo } from './Photo';
+
 interface Props {
   /** Path to the portrait in public/photos. */
   photo: string;
@@ -30,8 +32,9 @@ export function Drape({
 }: Props) {
   return (
     <span className={className ? `drape ${className}` : 'drape'}>
-      <img
+      <Photo
         className="drape__photo"
+        sizes="(min-width: 60rem) 480px, calc(100vw - 40px)"
         src={photo}
         alt={decorative ? '' : label}
         width={640}
