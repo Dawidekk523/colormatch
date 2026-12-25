@@ -1,7 +1,7 @@
-import { ANALYSIS_FAILURE_MESSAGE } from '../analyze-image';
+import { ANALYSIS_FAILURE_MESSAGE } from '../analysis-error';
 import { FILE_PROBLEM_MESSAGE } from '../image-input';
 import { QUIZ_QUESTIONS } from '../quiz';
-import { REPORT_EXTRAS } from '../report';
+import { REPORT_EXTRAS } from '../report-extras';
 import { SEASONS, UNDERTONE_LABEL } from '../seasons-data';
 import { SUBTYPES } from '../subtypes';
 import type { LocaleStrings } from './types';

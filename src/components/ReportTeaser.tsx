@@ -1,8 +1,9 @@
-import { REPORT_EXTRAS, type FullReportData } from '../lib/report';
+import type { FullReportData } from '../lib/report';
+import { REPORT_EXTRAS } from '../lib/report-extras';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { track } from '../lib/analytics';
 import { CHECKOUT_VARIANT, openCheckout } from '../lib/checkout';
-import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n/client';
 import { CARD_PRICE } from '../lib/price';
 import { getResultSnapshot, readResult } from '../lib/result-storage';
 import { SUBTYPES_BY_PARENT } from '../lib/subtypes';

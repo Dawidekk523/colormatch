@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import {
-  AnalysisError,
-  analyzeImageFile,
-  analyzeImageSource,
-} from '../lib/analyze-image';
+import { AnalysisError } from '../lib/analysis-error';
 import { ACCEPT_ATTRIBUTE, checkFile } from '../lib/image-input';
-import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n/client';
 import {
   clearResult,
   getResultSnapshot,
@@ -14,14 +10,15 @@ import {
   saveResult,
   subscribeResult,
 } from '../lib/result-storage';
-import { metricsFromPhoto } from '../lib/report';
+import { reloadIfStale, useLazy } from '../lib/lazy';
+import { metricsFromPhoto } from '../lib/metrics';
 import type { AnalysisResult } from '../lib/season';
 import type { SeasonId } from '../lib/seasons-data';
 import { track } from '../lib/analytics';
 import { AnalysisProgress } from './AnalysisProgress';
+import { lazyAnalysis, lazyResultView, ResultView } from './lazy-parts';
 import { Photo } from './Photo';
 import { PhotoTips } from './PhotoTips';
-import { ResultView } from './ResultView';
 
 type Status = 'idle' | 'working';
 
@@ -88,7 +85,11 @@ export function Analyzer({
   // both arrive through the same path.
   const snapshot = useSyncExternalStore(subscribeResult, getResultSnapshot, getServerResultSnapshot);
   const stored = useMemo(() => readResult(snapshot), [snapshot]);
-  const shown = stored?.source === 'photo' && (!embedded || ranHere) ? stored : null;
+  const saved = stored?.source === 'photo' && (!embedded || ranHere) ? stored : null;
+  // The upload panel stays until the result can take its place in one step.
+  useLazy(lazyAnalysis, false);
+  const resultReady = useLazy(lazyResultView, status === 'working' || Boolean(saved));
+  const shown = resultReady ? saved : null;
 
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = embedded ? 'photo-input-embedded' : 'photo-input';
@@ -103,17 +104,24 @@ export function Analyzer({
   const finish = useCallback((result: AnalysisResult) => {
     readyRef.current = null;
     stagesDoneRef.current = false;
-    setStatus('idle');
-    setRanHere(true);
-    saveResult({
-      season: result.season,
-      undertone: result.undertone,
-      confidence: result.confidence,
-      source: 'photo',
-      metrics: metricsFromPhoto(result),
+    const show = () => {
+      setStatus('idle');
+      setRanHere(true);
+      saveResult({
+        season: result.season,
+        undertone: result.undertone,
+        confidence: result.confidence,
+        source: 'photo',
+        metrics: metricsFromPhoto(result),
+      });
+      reportAnonymously(result.season, 'photo', locale);
+    };
+    lazyResultView.load().then(show, () => {
+      // The result is saved, so a fresh page opens on it.
+      show();
+      if (!reloadIfStale()) setError(t.analyzer.genericError);
     });
-    reportAnonymously(result.season, 'photo', locale);
-  }, [locale]);
+  }, [locale, t]);
 
   /** Called by whichever finishes last: the reading, or the stages on screen. */
   const release = useCallback(
@@ -155,6 +163,7 @@ export function Analyzer({
       setStatus('working');
       track('core_action_started', { tool: 'photo', input: 'sample', ...(locale !== 'en' ? { locale } : {}) });
       try {
+        const { analyzeImageSource } = await lazyAnalysis.load();
         release(await analyzeImageSource(src));
       } catch (err) {
         fail(err);
@@ -176,6 +185,7 @@ export function Analyzer({
       try {
         // The photo is decoded straight to the sizes we need, so nothing larger
         // than a thumbnail is ever held — any camera file is fair game.
+        const { analyzeImageFile } = await lazyAnalysis.load();
         const { result, preview: thumbnail } = await analyzeImageFile(file);
         setPreview(thumbnail);
         release(result);
@@ -325,7 +335,7 @@ export function Analyzer({
           {t.analyzer.samplesTitle}
         </p>
         <ul className="samples__row" aria-labelledby={`${inputId}-samples`}>
-          {SAMPLE_SRCS.map((src) => {
+          {SAMPLE_SRCS.map((src, index) => {
             const label = t.analyzer.samples[src] ?? '';
             return (
               <li key={src}>
@@ -345,6 +355,7 @@ export function Analyzer({
                     width={640}
                     height={640}
                     loading={embedded ? 'lazy' : 'eager'}
+                    fetchPriority={!embedded && index === 0 ? 'high' : undefined}
                     decoding="async"
                   />
                   <span>{label}</span>

@@ -1,4 +1,4 @@
-import type { ResultMetrics } from './report';
+import type { ResultMetrics } from './metrics';
 import { readMetrics } from './result-storage';
 import { SEASONS, UNDERTONE_LABEL, type SeasonId, type Swatch, type Undertone } from './seasons-data';
 

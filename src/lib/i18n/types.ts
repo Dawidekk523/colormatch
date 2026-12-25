@@ -1,4 +1,4 @@
-import type { AnalysisFailure } from '../analyze-image';
+import type { AnalysisFailure } from '../analysis-error';
 import type { FileProblem } from '../image-input';
 import type { SeasonId, Undertone } from '../seasons-data';
 

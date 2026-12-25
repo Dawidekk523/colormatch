@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
-import { getStrings, type Locale } from '../lib/i18n';
+import { getStrings, type Locale } from '../lib/i18n/client';
+import { useLazy } from '../lib/lazy';
 import {
   getResultSnapshot,
   getServerResultSnapshot,
@@ -7,7 +8,7 @@ import {
   subscribeResult,
 } from '../lib/result-storage';
 import { Analyzer } from './Analyzer';
-import { Quiz } from './Quiz';
+import { lazyQuiz, Quiz } from './lazy-parts';
 
 interface Props {
   locale: Locale;
@@ -26,7 +27,9 @@ export function LocalizedTest({ locale }: Props) {
 
   // If a result is already saved in this tab, show the matching route so a
   // refresh lands back on the result rather than hiding it on the other tab.
-  const activeMode = stored ? stored.source : mode;
+  const wantedMode = stored ? stored.source : mode;
+  const quizReady = useLazy(lazyQuiz, wantedMode === 'quiz');
+  const activeMode = quizReady ? wantedMode : 'photo';
   const hasResult = Boolean(stored);
 
   return (
@@ -54,10 +57,10 @@ export function LocalizedTest({ locale }: Props) {
         </div>
       ) : null}
 
-      {activeMode === 'photo' ? (
-        <Analyzer locale={locale} onSwitchToQuiz={() => setMode('quiz')} />
-      ) : (
+      {activeMode === 'quiz' ? (
         <Quiz locale={locale} />
+      ) : (
+        <Analyzer locale={locale} onSwitchToQuiz={() => setMode('quiz')} />
       )}
     </div>
   );

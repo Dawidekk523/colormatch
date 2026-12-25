@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25 — Half the JavaScript on the first load
+
+- Each page downloads only its own language, and the result, the photo analysis and the localized quiz arrive once the page has settled. The home page went from 158 KB of scripts to 84 KB.
+- The bought report's styles load only on the report page, Polish pages ask for their letters early, and the pricing page no longer moves when it learns that checkout is open.
+
 ## 2026-12-25 — Tabs from before a deploy recover
 
 A tab opened before a deploy could not load a section that starts working only when scrolled to, because its script file was gone. The page now reloads itself once for a missing script, and not at all when the visitor has already typed, picked a file or used a tool.

@@ -1,4 +1,4 @@
-import type { ResultMetrics } from './report';
+import type { ResultMetrics } from './metrics';
 import type { SeasonId, Undertone } from './seasons-data';
 
 export interface StoredResult {

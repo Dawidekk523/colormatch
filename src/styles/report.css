@@ -1,0 +1,407 @@
+/* Only the bought report on /result/ uses these, so no other page loads them. */
+
+/* The bought card: one sheet, the same on screen and on paper. */
+.card-sheet {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  background: #fff;
+}
+
+.card-sheet__head h2 {
+  margin: 0;
+}
+
+.card-sheet__head p {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.card-sheet__block {
+  margin-top: var(--space-5);
+}
+
+.card-sheet__block h3 {
+  margin-bottom: var(--space-2);
+}
+
+.card-sheet__colours {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  /* Wide enough that a two-word name and its code sit on one line. */
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  /* Without this a single wrapping name stretched every entry beside it to the
+     same height, and each of those centred its own content inside that height —
+     so one long name left a whole row of colors sitting at ragged heights. */
+  align-items: start;
+}
+
+.card-sheet__colours li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  break-inside: avoid;
+}
+
+/* A name is allowed to shrink rather than shove the code past the edge. */
+.card-sheet__name {
+  min-width: 0;
+}
+
+.card-sheet__chip {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 4px;
+}
+
+.card-sheet__chip--outlined {
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.card-sheet__hex {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.card-sheet__checklist {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.card-sheet__checklist li + li {
+  margin-top: var(--space-2);
+}
+
+.card-sheet__foot {
+  margin-top: var(--space-5);
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.card-sheet__foot p {
+  margin: 0;
+}
+
+/* Lookbook --------------------------------------------------------------- */
+.lookbook__consent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-cool);
+  font-size: var(--step--1);
+}
+
+.lookbook__consent input {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  accent-color: var(--ink);
+}
+
+.lookbook__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.lookbook__item {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.lookbook__picture {
+  display: block;
+  width: 100%;
+}
+
+.lookbook__item img,
+.lookbook__empty {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--surface-cool);
+}
+
+.lookbook__empty {
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+
+.lookbook__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.lookbook__chip {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+/* A file input dressed as a button cannot be disabled by the attribute alone,
+   because the label would still open the picker. */
+.btn--off {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Full report ------------------------------------------------------------ */
+/* The bought report is one long page rather than a set of cards: the reading
+   is a single argument, and boxing every part of it would put a border beside
+   a border on every screen. White space does the separating. */
+.report {
+  /* Lines up with the page heading rather than centring inside the shell,
+     so the report reads as the page instead of a panel dropped into it. */
+  width: min(100%, 52rem);
+}
+
+.report__head {
+  margin: 0;
+}
+
+.report__season {
+  font-size: var(--step-4);
+  margin-block: 0 var(--space-2);
+}
+
+.report__facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+@media (min-width: 40rem) {
+  .report__facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.report__facts dt {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.report__facts dd {
+  margin: var(--space-1) 0 0;
+  font-weight: 500;
+}
+
+/* Figures for measurements read better lined up under one another. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.meters {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.meter__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.meter__label {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.meter__value {
+  margin: 0;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.meter__value span {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.meter__track {
+  position: relative;
+  height: 10px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-cool);
+}
+
+.meter__middle {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.meter__marker {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.meter__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.meter__verdict {
+  margin: var(--space-2) 0 0;
+  max-width: 34rem;
+}
+
+.chart {
+  margin: var(--space-3) 0 0;
+}
+
+.chart svg {
+  display: block;
+  width: min(100%, 34rem);
+  height: auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+}
+
+.chart__caption {
+  margin-top: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  max-width: 36rem;
+}
+
+.bars {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bars__row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.bars__row--on {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bars__track {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-cool);
+  overflow: hidden;
+}
+
+.bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+.bars__value {
+  text-align: right;
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+@media (min-width: 44rem) {
+  .rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.rules dt {
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.rules dd {
+  margin: var(--space-1) 0 0;
+  max-width: 28rem;
+}
+
+.share__preview {
+  margin-top: var(--space-3);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+}
+
+.share__preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+.share__preview--portrait canvas {
+  width: min(100%, 22rem);
+  margin-inline: auto;
+}
+
+/* The card is meant to be carried into a shop, so printing it has to produce
+   the card and nothing else — no navigation, no buttons, no footer, and not the
+   on-screen report that says the same thing again. */
+@media print {
+  .report section,
+  .meter,
+  .chart {
+    break-inside: avoid;
+  }
+
+  .card-sheet {
+    border: 0;
+    padding: 0;
+  }
+}

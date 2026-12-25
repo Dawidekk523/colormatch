@@ -14,7 +14,8 @@ type Props = Record<string, string | number | boolean | null | undefined>;
 
 let posthogPromise: Promise<PostHogLite | null> | null = null;
 
-const idle = () =>
+/** Once the page has loaded and the browser has nothing better to do. */
+export const idle = () =>
   new Promise<void>((resolve) => {
     const go = () => ('requestIdleCallback' in window ? requestIdleCallback(() => resolve()) : setTimeout(resolve, 1));
     if (document.readyState === 'complete') go();

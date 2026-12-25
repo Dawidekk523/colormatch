@@ -261,7 +261,14 @@ export function Lookbook({ token }: Props) {
             <li key={look.id} className="lookbook__item">
               {picture ? (
                 <a href={picture.src} target="_blank" rel="noopener" className="lookbook__picture">
-                  <img src={picture.src} alt={`You wearing ${picture.label.toLowerCase()}`} loading="lazy" />
+                  <img
+                    src={picture.src}
+                    alt={`You wearing ${picture.label.toLowerCase()}`}
+                    width={512}
+                    height={512}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </a>
               ) : (
                 <span className="lookbook__empty" aria-hidden="true">

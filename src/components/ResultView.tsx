@@ -1,5 +1,6 @@
-import { DEFAULT_LOCALE, getLocalizedWear, getStrings, type Locale, type LocaleStrings } from '../lib/i18n';
-import { buildReport, type ResultMetrics } from '../lib/report';
+import { DEFAULT_LOCALE, getLocalizedWear, getStrings, type Locale, type LocaleStrings } from '../lib/i18n/client';
+import type { ResultMetrics } from '../lib/metrics';
+import { buildReport } from '../lib/report';
 import { SEASONS, type SeasonId, type Undertone } from '../lib/seasons-data';
 import { FreeCard } from './FreeCard';
 import { Icon } from './Icon';

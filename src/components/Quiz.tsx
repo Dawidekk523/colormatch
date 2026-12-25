@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n/client';
 import { QUIZ_QUESTIONS, resolveQuiz, unansweredQuestionIds, type QuizAnswers } from '../lib/quiz';
-import { metricsFromQuiz } from '../lib/report';
+import { reloadIfStale, useLazy } from '../lib/lazy';
+import { metricsFromQuiz } from '../lib/metrics';
 import {
   clearResult,
   getResultSnapshot,
@@ -13,7 +14,7 @@ import {
 import type { SeasonId } from '../lib/seasons-data';
 import { track } from '../lib/analytics';
 import { AnalysisProgress } from './AnalysisProgress';
-import { ResultView } from './ResultView';
+import { lazyResultView, ResultView } from './lazy-parts';
 
 function reportAnonymously(season: SeasonId, locale: Locale) {
   track('core_action_completed', {
@@ -43,16 +44,19 @@ export function Quiz({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
 
   const snapshot = useSyncExternalStore(subscribeResult, getResultSnapshot, getServerResultSnapshot);
   const stored = useMemo(() => readResult(snapshot), [snapshot]);
-  const shown = stored?.source === 'quiz' ? stored : null;
+  const saved = stored?.source === 'quiz' ? stored : null;
+  const hasSaved = Boolean(saved);
+  const resultReady = useLazy(lazyResultView, working || hasSaved);
+  const shown = resultReady ? saved : null;
 
   useEffect(() => {
-    if (shown) return;
+    if (hasSaved) return;
     // Each question is a new screen, so the question itself has to be the thing
     // in view — without the browser scrolling to wherever the old one sat.
     const node = headingRef.current;
     node?.focus({ preventScroll: true });
     node?.scrollIntoView?.({ block: 'nearest' });
-  }, [step, shown]);
+  }, [step, hasSaved]);
 
   useEffect(() => {
     if (!shown) return;
@@ -75,16 +79,23 @@ export function Quiz({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   /** Held until the stages on screen finish, so the answer is not thrown at you. */
   const reveal = useCallback(
     (finalAnswers: QuizAnswers) => {
-      setWorking(false);
-      const result = resolveQuiz(finalAnswers);
-      saveResult({
-        season: result.season,
-        undertone: result.undertone,
-        confidence: result.confidence,
-        source: 'quiz',
-        metrics: metricsFromQuiz(result.score),
+      const show = () => {
+        setWorking(false);
+        const result = resolveQuiz(finalAnswers);
+        saveResult({
+          season: result.season,
+          undertone: result.undertone,
+          confidence: result.confidence,
+          source: 'quiz',
+          metrics: metricsFromQuiz(result.score),
+        });
+        reportAnonymously(result.season, locale);
+      };
+      lazyResultView.load().then(show, () => {
+        // The result is saved, so a fresh page opens on it.
+        show();
+        reloadIfStale();
       });
-      reportAnonymously(result.season, locale);
     },
     [locale],
   );

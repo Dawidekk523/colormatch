@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n/client';
 import { Photo } from './Photo';
 
 interface TipMedia {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { track } from '../lib/analytics';
 import { cardFontReady } from '../lib/card-font';
 import { downloadFreeCard, drawFreeCard, freeCardText, FREE_CARD_SIZE, type FreeCardData } from '../lib/free-card';
-import { DEFAULT_LOCALE, getLocalizedWear, getStrings, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getLocalizedWear, getStrings, type Locale } from '../lib/i18n/client';
 import { SEASONS, type SeasonId } from '../lib/seasons-data';
 import { Icon } from './Icon';
 

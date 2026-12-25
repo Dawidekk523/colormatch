@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/app.css';
 import StaleIslandReload from '../components/StaleIslandReload.astro';
 import fontUrl from '../fonts/plus-jakarta-sans-latin.woff2?url';
+import fontExtUrl from '../fonts/plus-jakarta-sans-latin-ext.woff2?url';
 import { DEFAULT_LOCALE, getStrings, LOCALE_META, LOCALE_ORDER, type Locale } from '../lib/i18n';
 import { SUBTYPES } from '../lib/subtypes';
 
@@ -159,6 +160,8 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
       ))
     }
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    {/* Polish headings need the extended letters at once; the other languages do not use them. */}
+    {locale === 'pl' && <link rel="preload" href={fontExtUrl} as="font" type="font/woff2" crossorigin />}
     {
       noindex ? (
         <meta name="robots" content="noindex, nofollow" />
@@ -196,7 +199,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <header class="masthead">
       <div class="shell masthead__inner">
         <a class="wordmark" href={homeHref}>
-          <img class="wordmark__mark" src="/favicon-96x96.png" alt="" width="96" height="96" />
+          <img class="wordmark__mark" src="/favicon-96x96.png" alt="" width="96" height="96" decoding="async" />
           colormatch
         </a>
         <button

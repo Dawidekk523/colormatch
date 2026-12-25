@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { openCheckout } from '../lib/checkout';
-import { DEFAULT_LOCALE, getStrings, LOCALE_META, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getStrings, LOCALE_META, type Locale } from '../lib/i18n/client';
 import {
   getResultSnapshot,
   getServerResultSnapshot,
@@ -89,7 +89,7 @@ export function UpgradeButton({ locale = DEFAULT_LOCALE }: { locale?: Locale }) 
         <a className="btn btn--primary btn--block" href={LOCALE_META[locale].path}>
           {t.getColorsFirst}
         </a>
-        <p className="note">{t.freeFirstNote}</p>
+        <p className="note upgrade-note">{t.freeFirstNote}</p>
         {englishNote ? <p className="note">{englishNote}</p> : null}
       </div>
     );
@@ -101,7 +101,7 @@ export function UpgradeButton({ locale = DEFAULT_LOCALE }: { locale?: Locale }) 
         <button type="button" className="btn btn--primary btn--block" onClick={() => void start()} disabled={starting}>
           {starting ? t.openingCheckout : t.getFullReport}
         </button>
-        <p className="note" aria-live="polite">
+        <p className="note upgrade-note" aria-live="polite">
           {problem ?? t.onePaymentNote}
         </p>
         {englishNote ? <p className="note">{englishNote}</p> : null}
@@ -119,7 +119,7 @@ export function UpgradeButton({ locale = DEFAULT_LOCALE }: { locale?: Locale }) 
       >
         {plan.kind === 'checking' ? t.checking : t.notOpenYet}
       </button>
-      <p className="note" aria-live="polite">
+      <p className="note upgrade-note" aria-live="polite">
         {plan.kind === 'error' ? t.errorNote : plan.kind === 'checking' ? t.checkingNote : t.closedNote}
       </p>
       {englishNote ? <p className="note">{englishNote}</p> : null}

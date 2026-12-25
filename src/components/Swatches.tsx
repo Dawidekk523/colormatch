@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { contrastRatio, hexToRgb } from '../lib/color';
-import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n';
+import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n/client';
 import type { Swatch } from '../lib/seasons-data';
 
 interface Props {
