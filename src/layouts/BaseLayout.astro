@@ -5,6 +5,7 @@ import StaleIslandReload from '../components/StaleIslandReload.astro';
 import fontUrl from '../fonts/plus-jakarta-sans-latin.woff2?url';
 import fontExtUrl from '../fonts/plus-jakarta-sans-latin-ext.woff2?url';
 import { DEFAULT_LOCALE, getStrings, LOCALE_META, LOCALE_ORDER, type Locale } from '../lib/i18n';
+import { CONTENT_UPDATED, publishedOn } from '../lib/page-dates';
 import { SUBTYPES } from '../lib/subtypes';
 
 interface Crumb {
@@ -84,7 +85,7 @@ const graph: Record<string, unknown>[] = [
     name: 'colormatch',
     url: origin,
     publisher: { '@id': `${origin}#organisation` },
-    inLanguage: 'en',
+    inLanguage: LOCALE_ORDER,
   },
   {
     '@type': 'WebPage',
@@ -95,7 +96,7 @@ const graph: Record<string, unknown>[] = [
     inLanguage: locale,
     isPartOf: { '@id': `${origin}#website` },
     primaryImageOfPage: shareImage,
-    dateModified: new Date().toISOString(),
+    dateModified: CONTENT_UPDATED,
   },
   ...schema,
 ];
@@ -122,7 +123,8 @@ if (breadcrumbs?.length && !schema.length && !noindex) {
     description,
     image: shareImage,
     inLanguage: locale,
-    dateModified: new Date().toISOString(),
+    datePublished: publishedOn(path),
+    dateModified: CONTENT_UPDATED,
     author: { '@id': `${origin}#organisation` },
     publisher: { '@id': `${origin}#organisation` },
     mainEntityOfPage: { '@id': `${canonical}#page` },

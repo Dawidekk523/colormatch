@@ -41,6 +41,7 @@ export function Quiz({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const [warning, setWarning] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(false);
 
   const snapshot = useSyncExternalStore(subscribeResult, getResultSnapshot, getServerResultSnapshot);
   const stored = useMemo(() => readResult(snapshot), [snapshot]);
@@ -50,7 +51,10 @@ export function Quiz({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const shown = resultReady ? saved : null;
 
   useEffect(() => {
-    if (hasSaved) return;
+    // The first question arrives with the page, and nobody has asked for it yet.
+    const firstRun = !mountedRef.current;
+    mountedRef.current = true;
+    if (firstRun || hasSaved) return;
     // Each question is a new screen, so the question itself has to be the thing
     // in view — without the browser scrolling to wherever the old one sat.
     const node = headingRef.current;

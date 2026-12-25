@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — Keyboard, contrast and markup fixes
+
+- The upload buttons show keyboard focus, the photo/quiz tabs on the localized pages work with the arrow keys, closing the photo tips returns focus to their button, and the quiz no longer takes focus when its page opens.
+- The analysis steps are readable while they wait, and the current one stands out.
+- The sitemap names an existing image for the "find my color palette" guide. The sitemap and the page markup share one date (`src/lib/page-dates.ts`), and guides say when they were first published. `llms.txt` lists every page.
+
 ## 2026-12-25 — Half the JavaScript on the first load
 
 - Each page downloads only its own language, and the result, the photo analysis and the localized quiz arrive once the page has settled. The home page went from 158 KB of scripts to 84 KB.

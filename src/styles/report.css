@@ -107,6 +107,12 @@
   accent-color: var(--ink);
 }
 
+/* The file input itself is hidden, so its button shows the keyboard focus. */
+.lookbook__actions label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .lookbook__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));

@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { getStrings, type Locale } from '../lib/i18n/client';
 import { useLazy } from '../lib/lazy';
 import {
@@ -10,6 +10,10 @@ import {
 import { Analyzer } from './Analyzer';
 import { lazyQuiz, Quiz } from './lazy-parts';
 
+type Mode = 'photo' | 'quiz';
+
+const MODES: Mode[] = ['photo', 'quiz'];
+
 interface Props {
   locale: Locale;
 }
@@ -20,7 +24,9 @@ interface Props {
  */
 export function LocalizedTest({ locale }: Props) {
   const t = getStrings(locale);
-  const [mode, setMode] = useState<'photo' | 'quiz'>('photo');
+  const [mode, setMode] = useState<Mode>('photo');
+  const baseId = useId();
+  const tabRefs = useRef<Record<Mode, HTMLButtonElement | null>>({ photo: null, quiz: null });
 
   const snapshot = useSyncExternalStore(subscribeResult, getResultSnapshot, getServerResultSnapshot);
   const stored = useMemo(() => readResult(snapshot), [snapshot]);
@@ -32,36 +38,67 @@ export function LocalizedTest({ locale }: Props) {
   const activeMode = quizReady ? wantedMode : 'photo';
   const hasResult = Boolean(stored);
 
+  /** Focus goes with the choice, so it is never left on a control that has gone. */
+  const choose = (next: Mode) => {
+    setMode(next);
+    tabRefs.current[next]?.focus();
+  };
+
   return (
     <div className="localized-test stack">
       {!hasResult ? (
-        <div className="tabs localized-test__tabs" role="tablist" aria-label={t.tabs.ariaLabel}>
-          <button
-            type="button"
-            role="tab"
-            className="tab"
-            aria-selected={activeMode === 'photo'}
-            onClick={() => setMode('photo')}
-          >
-            {t.tabs.photoTab}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="tab"
-            aria-selected={activeMode === 'quiz'}
-            onClick={() => setMode('quiz')}
-          >
-            {t.tabs.quizTab}
-          </button>
+        <div
+          className="tabs localized-test__tabs"
+          role="tablist"
+          tabIndex={-1}
+          aria-label={t.tabs.ariaLabel}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+              e.preventDefault();
+              choose(wantedMode === 'photo' ? 'quiz' : 'photo');
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              choose('photo');
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              choose('quiz');
+            }
+          }}
+        >
+          {MODES.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${id}`}
+              className="tab"
+              aria-selected={activeMode === id}
+              aria-controls={activeMode === id ? `${baseId}-panel-${id}` : undefined}
+              tabIndex={activeMode === id ? 0 : -1}
+              ref={(el) => {
+                tabRefs.current[id] = el;
+              }}
+              onClick={() => setMode(id)}
+            >
+              {id === 'photo' ? t.tabs.photoTab : t.tabs.quizTab}
+            </button>
+          ))}
         </div>
       ) : null}
 
-      {activeMode === 'quiz' ? (
-        <Quiz locale={locale} />
-      ) : (
-        <Analyzer locale={locale} onSwitchToQuiz={() => setMode('quiz')} />
-      )}
+      {/* Always the same element, so the test inside keeps its state when the
+          tabs go; it is only a tab panel while there are tabs to name it. */}
+      <div
+        id={`${baseId}-panel-${activeMode}`}
+        role={hasResult ? undefined : 'tabpanel'}
+        aria-labelledby={hasResult ? undefined : `${baseId}-tab-${activeMode}`}
+      >
+        {activeMode === 'quiz' ? (
+          <Quiz locale={locale} />
+        ) : (
+          <Analyzer locale={locale} onSwitchToQuiz={() => choose('quiz')} />
+        )}
+      </div>
     </div>
   );
 }

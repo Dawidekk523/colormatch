@@ -40,6 +40,11 @@ export function AnalysisProgress({ steps, onComplete, stepMs = 900 }: Props) {
     return () => window.clearInterval(timer);
   }, [steps.length, stepMs, onComplete]);
 
+  const stepClass = (position: number) => {
+    if (position < index) return 'progress__step progress__step--done';
+    return position === index ? 'progress__step progress__step--current' : 'progress__step';
+  };
+
   const percent = Math.round(((index + 1) / steps.length) * 100);
 
   return (
@@ -52,7 +57,7 @@ export function AnalysisProgress({ steps, onComplete, stepMs = 900 }: Props) {
         {steps.map((step, position) => (
           <li
             key={step}
-            className={position < index ? 'progress__step progress__step--done' : 'progress__step'}
+            className={stepClass(position)}
             aria-hidden={position === index ? undefined : true}
           >
             {position < index ? (

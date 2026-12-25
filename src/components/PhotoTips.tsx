@@ -26,7 +26,13 @@ export function PhotoTips({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  /** Runs however the dialog was closed, Escape included. */
+  const onClosed = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -36,12 +42,17 @@ export function PhotoTips({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
 
   return (
     <>
-      <button type="button" className="btn btn--quiet btn--small" onClick={() => setOpen(true)}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="btn btn--quiet btn--small"
+        onClick={() => setOpen(true)}
+      >
         {t.triggerButton}
       </button>
 
       {open ? (
-        <dialog ref={ref} className="sheet" onClose={close} aria-labelledby="photo-tips-heading">
+        <dialog ref={ref} className="sheet" onClose={onClosed} aria-labelledby="photo-tips-heading">
           <div className="sheet__body stack">
             <h2 id="photo-tips-heading">{t.heading}</h2>
             <p className="note">{t.intro}</p>
@@ -74,7 +85,7 @@ export function PhotoTips({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
             </ul>
 
             <div className="cluster">
-              <button type="button" className="btn btn--primary" onClick={close}>
+              <button type="button" className="btn btn--primary" onClick={() => ref.current?.close()}>
                 {t.gotIt}
               </button>
             </div>

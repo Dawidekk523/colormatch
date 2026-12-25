@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
+import { CONTENT_UPDATED } from './src/lib/page-dates.ts';
 
 // PUBLIC_SITE_URL must be set in the Cloudflare Pages build environment so that
 // canonical URLs and the sitemap point at the real domain.
@@ -31,21 +32,21 @@ export default defineConfig({
     preact({ compat: true }),
     // A bought result is private and reachable only with its token, so it has
     // no business in the sitemap.
-    // `lastmod` is the build: the whole site is generated from one source tree,
-    // so every page is as fresh as the deploy that made it.
+    // `lastmod` is the same date the page markup gives, kept in page-dates.ts.
     sitemap({
       filter: (page) => !page.includes('/result/'),
       // Each palette page has a share card drawn from that palette, so Google
       // Images is told about it here rather than left to find it in a meta tag.
       // The palette slugs all end in `-color-palette`, and the card is named
-      // after what comes before it.
+      // after what comes before it. The how-to guide ends the same way but is not
+      // a palette, so it keeps the brand card its own meta tag names.
       serialize: (item) => {
         const pathname = new URL(item.url).pathname;
-        const palette = pathname.match(/^\/(.+)-color-palette\/$/);
+        const palette = pathname.match(/^\/(?!find-my-)(.+)-color-palette\/$/);
         const card = palette ? `/og/${palette[1]}.png` : '/og/default.png';
         return {
           ...item,
-          lastmod: '2026-12-24',
+          lastmod: CONTENT_UPDATED,
           ...(ALTERNATE_PATHS.has(pathname) ? { links: ALTERNATE_LINKS } : {}),
           img: [{ url: new URL(card, site).href }],
         };
