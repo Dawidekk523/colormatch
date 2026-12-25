@@ -255,13 +255,14 @@
 .footer__langs ul {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1) var(--space-3);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.footer__langs li + li {
+.footer .footer__langs li + li {
   margin-top: 0;
 }
 
@@ -1268,6 +1269,7 @@ button.swatch__hex:hover {
   .upgrade {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5);
+    align-items: start;
   }
 }
 
@@ -2071,11 +2073,9 @@ button.swatch__hex:hover {
   flex: none;
 }
 
-/* A button's icon rides with its label rather than hanging off the end. */
+/* A button's icon rides with its label via the flex gap on `.btn`. */
 .btn .icon {
-  display: inline-block;
-  vertical-align: -0.25em;
-  margin-right: 0.5rem;
+  flex: none;
 }
 
 /* Full report ------------------------------------------------------------ */
@@ -2444,6 +2444,18 @@ button.swatch__hex:hover {
   margin: 0;
 }
 
+.rivals__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 48rem) {
+  .rivals__hint {
+    display: none;
+  }
+}
+
 .rivals__scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -2478,6 +2490,13 @@ button.swatch__hex:hover {
   color: var(--ink-soft);
 }
 
+.rivals-table thead th a {
+  display: inline-block;
+  padding-block: 2px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
 .rivals-table th,
 .rivals-table td {
   overflow-wrap: break-word;
@@ -2510,7 +2529,9 @@ button.swatch__hex:hover {
 
 /* The hero's upload button, repeated where a section has made the case. */
 .upload-cta {
-  width: min(100%, 24rem);
+  width: fit-content;
+  min-width: min(100%, 24rem);
+  max-width: 100%;
 }
 
 .section--close {
