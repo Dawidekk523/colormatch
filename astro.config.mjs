@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
+import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 
 // PUBLIC_SITE_URL must be set in the Cloudflare Pages build environment so that
@@ -27,7 +27,8 @@ export default defineConfig({
   // cursor makes the site feel instant without loading anything nobody asked for.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
-    react(),
+    // React's API on Preact: half the JavaScript for the same components.
+    preact({ compat: true }),
     // A bought result is private and reachable only with its token, so it has
     // no business in the sitemap.
     // `lastmod` is the build: the whole site is generated from one source tree,

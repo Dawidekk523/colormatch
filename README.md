@@ -24,7 +24,7 @@ Two things shape the whole build:
 | Piece | Choice |
 | --- | --- |
 | Site | Astro 7, `output: 'static'` |
-| Interactive parts | React 19 islands |
+| Interactive parts | Preact islands (React API through `preact/compat`) |
 | Backend | Cloudflare Pages Functions in `functions/` |
 | Storage | Cloudflare D1 (optional — the app works with no database bound) |
 | Styling | Plain CSS with custom properties, no framework |
