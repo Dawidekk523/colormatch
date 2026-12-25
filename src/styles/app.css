@@ -13,7 +13,7 @@
   gap: var(--space-2) var(--space-4);
   align-items: center;
   justify-content: space-between;
-  min-height: 76px;
+  min-height: 60px;
 }
 
 .wordmark {
@@ -28,9 +28,20 @@
 }
 
 .wordmark__mark {
-  width: 38px;
-  height: 38px;
+  width: 32px;
+  height: 32px;
   flex: none;
+}
+
+@media (min-width: 48rem) {
+  .masthead__inner {
+    min-height: 72px;
+  }
+
+  .wordmark__mark {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .nav {
@@ -177,8 +188,8 @@
 
 .footer {
   background: var(--surface);
-  padding-block: var(--space-6);
-  margin-top: var(--space-7);
+  padding-block: var(--space-5);
+  margin-top: var(--space-6);
 }
 
 .footer__grid {
@@ -186,7 +197,7 @@
   /* Two columns on a phone. Five link lists stacked in one column made the
      footer about 5,000px tall with the right half of the screen empty. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-4) var(--space-3);
 }
 
 /* The description is a paragraph rather than a link list, so it takes the full
@@ -196,8 +207,18 @@
 }
 
 @media (min-width: 48rem) {
+  .footer {
+    padding-block: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
   .footer__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-5);
+  }
+
+  .footer__grid--localized {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -292,11 +313,17 @@
 
 /* Hero ------------------------------------------------------------------- */
 .hero {
-  padding-block: var(--space-6) var(--space-6);
+  padding-block: var(--space-4) var(--space-5);
   text-align: center;
 }
 
 @media (min-width: 48rem) {
+  .hero {
+    padding-block: var(--space-6) var(--space-6);
+  }
+}
+
+@media (min-width: 64rem) {
   .hero {
     padding-block: var(--space-7) var(--space-6);
   }
@@ -306,7 +333,7 @@
   /* Sits on `.shell`, and a plain `100%` here would win the tie and take the
      page gutter away — which is why every hero ran edge to edge on a phone
      while the sections below kept their margin. */
-  width: min(100% - 2.5rem, 46rem);
+  width: min(100% - var(--gutter) * 2, 46rem);
   margin-inline: auto;
 }
 
@@ -314,7 +341,7 @@
    rather than below the fold. On a phone the order is unchanged: read first,
    then act. */
 .hero--split .hero__inner {
-  width: min(100% - 2.5rem, var(--shell));
+  width: min(100% - var(--gutter) * 2, var(--shell));
   display: grid;
   gap: var(--space-5);
 }
@@ -408,10 +435,16 @@
 .hero--split:not(:has(.analyzer--result)):not(:has(.quiz--result)) {
   display: grid;
   align-content: center;
-  min-height: calc(100svh - 76px);
+  min-height: calc(100svh - 60px);
   /* Even padding, or the extra top padding would offset content that is
      supposed to sit in the middle of the screen. */
   padding-block: var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .hero--split:not(:has(.analyzer--result)):not(:has(.quiz--result)) {
+    min-height: calc(100svh - 72px);
+  }
 }
 
 /* On a phone the tool already fills the screen, and centring it would move the
@@ -522,10 +555,18 @@
   }
 }
 
-/* The hero sits on its own warm surface, so the breadcrumb keeps a clear strip
-   of page between itself and that edge rather than meeting it. */
-.crumbs:has(+ .hero--seasonal) {
-  padding-bottom: var(--space-2);
+/* Any hero or section that sits on its own tinted/warm surface needs a clear
+   strip of page between the breadcrumb and that edge rather than meeting it. */
+.crumbs:has(+ .hero--split),
+.crumbs:has(+ .section--tint),
+.crumbs:has(+ .section--warm) {
+  padding-bottom: var(--space-3);
+}
+
+@media (max-width: 47.99rem) {
+  .crumbs + .section {
+    padding-top: var(--space-4);
+  }
 }
 
 .hero h1 {
@@ -1235,8 +1276,14 @@ button.swatch__hex:hover {
   flex-direction: column;
   background: #fff;
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  padding: var(--space-3);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (min-width: 48rem) {
+  .plan {
+    padding: var(--space-4);
+  }
 }
 
 .plan--tint {
@@ -1776,6 +1823,20 @@ button.swatch__hex:hover {
   border-radius: var(--radius-lg);
 }
 
+@media (max-width: 32rem) {
+  .free-card {
+    grid-template-columns: 1fr;
+  }
+
+  .free-card__preview {
+    max-width: 9rem;
+  }
+
+  .free-card .btn {
+    width: 100%;
+  }
+}
+
 .free-card__preview {
   width: 100%;
   height: auto;
@@ -2307,9 +2368,18 @@ button.swatch__hex:hover {
 
   .twelve-table tbody tr {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
   }
 
   .twelve-table td:nth-of-type(1) {
+    color: var(--ink-soft);
+  }
+
+  .twelve-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--ink-soft);
   }
 }
@@ -2598,5 +2668,26 @@ main:has(> .section--close) + .footer {
 
 .rivals-table--fit th,
 .rivals-table--fit td {
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 34rem) {
+  .rivals-table--fit {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .rivals-table--fit th,
+  .rivals-table--fit td {
+    padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  }
+
+  .rivals-table--fit td,
+  .rivals-table--fit thead th:not(:first-child) {
+    padding-left: var(--space-2);
+  }
+
+  .rivals-table--fit tbody th {
+    width: 5.25rem;
+  }
 }
