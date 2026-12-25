@@ -1,0 +1,30 @@
+---
+/**
+ * A tab opened before a deploy asks for island scripts that are gone once their section scrolls into
+ * view, and the section stays dead. The fresh page has the new ones, so load it: once per missing
+ * script, and never after the visitor has typed, picked a file or used a tool, which a reload would lose.
+ */
+---
+
+<script is:inline>
+  (() => {
+    let used = false;
+    const mark = (event) => {
+      if (event.isTrusted && (event.type !== 'click' || event.target.closest?.('astro-island:not([ssr])'))) used = true;
+    };
+    for (const type of ['input', 'change', 'drop', 'paste', 'click']) document.addEventListener(type, mark, true);
+
+    document.addEventListener('astro:hydration-error', ({ detail }) => {
+      // Only a script that didn't load ("Failed to fetch dynamically imported module", worded differently per browser).
+      if (used || !navigator.onLine || !/import|module/i.test(detail.error?.message ?? '')) return;
+      try {
+        const key = `stale-island:${detail.componentUrl}`;
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+        location.reload();
+      } catch {
+        // Without storage nothing would stop a reload loop.
+      }
+    });
+  })();
+</script>

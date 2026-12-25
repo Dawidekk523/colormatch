@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — Tabs from before a deploy recover
+
+A tab opened before a deploy could not load a section that starts working only when scrolled to, because its script file was gone. The page now reloads itself once for a missing script, and not at all when the visitor has already typed, picked a file or used a tool.
+
 ## 2026-12-24 — Lighter photos, same colors
 
 - The sample faces and season portraits are shown as AVIF copies sized for the
