@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25 — New share card
+
+- Links to the site show a new preview image with seasonal fabric swatches, described in its alt text. `npm run og:build` draws only the palette cards and leaves this one alone.
+
 ## 2026-12-25 — Keyboard, contrast and markup fixes
 
 - The upload buttons show keyboard focus, the photo/quiz tabs on the localized pages work with the arrow keys, closing the photo tips returns focus to their button, and the quiz no longer takes focus when its page opens.

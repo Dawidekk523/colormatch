@@ -53,6 +53,9 @@ const meta = LOCALE_META[locale];
 const here = crumb ?? title.split(' | ')[0]!;
 const canonical = new URL(path, Astro.site).href;
 const shareImage = new URL(image ?? '/og/default.png', Astro.site).href;
+const shareImageAlt = image
+  ? description
+  : 'Find the colors that suit you: fanned fabric swatch cards in spring, summer, autumn and winter palettes';
 
 const nav = t.layout.nav ?? [
   { href: '/', label: 'Home' },
@@ -182,7 +185,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={description} />
+    <meta property="og:image:alt" content={shareImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

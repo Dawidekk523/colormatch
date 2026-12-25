@@ -1,9 +1,12 @@
 /**
- * Draws every Open Graph image the site links to and writes them into public/og/.
+ * Draws the palette Open Graph images and writes them into public/og/.
+ *
+ * The brand card, public/og/default.png, is designed by hand and is not drawn or
+ * overwritten here.
  *
  * The cards are generated rather than designed by hand because they are made of
- * the same data the pages are made of: seventeen images, one per season, one per
- * subtype and one for the brand, all of which would drift the moment a swatch is
+ * the same data the pages are made of: sixteen images, one per season and one per
+ * subtype, all of which would drift the moment a swatch is
  * renamed or a palette is retuned. Running this script again is the only upkeep.
  *
  * They are committed as static PNGs instead of being rendered on request so that
@@ -153,59 +156,7 @@ function drawPalette(ctx, swatches, top) {
   });
 }
 
-/**
- * The hero strip: all four palettes side by side, six shades each, drawn as one
- * unbroken run per season so the group reads as a palette instead of as a row of
- * loose chips.
- */
-function drawSeasonStrips(ctx, top, height) {
-  const gap = 32;
-  const groupW = (CONTENT - gap * (SEASON_ORDER.length - 1)) / SEASON_ORDER.length;
-  const nameSize = 20;
-  SEASON_ORDER.forEach((id, group) => {
-    const shades = SEASONS[id].wear.slice(0, 6);
-    const x = MARGIN + group * (groupW + gap);
-    const chipW = groupW / shades.length;
-    ctx.save();
-    roundRectPath(ctx, x, top, groupW, height, TILE_RADIUS);
-    ctx.clip();
-    shades.forEach((swatch, index) => {
-      ctx.fillStyle = swatch.hex;
-      // Overdrawn by a pixel so no seam of the background shows between shades.
-      ctx.fillRect(x + index * chipW, top, chipW + 1, height);
-    });
-    ctx.restore();
-    roundRectPath(ctx, x + 0.5, top + 0.5, groupW - 1, height - 1, TILE_RADIUS - 0.5);
-    ctx.strokeStyle = HAIRLINE;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = INK;
-    ctx.fillText(fitText(ctx, SEASONS[id].name, groupW, nameSize, nameSize - 3, 500), x, top + height + 16);
-  });
-}
-
 const written = [];
-
-written.push(
-  card('default', (ctx) => {
-    ctx.fillStyle = INK;
-    ctx.fillText(
-      fitText(ctx, 'Find the colours that suit you', CONTENT, 76, 60, 700, DISPLAY),
-      MARGIN,
-      MARGIN + 16,
-    );
-    ctx.fillStyle = SOFT_INK;
-    ctx.fillText(
-      fitText(ctx, 'Free colour analysis from a photo or a quiz — getcolormatch.com', CONTENT, 29, 22, 400),
-      MARGIN,
-      MARGIN + 16 + 76 * 1.16,
-    );
-    // Pinned to the bottom margin rather than stacked under the words: the space
-    // between the two blocks is the design.
-    const stripH = 148;
-    drawSeasonStrips(ctx, HEIGHT - MARGIN - 20 - 16 - stripH, stripH);
-  }),
-);
 
 for (const id of SEASON_ORDER) {
   const season = SEASONS[id];
