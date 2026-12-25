@@ -2,6 +2,13 @@ import { signAwsRequest } from './_aws-sigv4';
 
 type Addressee = string | string[];
 
+/**
+ * Ceilings for each provider, all attempts included. Together they stay under
+ * the ten seconds a webhook sender typically waits for an answer.
+ */
+const SES_DEADLINE_MS = 5_000;
+const RESEND_DEADLINE_MS = 4_000;
+
 /** The subset of Resend's `emails.send` payload colormatch actually uses. */
 export interface SendEmailInput {
   from: string;
@@ -62,17 +69,19 @@ async function sendViaSes(env: Env, input: SendEmailInput): Promise<SendEmailRes
 
   try {
     const payload = JSON.stringify(body);
-    // Keep the original SES retry policy for throttling and server errors.
+    // A few quick retries for throttling and server errors, all inside one
+    // deadline: a slow SES has to leave time for the Resend fallback.
+    const signal = AbortSignal.timeout(SES_DEADLINE_MS);
     let response: Response;
     for (let attempt = 0; ; attempt++) {
       const headers = await signAwsRequest({
         accessKeyId, secretAccessKey, service: 'ses', region, url,
         method: 'POST', headers: { 'content-type': 'application/json' }, body: payload,
       });
-      response = await fetch(url, { method: 'POST', headers, body: payload });
-      if (attempt === 10 || (response.status < 500 && response.status !== 429)) break;
+      response = await fetch(url, { method: 'POST', headers, body: payload, signal });
+      if (attempt === 3 || (response.status < 500 && response.status !== 429)) break;
       await response.body?.cancel();
-      await new Promise(resolve => setTimeout(resolve, Math.random() * 50 * 2 ** attempt));
+      await new Promise(resolve => setTimeout(resolve, Math.random() * 100 * 2 ** attempt));
     }
     if (response.ok) {
       const result = (await response.json().catch(() => ({}))) as { MessageId?: string };
@@ -105,6 +114,7 @@ async function sendViaResend(env: Env, input: SendEmailInput): Promise<SendEmail
         html: input.html,
         text: input.text,
       }),
+      signal: AbortSignal.timeout(RESEND_DEADLINE_MS),
     });
     // A 4xx other than throttling (bad key, unverified domain, bad address)
     // will fail the same way next time.

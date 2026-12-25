@@ -108,7 +108,7 @@ In the Pages project settings: build command `npm run build`, output directory
 | `/api/analysis` | POST | Records an anonymous `{season, source}` pair, rate-limited |
 | `/api/analysis` | GET | Season totals |
 | `/api/checkout` | GET | Returns the Polar checkout link when one is configured |
-| `/api/subscribe` | POST | Emails a palette through Resend |
+| `/api/subscribe` | POST | Emails a palette, capped per day by connection and by address |
 | `/api/webhooks/polar` | POST | Verified Polar webhook receiver |
 
 The Polar webhook uses Standard Webhooks: `webhook-id`, `webhook-timestamp` and

@@ -1,4 +1,4 @@
-import { json } from '../../../_shared';
+import { hasPaidReport, json } from '../../../_shared';
 
 /**
  * Serves one generated picture. The token in the address is the whole key, as
@@ -9,9 +9,16 @@ export const onRequestGet: PagesFunction<Env, 'token' | 'look'> = async ({ param
   const token = String(params.token ?? '');
   const look = String(params.look ?? '');
   if (!/^[0-9a-f]{32}$/.test(token) || !/^[a-z]{1,16}$/.test(look)) return json({ error: 'Not found' }, 404);
-  if (!env.LOOKBOOK) return json({ error: 'Not found' }, 404);
+  if (!env.LOOKBOOK || !env.DB) return json({ error: 'Not found' }, 404);
 
-  const object = await env.LOOKBOOK.get(`${token}/${look}.png`);
+  let object: R2ObjectBody | null;
+  try {
+    // A refund takes the pictures back along with the report.
+    if (!(await hasPaidReport(env.DB, token))) return json({ error: 'Not found' }, 404);
+    object = await env.LOOKBOOK.get(`${token}/${look}.png`);
+  } catch {
+    return json({ error: 'Storage unavailable.' }, 503);
+  }
   if (!object) return json({ error: 'Not found' }, 404);
 
   return new Response(object.body, {

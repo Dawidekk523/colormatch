@@ -78,6 +78,7 @@ async function capturePurchase(data: Record<string, unknown>, row: ResultRow): P
           variant: meta('variant') ?? null,
         },
       }),
+      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     // The sale is recorded in D1 and Polar; analytics is best effort.
@@ -245,31 +246,39 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
 
   const link = `${new URL(request.url).origin}/result/?t=${row.token}`;
   const season = row.season.charAt(0).toUpperCase() + row.season.slice(1);
-  const sent = await sendEmail(env, {
-    from,
-    to,
-    subject: `Your ${season} colour report`,
-    text: [
-      `Thank you — your full colour report is ready.`,
-      ``,
-      `Open it here, on any device:`,
-      link,
-      ``,
-      `Keep this email: the link is the only way back to your report. We never`,
-      `saw your photo — it was read in your own browser and never uploaded.`,
-    ].join('\n'),
-  });
+  const send = async () => {
+    const outcome = await sendEmail(env, {
+      from,
+      to,
+      subject: `Your ${season} colour report`,
+      text: [
+        `Thank you — your full colour report is ready.`,
+        ``,
+        `Open it here, on any device:`,
+        link,
+        ``,
+        `Keep this email: the link is the only way back to your report. We never`,
+        `saw your photo — it was read in your own browser and never uploaded.`,
+      ].join('\n'),
+    });
+    if (!outcome.sent) {
+      try {
+        await db.prepare('UPDATE results SET emailed_at = NULL WHERE token = ?').bind(row.token).run();
+      } catch {
+        // The claim stays; the buyer still has the success page.
+      }
+    }
+    return outcome;
+  };
+  // Kept alive even if Polar hangs up first, so a failed send always gets to
+  // give its claim back.
+  const sending = send();
+  waitUntil?.(sending);
+  const sent = await sending;
 
-  if (!sent.sent) {
-    try {
-      await db.prepare('UPDATE results SET emailed_at = NULL WHERE token = ?').bind(row.token).run();
-    } catch {
-      // The claim stays; the buyer still has the success page.
-    }
-    if (isTransientMailFailure(sent.reason)) {
-      // Polar delivers again, and the next attempt sends it.
-      return json({ error: 'Email not sent.', reason: sent.reason }, 502);
-    }
+  if (!sent.sent && isTransientMailFailure(sent.reason)) {
+    // Polar delivers again, and the next attempt sends it.
+    return json({ error: 'Email not sent.', reason: sent.reason }, 502);
   }
 
   return json({ received: true, type, matched: true, emailed: sent.sent });

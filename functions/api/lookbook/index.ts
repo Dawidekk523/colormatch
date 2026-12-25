@@ -1,4 +1,4 @@
-import { consumeDailyBudget, json, refundDailyBudget } from '../../_shared';
+import { consumeDailyBudget, hasPaidReport, json, refundDailyBudget } from '../../_shared';
 
 /**
  * The lookbook is the only thing on this site that sends a photograph
@@ -32,6 +32,8 @@ export const LOOKS: Look[] = [
 ];
 
 const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+/** Room for the other form fields and the multipart framing around the photo. */
+const MAX_FORM_BYTES = MAX_PHOTO_BYTES + 128 * 1024;
 
 /**
  * Pictures one purchase may start in total, retries and remakes included: four
@@ -193,7 +195,12 @@ async function generate(
     ? { ok: false, status: 422, reason: 'model' }
     : { ok: false, status: 502, reason: 'empty' };
 
-  const decoded = atob(b64);
+  let decoded: string;
+  try {
+    decoded = atob(b64);
+  } catch {
+    return { ok: false, status: 502, reason: 'empty' };
+  }
   const out = new Uint8Array(decoded.length);
   for (let i = 0; i < decoded.length; i += 1) out[i] = decoded.charCodeAt(i);
   return { ok: true, png: out.buffer };
@@ -213,11 +220,18 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
   if (!available) return json({ available: false, looks: [] });
   if (!isToken(token)) return json({ available: true, looks: [] });
 
-  const made = await env.DB!.prepare(
-    'SELECT look_id, label, hex, created_at FROM lookbook_images WHERE token = ? ORDER BY created_at',
-  )
-    .bind(token)
-    .all<{ look_id: string; label: string; hex: string; created_at: string }>();
+  let made: D1Result<{ look_id: string; label: string; hex: string; created_at: string }>;
+  try {
+    // A refund takes the pictures back along with the report.
+    if (!(await hasPaidReport(env.DB!, token))) return json({ available: true, looks: [] });
+    made = await env.DB!.prepare(
+      'SELECT look_id, label, hex, created_at FROM lookbook_images WHERE token = ? ORDER BY created_at',
+    )
+      .bind(token)
+      .all();
+  } catch {
+    return json({ error: 'Storage unavailable.' }, 503);
+  }
 
   return json({
     available: true,
@@ -234,6 +248,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.LOOKBOOK || !env.GEMINI_API_KEY || !env.DB) {
     return json({ error: 'The lookbook is not switched on.' }, 503);
+  }
+
+  // Refused before the body is read into memory.
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_FORM_BYTES) {
+    return json({ error: 'That photo is too large to send.' }, 413);
   }
 
   let form: FormData;
@@ -376,14 +395,19 @@ export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
   const token = new URL(request.url).searchParams.get('token');
   if (!isToken(token)) return json({ deleted: false }, 400);
 
-  const rows = await env.DB.prepare('SELECT object_key FROM lookbook_images WHERE token = ?')
-    .bind(token)
-    .all<{ object_key: string }>();
+  try {
+    const rows = await env.DB.prepare('SELECT object_key FROM lookbook_images WHERE token = ?')
+      .bind(token)
+      .all<{ object_key: string }>();
 
-  for (const row of rows.results ?? []) {
-    await env.LOOKBOOK.delete(row.object_key);
+    for (const row of rows.results ?? []) {
+      await env.LOOKBOOK.delete(row.object_key);
+    }
+    await env.DB.prepare('DELETE FROM lookbook_images WHERE token = ?').bind(token).run();
+
+    return json({ deleted: true, count: (rows.results ?? []).length });
+  } catch {
+    // The rows go last, so asking again picks up whatever is left.
+    return json({ deleted: false }, 503);
   }
-  await env.DB.prepare('DELETE FROM lookbook_images WHERE token = ?').bind(token).run();
-
-  return json({ deleted: true, count: (rows.results ?? []).length });
 };

@@ -1,22 +1,43 @@
+import { SECURITY_HEADERS } from '../api/_middleware';
+
+const HOST = 'eu.i.posthog.com';
+
+/** Same security headers as /api, on a copy because fetch() responses are immutable. */
+const secured = (response: Response): Response => {
+  const copy = new Response(response.body, response);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) copy.headers.set(name, value);
+  return copy;
+};
+
 /**
  * PostHog through the site's own domain, so blockers that drop third-party
- * analytics hosts leave the funnel intact. Assets and ingest live on different
- * PostHog hosts; nothing here is stored.
+ * analytics hosts leave the funnel intact. Only the one ingest address that
+ * posthog-lite posts to is forwarded; nothing here is stored.
  */
 export const onRequest: PagesFunction<Env> = async ({ request }) => {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/ev/, '');
-  const host = /^\/(static|array)\//.test(path) ? 'eu-assets.i.posthog.com' : 'eu.i.posthog.com';
+  if (!/^\/i\/v0\/e\/?$/.test(path)) return secured(new Response(null, { status: 404 }));
+  if (request.method !== 'POST') return secured(new Response(null, { status: 405, headers: { allow: 'POST' } }));
+
   const headers = new Headers(request.headers);
   headers.delete('cookie');
-  headers.set('host', host);
+  headers.delete('authorization');
+  headers.set('host', HOST);
   const ip = request.headers.get('cf-connecting-ip');
   if (ip) headers.set('x-forwarded-for', ip);
 
-  return fetch(`https://${host}${path}${url.search}`, {
-    method: request.method,
-    headers,
-    body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
-    redirect: 'manual',
-  });
+  try {
+    return secured(
+      await fetch(`https://${HOST}${path}${url.search}`, {
+        method: 'POST',
+        headers,
+        body: request.body,
+        redirect: 'manual',
+        signal: AbortSignal.timeout(5_000),
+      }),
+    );
+  } catch {
+    return secured(new Response(null, { status: 502 }));
+  }
 };
