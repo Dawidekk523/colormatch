@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Clearer signals for AI search
+
+- `sitemap.xml` says when the pages last changed, from the same date as the pages themselves. Every page and `robots.txt` point to `llms.txt`.
+
 ## 2026-12-25 — New share card
 
 - Links to the site show a new preview image with seasonal fabric swatches, described in its alt text. `npm run og:build` draws only the palette cards and leaves this one alone.

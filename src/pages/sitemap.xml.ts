@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { CONTENT_UPDATED } from '../lib/page-dates';
 
 /**
  * The sitemap integration writes its index to `/sitemap-index.xml` and the
@@ -7,10 +8,11 @@ import type { APIRoute } from 'astro';
  * address, so this route serves the same index at `/sitemap.xml`, and
  * `robots.txt` points here. The referenced chunk is the one the integration
  * always produces at this size (one chunk, `entryLimit` is 45,000 pages).
+ * Its `lastmod` is the date every page in that chunk carries.
  */
 export const GET: APIRoute = ({ site }) => {
   const chunk = new URL('sitemap-0.xml', site).href;
-  const body = `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${chunk}</loc></sitemap></sitemapindex>`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>${chunk}</loc><lastmod>${CONTENT_UPDATED}</lastmod></sitemap></sitemapindex>`;
 
   return new Response(body, {
     headers: { 'content-type': 'application/xml; charset=utf-8' },

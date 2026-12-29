@@ -21,7 +21,8 @@ const AI_CRAWLERS = [
 export const GET: APIRoute = ({ site }) => {
   const sitemap = new URL('sitemap.xml', site).href;
   const groups = ['*', ...AI_CRAWLERS].map((agent) => `User-agent: ${agent}\nAllow: /\n`).join('\n');
-  return new Response(`${groups}\nSitemap: ${sitemap}\n`, {
+  const llms = new URL('llms.txt', site).href;
+  return new Response(`# AI/LLM documentation: ${llms}\n\n${groups}\nSitemap: ${sitemap}\n`, {
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   });
 };
