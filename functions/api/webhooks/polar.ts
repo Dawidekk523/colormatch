@@ -52,12 +52,13 @@ function isPaid(type: string, data: Record<string, unknown>): boolean {
 /**
  * The sale, server-side, for the shared PostHog funnel. Only rows this site
  * parked get here, so another app's order on the shared Polar organisation can
- * never be counted. The visitor id from checkout joins it to the visit.
+ * never be counted. The visitor id from checkout joins it to the visit; without
+ * one the sale stands alone, never under the report's token.
  */
-async function capturePurchase(data: Record<string, unknown>, row: ResultRow): Promise<void> {
+async function capturePurchase(type: string, data: Record<string, unknown>, row: ResultRow): Promise<void> {
   const cents = [data.total_amount, data.net_amount, data.amount].find((v) => typeof v === 'number') as number | undefined;
   const meta = (key: string) => str(record(data.metadata)?.[key]) ?? str(record(record(data.checkout)?.metadata)?.[key]);
-  const visitor = meta('visitor') ?? row.token;
+  const visitor = meta('visitor') ?? crypto.randomUUID();
   try {
     await fetch('https://eu.i.posthog.com/i/v0/e/', {
       method: 'POST',
@@ -72,7 +73,8 @@ async function capturePurchase(data: Record<string, unknown>, row: ResultRow): P
           amount: cents === undefined ? null : cents / 100,
           currency: (str(data.currency) ?? 'usd').toUpperCase(),
           product: 'full_report',
-          order_id: str(data.id),
+          // On checkout.updated `id` is the checkout's, which stays out of analytics.
+          order_id: type.startsWith('order.') ? str(data.id) : null,
           billing_reason: str(data.billing_reason) ?? 'purchase',
           season: row.season,
           variant: meta('variant') ?? null,
@@ -224,7 +226,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
     return json({ error: 'Storage unavailable.' }, 503);
   }
 
-  if (firstPayment) waitUntil?.(capturePurchase(data, row));
+  if (firstPayment) waitUntil?.(capturePurchase(type, data, row));
 
   const to = email ?? row.email;
   const from = sender(env);
@@ -257,8 +259,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
         `Open it here, on any device:`,
         link,
         ``,
-        `Keep this email: the link is the only way back to your report. We never`,
-        `saw your photo — it was read in your own browser and never uploaded.`,
+        `Keep this email or save the link: it opens your report on any device.`,
+        `We never saw your photo — it was read in your own browser and never uploaded.`,
       ].join('\n'),
     });
     if (!outcome.sent) {

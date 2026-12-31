@@ -1,10 +1,12 @@
 import { initPostHogLite, type PostHogLite } from './posthog-lite';
+import { redact } from './redact';
 
 /**
  * PostHog, shared project "Rosnące apki" (every event carries app=getcolormatch.com),
  * through the zero-dependency posthog-lite client. It starts once the page is idle and an event captured earlier waits
  * for the same promise, so it never costs first paint. Only the live host reports.
- * Events carry the season and the route taken, never the photo or anything read from it.
+ * Events carry the season and the route taken, never the photo or anything read from it,
+ * and addresses go out without the report token or the checkout id.
  */
 const TOKEN = 'phc_oefH8qAXsjNKGyATiEUBs49yeecsxjUjyqxFVmzdynp8';
 
@@ -36,7 +38,7 @@ export function loadAnalytics(): Promise<PostHogLite | null> {
         capturePageview: 'history_change',
         capturePageleave: true,
         beforeSend: (event) => {
-          event.properties.app = APP;
+          event.properties = { ...redact(event.properties), app: APP };
           return event;
         },
       }),

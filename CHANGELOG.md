@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 — Report links stay out of analytics
+
+- The report token and the checkout id are cut from every address before an event leaves the browser, and again in the `/ev` proxy, which no longer passes on the Referer header. UTM parameters stay.
+- The server-side purchase event no longer falls back to the report token as the visitor, or to the checkout id as the order.
+- The receipt email says the link opens the report on any device, instead of calling it the only way back.
+
 ## 2026-12-31 — A way back to the report without the email
 
 - The bought report asks the buyer to save its link, with "Copy link" and, on phones, the share sheet. The link still works when the receipt email never arrives.
