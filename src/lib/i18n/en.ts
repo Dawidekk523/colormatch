@@ -60,6 +60,7 @@ export const en: LocaleStrings = {
     samplesTitle: 'No photo to hand? Try one of these photos:',
     preferQuizPrefix: 'Prefer not to use a photo?',
     preferQuizLink: 'Answer seven short questions instead.',
+    openSavedReport: 'Open your full report',
   },
   photoTips: {
     triggerButton: 'What makes a good photo?',

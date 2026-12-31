@@ -19,6 +19,7 @@ import { AnalysisProgress } from './AnalysisProgress';
 import { lazyAnalysis, lazyResultView, ResultView } from './lazy-parts';
 import { Photo } from './Photo';
 import { PhotoTips } from './PhotoTips';
+import { SavedReportLink } from './SavedReportLink';
 
 type Status = 'idle' | 'working';
 
@@ -276,6 +277,7 @@ export function Analyzer({
   if (shown) {
     return (
       <div className="analyzer analyzer--result" ref={resultRef} tabIndex={-1} aria-label={t.analyzer.resultAriaLabel}>
+        <SavedReportLink locale={locale} />
         {preview ? (
           <p className="analyzer__preview-line">
             <img className="analyzer__preview" src={preview} alt="" width={96} height={96} />
@@ -298,6 +300,7 @@ export function Analyzer({
 
   return (
     <div className="analyzer stack" ref={panelRef}>
+      {embedded ? null : <SavedReportLink locale={locale} />}
       <div
         className={dragging ? 'dropzone dropzone--over' : 'dropzone'}
         onDragOver={(e) => {

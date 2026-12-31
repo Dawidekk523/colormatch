@@ -13,8 +13,9 @@ Two things shape the whole build:
 - **The photo never leaves the device.** It is decoded onto a small off-screen
   canvas in the browser; the only thing that ever leaves is the season it came
   out as. Buying the palette card stores that season and the email address Polar
-  took for the receipt, because the link in that email is the only way back to
-  the card — there are no accounts. The free report stores nothing personal.
+  took for the receipt, so that email can carry the link back to the card —
+  there are no accounts. The report page offers the same link to copy, and the
+  browser that paid keeps the report's token in `localStorage`. The free report stores nothing personal.
 - **It has to be readable by someone in their seventies.** Large type, WCAG AA
   contrast, big targets, visible focus rings, and nothing that depends on
   telling two colours apart — every swatch is labelled with a name and a code.
@@ -45,6 +46,7 @@ Checks:
 
 ```sh
 npm run lint         # Oxlint with React Hooks rules
+npm test             # node --test over tests/
 npm run typecheck    # astro check + tsc over functions/
 npm run functions:build  # compiles the Pages Functions bundle, offline
 ```

@@ -20,6 +20,7 @@ fi
 # Same dependency tree as package-lock.json, as the old CI had.
 npm ci
 npm run lint
+npm test
 npm run typecheck
 npm run build
 npm run functions:build

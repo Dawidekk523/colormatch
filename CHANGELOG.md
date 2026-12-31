@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31 — A way back to the report without the email
+
+- The bought report asks the buyer to save its link, with "Copy link" and, on phones, the share sheet. The link still works when the receipt email never arrives.
+- The browser that paid shows "Open your full report" above the photo test and on quiz results, in all five languages. Only the report's token is kept, on that device; a refunded or missing report is forgotten.
+- `npm test` runs again, on Node's own test runner, and before every deploy.
+
 ## 2026-12-29 — Clearer signals for AI search
 
 - `sitemap.xml` says when the pages last changed, from the same date as the pages themselves. Every page and `robots.txt` point to `llms.txt`.

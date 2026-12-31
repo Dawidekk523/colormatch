@@ -66,6 +66,7 @@ export const fr: LocaleStrings = {
     samplesTitle: 'Pas de photo sous la main ? Essayez l’un de ces portraits :',
     preferQuizPrefix: 'Vous préférez ne pas utiliser de photo ?',
     preferQuizLink: 'Répondez plutôt à sept courtes questions.',
+    openSavedReport: 'Ouvrir votre rapport complet',
   },
   photoTips: {
     triggerButton: 'Comment prendre une bonne photo ?',

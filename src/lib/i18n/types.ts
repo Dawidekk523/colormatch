@@ -51,6 +51,8 @@ export interface LocaleStrings {
     samplesTitle: string;
     preferQuizPrefix: string;
     preferQuizLink: string;
+    /** Shown only in a browser where a full report was bought. */
+    openSavedReport: string;
   };
   photoTips: {
     triggerButton: string;

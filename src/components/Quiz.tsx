@@ -15,6 +15,7 @@ import type { SeasonId } from '../lib/seasons-data';
 import { track } from '../lib/analytics';
 import { AnalysisProgress } from './AnalysisProgress';
 import { lazyResultView, ResultView } from './lazy-parts';
+import { SavedReportLink } from './SavedReportLink';
 
 function reportAnonymously(season: SeasonId, locale: Locale) {
   track('core_action_completed', {
@@ -123,6 +124,7 @@ export function Quiz({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
   if (shown) {
     return (
       <div className="quiz quiz--result" ref={resultRef} tabIndex={-1} aria-label={t.resultAriaLabel}>
+        <SavedReportLink locale={locale} />
         <ResultView
           season={shown.season}
           undertone={shown.undertone}

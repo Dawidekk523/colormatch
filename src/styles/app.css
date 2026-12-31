@@ -398,6 +398,17 @@
   color: var(--accent);
 }
 
+.saved-report {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+/* A result is not a stack, so the line keeps its own distance there. */
+.analyzer--result > .saved-report,
+.quiz--result > .saved-report {
+  margin-bottom: var(--space-3);
+}
+
 /* One line of color, read left to right through the four seasons: it shows
    the whole product in the space a stock photograph would have wasted. */
 .strips {

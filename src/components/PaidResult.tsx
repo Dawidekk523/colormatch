@@ -8,10 +8,13 @@ import {
 } from '../lib/result-storage';
 import { buildCard, readCard, type CardPayload } from '../lib/card';
 import { buildReport } from '../lib/report';
+import { syncSavedReport } from '../lib/saved-report';
 import { SEASONS, type SeasonId } from '../lib/seasons-data';
 import { FullReport } from './FullReport';
 import { PaletteCard } from './PaletteCard';
+import { ReportLink } from './ReportLink';
 import { ResultView } from './ResultView';
+import { SavedReportLink } from './SavedReportLink';
 
 type Remote =
   | { kind: 'idle' }
@@ -65,7 +68,6 @@ export function PaidResult() {
   const [preview, setPreview] = useState<SeasonId | null>(null);
   const [paidToken, setPaidToken] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<Confirming>('idle');
-  const [copied, setCopied] = useState(false);
   // Bumped after every repeat ask, so a failed one still schedules the next.
   const [attempt, setAttempt] = useState(0);
   const pollStarted = useRef<number | null>(null);
@@ -127,6 +129,21 @@ export function PaidResult() {
 
   const awaitingPayment = remote.kind === 'found' && !remote.paid && !remote.refunded;
 
+  // The browser that paid keeps a way back. Once that is noted the checkout id
+  // has done its work, so it leaves the address: a link copied or bookmarked
+  // from there is then the same one the button gives.
+  useEffect(() => {
+    if (!paidToken || (remote.kind !== 'found' && remote.kind !== 'missing')) return;
+    const url = new URL(window.location.href);
+    const fromCheckout = url.searchParams.has('checkout_id');
+    const state = remote.kind === 'missing' || remote.refunded ? 'gone' : remote.paid ? 'paid' : 'unpaid';
+    syncSavedReport(paidToken, { state, fromCheckout });
+    if (state === 'paid' && fromCheckout) {
+      url.searchParams.delete('checkout_id');
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }, [paidToken, remote]);
+
   // Back from checkout and not paid yet: ask again until the webhook lands.
   useEffect(() => {
     if (!awaitingPayment || !paidToken) return;
@@ -159,18 +176,6 @@ export function PaidResult() {
     setAttempt((count) => count + 1);
   }, []);
 
-  const copyLink = useCallback(async () => {
-    if (!paidToken) return;
-    const link = `${window.location.origin}/result/?t=${paidToken}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt('Copy this link to your report:', link);
-    }
-  }, [paidToken]);
-
   const result = remote.kind === 'found' ? remote.result : local;
   const paid = remote.kind === 'found' && remote.paid;
 
@@ -200,7 +205,7 @@ export function PaidResult() {
         <div className="stack">
           <p className="lede">We could not open your report just now.</p>
           <p className="note">
-            The link in your email keeps working — please try it again in a few minutes.
+            Your link still works. Please try it again in a few minutes.
           </p>
         </div>
       );
@@ -215,6 +220,7 @@ export function PaidResult() {
         <a className="btn btn--primary" href="/">
           Get your colors
         </a>
+        <SavedReportLink />
       </div>
     );
   }
@@ -231,13 +237,10 @@ export function PaidResult() {
         <div className="stack">
           <p className="lede">Your {season.name} report is ready.</p>
           <p className="note">
-            Keep the email: its link opens this page on any device, including a phone in a shop.
+            Save the link to this report. It opens the report on any device, even if the receipt email never
+            reaches you. Anyone with the link can open it.
           </p>
-          <div className="cluster">
-            <button type="button" className="btn btn--quiet btn--small" onClick={() => void copyLink()}>
-              {copied ? 'Link copied' : 'Copy the link to this report'}
-            </button>
-          </div>
+          {paidToken ? <ReportLink token={paidToken} /> : null}
         </div>
       ) : remote.kind === 'found' && remote.refunded ? (
         <p className="note">This order was refunded, so the full report is no longer included. Your free colors are below.</p>
@@ -247,8 +250,8 @@ export function PaidResult() {
             {confirming === 'gave-up' ? (
               <>
                 Your payment has not been confirmed yet. It usually takes a few seconds, now and then a few minutes. The
-                email with your report link is sent the moment it clears, so you can also close this page and open the
-                link from there. If nothing arrives within an hour, write to{' '}
+                email with your report link is sent the moment it clears. Before you close this page, copy the link
+                below: it opens the report too, once the payment clears. If nothing arrives within an hour, write to{' '}
                 <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the email you paid with.
               </>
             ) : confirming === 'polling' ? (
@@ -264,9 +267,13 @@ export function PaidResult() {
               </button>
             </div>
           ) : null}
+          {confirming === 'gave-up' && paidToken ? <ReportLink token={paidToken} /> : null}
         </div>
       ) : (
-        <p className="note">This is the free report held in this browser.</p>
+        <div className="stack">
+          <p className="note">This is the free report held in this browser.</p>
+          <SavedReportLink />
+        </div>
       )}
 
       {paid ? (
