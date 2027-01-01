@@ -4,12 +4,12 @@ import Faq from '../../components/Faq.astro';
 import SeasonStrips from '../../components/SeasonStrips.astro';
 import { LocalizedTest } from '../../components/localized-test/pt';
 import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
-import { CARD_PRICE } from '../../lib/price';
+import { priceForLocale } from '../../lib/price';
 import { SEASON_ORDER } from '../../lib/seasons-data';
 
 const locale = 'pt';
 const t = getStrings(locale);
-const cardPrice = CARD_PRICE;
+const cardPrice = priceForLocale('pt');
 
 const twelveSeasonRows = [
   {

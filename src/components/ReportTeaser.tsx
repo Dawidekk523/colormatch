@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { track } from '../lib/analytics';
 import { CHECKOUT_VARIANT, openCheckout } from '../lib/checkout';
 import { DEFAULT_LOCALE, getStrings, type Locale } from '../lib/i18n/client';
-import { CARD_PRICE } from '../lib/price';
+import { priceForLocale } from '../lib/price';
 import { getResultSnapshot, readResult } from '../lib/result-storage';
 import { SUBTYPES_BY_PARENT } from '../lib/subtypes';
 import { Icon } from './Icon';
@@ -36,6 +36,7 @@ interface Props {
  */
 export function ReportTeaser({ report, locale = DEFAULT_LOCALE }: Props) {
   const t = getStrings(locale);
+  const localPrice = priceForLocale(locale);
   const seasonName = t.seasons[report.season].name;
   const [opening, setOpening] = useState(false);
   const paywallRef = useRef<HTMLElement>(null);
@@ -49,7 +50,7 @@ export function ReportTeaser({ report, locale = DEFAULT_LOCALE }: Props) {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       track('upgrade_prompt_viewed', {
         reason: 'result',
-        price: CARD_PRICE,
+        price: localPrice,
         variant: CHECKOUT_VARIANT,
         ...(locale !== 'en' ? { locale } : {}),
       });
@@ -57,7 +58,7 @@ export function ReportTeaser({ report, locale = DEFAULT_LOCALE }: Props) {
     });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [locale]);
+  }, [locale, localPrice]);
 
   const unlock = (event: MouseEvent<HTMLAnchorElement>) => {
     const stored = readResult(getResultSnapshot());
@@ -70,7 +71,7 @@ export function ReportTeaser({ report, locale = DEFAULT_LOCALE }: Props) {
     );
   };
 
-  const priceDisplay = import.meta.env.DEV ? 'preview' : CARD_PRICE;
+  const priceDisplay = import.meta.env.DEV ? 'preview' : localPrice;
   const cta = (
     <a className="btn btn--primary btn--block" href={FULL_REPORT_HREF} onClick={unlock} aria-busy={opening}>
       {opening ? t.teaser.openingCheckout : t.teaser.unlockCta(priceDisplay)}
@@ -150,7 +151,7 @@ export function ReportTeaser({ report, locale = DEFAULT_LOCALE }: Props) {
 
       <div className="stack">
         {cta}
-        <p className="note paywall__small">{t.teaser.priceNote(CARD_PRICE)}</p>
+        <p className="note paywall__small">{t.teaser.priceNote(localPrice)}</p>
         {t.teaser.englishReportNote ? <p className="note paywall__small">{t.teaser.englishReportNote}</p> : null}
       </div>
     </section>

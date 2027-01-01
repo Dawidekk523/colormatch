@@ -4,12 +4,12 @@ import Faq from '../../components/Faq.astro';
 import SeasonStrips from '../../components/SeasonStrips.astro';
 import { LocalizedTest } from '../../components/localized-test/pl';
 import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
-import { CARD_PRICE } from '../../lib/price';
+import { priceForLocale } from '../../lib/price';
 import { SEASON_ORDER } from '../../lib/seasons-data';
 
 const locale = 'pl';
 const t = getStrings(locale);
-const cardPrice = CARD_PRICE;
+const cardPrice = priceForLocale('pl');
 
 const seasonRows = [
   {
@@ -88,7 +88,7 @@ const appSchema = [
     url: 'https://getcolormatch.com/pl/analiza-kolorystyczna-test/',
     description:
       'Darmowa analiza kolorystyczna online ze zdjęcia lub w 7 pytaniach: wyznacz typ urody, tonację i sześć najlepszych kolorów z kodami hex w przeglądarce.',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'PLN' },
   },
 ];
 ---

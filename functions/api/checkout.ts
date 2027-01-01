@@ -13,14 +13,15 @@ const isToken = (value: unknown): value is string =>
 
 /**
  * The product has a price in each of these currencies (USD 4.99, EUR 4.49,
- * GBP 3.99 and so on), all with tax included. Polar does not geolocate a
- * checkout made from a server, so without a currency every buyer was charged
- * in USD; the visitor's country from Cloudflare picks the local price instead.
- * The whole EU pays in euros, including the members that have their own money.
+ * GBP 3.99, PLN 19.99, BRL 17.90, SEK 49 and so on), all with tax included.
+ * Polar does not geolocate a checkout made from a server, so without a currency
+ * every buyer was charged in USD; the visitor's country from Cloudflare picks
+ * the local price instead. EU members without a dedicated local price pay in
+ * euros.
  */
 const EUR_COUNTRIES = new Set(
   (
-    'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE ' +
+    'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PT RO SK SI ES ' +
     'AD MC SM VA ME XK'
   ).split(' '),
 );
@@ -35,6 +36,9 @@ const LOCAL_CURRENCY: Record<string, string> = {
   HK: 'hkd',
   NZ: 'nzd',
   SG: 'sgd',
+  PL: 'pln',
+  BR: 'brl',
+  SE: 'sek',
 };
 
 function currencyFor(country: unknown): string {
