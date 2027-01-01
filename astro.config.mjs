@@ -14,6 +14,9 @@ const LOCALIZED_ALTERNATES = [
   { lang: 'fr', path: '/fr/test-colorimetrie/' },
   { lang: 'es', path: '/es/test-colorimetria/' },
   { lang: 'pl', path: '/pl/analiza-kolorystyczna-test/' },
+  { lang: 'pt', path: '/pt/teste-coloracao-pessoal/' },
+  { lang: 'nl', path: '/nl/kleurentest-online/' },
+  { lang: 'sv', path: '/sv/farganalys-test/' },
   { lang: 'x-default', path: '/' },
 ];
 const ALTERNATE_PATHS = new Set(LOCALIZED_ALTERNATES.map((entry) => entry.path));

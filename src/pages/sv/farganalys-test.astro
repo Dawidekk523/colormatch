@@ -1,0 +1,282 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/localized-test/sv';
+import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'sv';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const twelveSeasonRows = [
+  {
+    id: 'spring' as const,
+    subtypes: 'Ljus Vår, Varm Vår, Klar Vår',
+    undertone: 'Varm (gyllene, persika)',
+    contrast: 'Ljus till medel, klar och levande',
+    colors: 'Korall, persika, guldgul, äppelgrön, varm turkos, elfenben',
+  },
+  {
+    id: 'summer' as const,
+    subtypes: 'Ljus Sommar, Kall Sommar, Mjuk Sommar',
+    undertone: 'Kall (rosig, blåaktig)',
+    contrast: 'Låg till medel, mjuk och pudrig',
+    colors: 'Puderblå, gammelrosa, lavendel, salviagrön, skifferblå, mjukt vitt',
+  },
+  {
+    id: 'autumn' as const,
+    subtypes: 'Mjuk Höst, Varm Höst, Djup Höst',
+    undertone: 'Varm (gyllene, bärnsten, oliv)',
+    contrast: 'Låg till medel, djup och jordig',
+    colors: 'Terrakotta, roströd, senapsgul, olivgrön, djup petrol, gräddvitt och chokladbrun',
+  },
+  {
+    id: 'winter' as const,
+    subtypes: 'Djup Vinter, Kall Vinter, Klar Vinter',
+    undertone: 'Kall (blåaktig, neutral-kall)',
+    contrast: 'Hög, klar och kontrastrik',
+    colors: 'Klarröd, kungsblå, smaragdgrön, fuchsia, safir, kritvitt och svart',
+  },
+];
+
+const faq = [
+  {
+    question: 'Vilken färgsäsong är jag — hur fungerar det kostnadsfria färganalys-testet?',
+    answer:
+      'Du har två kostnadsfria sätt: ladda upp ett porträtt i dagsljus eller svara på sju korta frågor om blodådror, smycken, sol, hår och ögon. I båda fallen får du direkt din färgsäsong (Vår, Sommar, Höst eller Vinter), din troliga underton, sex passande färger med hex-koder och ett gratis PNG-kort för mobilen.',
+  },
+  {
+    question: 'Laddas mitt foto upp till någon server?',
+    answer:
+      'Nej. I det kostnadsfria färganalys-testet stannar ditt foto helt i din webbläsare: det analyseras lokalt på en canvas och tas bort ur minnet direkt efteråt, utan konto och utan lagring. Det enda undantaget är AI-lookbooken i den valfria fullständiga rapporten: bara om du själv väljer att skapa den skickas ett valt foto till en bildtjänst, och du kan radera bilderna när som helst.',
+  },
+  {
+    question: 'Är färganalys-testet med foto eller quizet mest exakt?',
+    answer:
+      'Ett foto vid ett fönster i dagsljus utan filter och utan tungt smink ger en mycket bra första vägledning. Om du bara har bilder i varmt lampljus eller inte vill använda foto ger quizet med 7 frågor en oberoende andra bedömning. Visar båda samma säsong är resultatet extra pålitligt.',
+  },
+  {
+    question: 'Vad är skillnaden mellan hudton och underton?',
+    answer:
+      'Hudtonen beskriver hur ljus eller mörk huden är på ytan — den kan ändras på sommaren när du solar. Undertonen är den bestående nyansen under ytan: gyllene eller persikofärgad hos varma typer, rosig eller blåaktig hos kalla typer och balanserad hos neutrala typer. Mycket ljusa och mycket mörka hudtoner finns i alla fyra årstider.',
+  },
+  {
+    question: 'Hur fungerar 12-säsongssystemet?',
+    answer:
+      'Var och en av de fyra huvudårstiderna delas in i tre undertyper efter det mest framträdande draget (ljus, ren varm/kall, klar, mjuk eller djup). Gratistestet ger dig din huvudsäsong och dina sex bästa färger; den valfria fullständiga rapporten (' +
+      cardPrice +
+      ' engångsbetalning, på engelska) lägger till din exakta undertyp av tolv, hela paletten och AI-lookbooken.',
+  },
+  {
+    question: 'Ersätter ett färganalys-test online en personlig färganalys?',
+    answer:
+      'Nej, det är en snabb och kostnadsfri startpunkt. Vid en personlig konsultation testar en stylist riktiga färgdukar under kontrollerat ljus direkt under hakan, medan kameror och skärmar alltid förskjuter färger något. Prova två eller tre rekommenderade nyanser hemma i dagsljus framför spegeln — ditt eget öga avgör till slut.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Gratis färganalys-test online',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Alla webbläsare',
+    inLanguage: 'sv',
+    url: 'https://getcolormatch.com/sv/farganalys-test/',
+    description:
+      'Gratis färganalys-test online med foto eller 7 frågor: ta reda på vilken färgsäsong du är, din underton och dina sex bästa färger med hex-koder direkt i webbläsaren.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'SEK' },
+  },
+];
+---
+
+<BaseLayout
+  title="Färganalys Test Gratis Online — Foto & Quiz | colormatch"
+  description="Vilken färgsäsong är jag? Gratis färganalys-test online med foto eller 7 frågor: årstid, underton och 6 bästa färger med hex-koder. Utan registrering."
+  path="/sv/farganalys-test/"
+  locale={locale}
+  alternates={HREFLANG_LINKS}
+  crumb="Färganalys-test"
+  breadcrumbs={[{ name: 'colormatch', path: '/' }]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Färganalys-test gratis online</h1>
+        <p class="lede">
+          Vilken färgsäsong är jag? Hitta din årstid — Vår, Sommar, Höst eller Vinter — med ett dagsljusfoto eller sju
+          korta frågor.<span class="lede__extra"> Du får direkt din troliga underton, dina sex bästa färger med namn och
+          hex-koder samt ett gratis färgkort för mobilen.</span>
+        </p>
+        <p class="hero__aside">
+          Utan registrering och utan e-post. Fotoanalysen körs direkt i din webbläsare — din bild lämnar aldrig din
+          enhet.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="sa-fungerar-det">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Så fungerar färganalys-testet</h2>
+        <p>
+          Färganalys matchar färger för kläder, glasögon, smycken och smink med din naturliga kombination av hud, hår
+          och ögon. När du bär rätt nyans nära ansiktet ser huden lugnare och piggare ut; fel nyans kan däremot framhäva
+          skuggor och trötthet.
+        </p>
+        <p>
+          colormatch bedömer samma tre egenskaper som en klassisk färganalys — lokalt från ditt foto eller genom ett
+          kort quiz med sju frågor utan kamera.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Underton: varm eller kall</h3>
+          <p>
+            Din webbläsare hittar huden i mitten av porträttet och mäter nyansen i färgrymden CIELAB: en gyllene eller
+            persikofärgad bas pekar mot varma säsonger, en rosig eller blåaktig mot kalla, och mitten mot en neutral
+            underton.
+          </p>
+        </li>
+        <li>
+          <h3>Ljushet: ljus eller djup</h3>
+          <p>
+            Den samlade ljusheten i din naturliga färgsättning bedöms med Individual Typology Angle (ITA) för att skilja
+            ljusare typer (Vår och Sommar) från djupare typer (Höst och Vinter).
+          </p>
+        </li>
+        <li>
+          <h3>Kontrast: klar eller mjuk</h3>
+          <p>
+            Skillnaden mellan hud och mörkare partier som hår, ögonbryn och ögon visar om ditt ansikte bär klara,
+            kraftfulla färger eller mjukare, dämpade nyanser bäst.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="arstider">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>De 4 årstiderna och 12 färgsäsongerna</h2>
+        <p>
+          De fyra årstiderna är grunden i färganalys; i det utökade 12-säsongssystemet förfinas varje familj i tre
+          undertyper. Redan din huvudsäsong räcker långt för att undvika felköp på toppar, halsdukar och läppstift.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Årstid &amp; Undertyper</th>
+            <th scope="col">Underton</th>
+            <th scope="col">Kontrast &amp; Uttryck</th>
+            <th scope="col">Smickrande färger</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            twelveSeasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                    <span class="note">{row.subtypes}</span>
+                  </th>
+                  <td data-label="Underton">{row.undertone}</td>
+                  <td data-label="Kontrast & Uttryck">{row.contrast}</td>
+                  <td data-label="Smickrande färger">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Efter testet får du gratis din årstid ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')}) och sex färger
+        med hex-koder att kopiera.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="foto">
+    <div class="shell grid-2 grid-2--top">
+      <div class="stack">
+        <h2>Så tar du ett bra foto för färganalysen</h2>
+        <p>
+          Bra ljus är viktigare än en dyr kamera. En varm inomhuslampa färgar huden gul och kan få en kall typ att se
+          varm ut, medan kallt lysrörsljus får gyllene hud att se glåmig ut.
+        </p>
+        <ul class="prose">
+          <li>Ställ dig vänd mot ett fönster på dagen med inomhuslampor släckta och utan direkt sol.</li>
+          <li>Välj en neutral vägg (vit, grå eller ljusbeige) bakom dig så att inga färgreflexer uppstår.</li>
+          <li>Fota huvud och axlar nära, utan tungt smink, utan filter och utan solglasögon.</li>
+          <li>Om din iPhone sparar i HEIC-format och webbläsaren nekar filen, ladda bara upp en skärmdump av fotot.</li>
+        </ul>
+      </div>
+      <div class="panel stack" id="underton">
+        <h3>Testa din underton hemma</h3>
+        <p>
+          Som kontroll mot fotot — eller som hjälp i quizet med 7 frågor — räcker tre snabba tester i dagsljus framför
+          spegeln:
+        </p>
+        <ul class="prose">
+          <li>
+            <strong>Guld mot silver:</strong> håll guld- och silversmycken mot ansiktet. Får guld huden att stråla
+            talar det för en varm underton; känns silver fräschare lutar du åt kall.
+          </li>
+          <li>
+            <strong>Kritvitt mot gräddvitt:</strong> jämför en kritvit och en gräddvit tröja under hakan. Kritvitt
+            kläder främst kalla, kontrastrika typer; gräddvitt smickrar varma typer.
+          </li>
+          <li>
+            <strong>Blodådror på handleden:</strong> i dagsljus tyder mer grönaktiga ådror ofta på en varm underton,
+            blåaktiga eller lila på en kall, och en blandning på en neutral underton.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>Gränser för en färganalys online</h2>
+      <p>
+        En analys på skärm är en praktisk startpunkt, inte en ofelbar mätning. Mobiler justerar vitbalans och kontrast
+        automatiskt, vilket kan jämna ut små nyansskillnader. Även mellantyper på gränsen mellan två säsonger — som Mjuk
+        Sommar och Mjuk Höst eller olivfärgad hud — kan ibland ge ett jämnt resultat.
+      </p>
+      <p>
+        Därför visar colormatch hur tydligt resultatet är och låter dig jämföra foto och quiz gratis. Håll sedan två
+        eller tre nyanser ur din palett mot ansiktet i dagsljus. Vill du gå djupare ger den valfria fullständiga
+        rapporten din undertyp av tolv samt AI-lookbook som engångsbetalning ({cardPrice}, på engelska) utan
+        prenumeration.
+      </p>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Starta gratis färganalys</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Vanliga frågor om färganalys-test" items={faq} />
+    </div>
+  </section>
+</BaseLayout>

@@ -46,6 +46,9 @@ const pages: { path: string; title: string; about: string }[] = [
   { path: '/fr/test-colorimetrie/', title: 'Test de colorimétrie gratuit en ligne (Français)', about: 'free French color analysis test from a photo or 7 questions, with seasons, undertone and hex palette' },
   { path: '/es/test-colorimetria/', title: 'Test de colorimetría gratis online (Español)', about: 'free Spanish color analysis test from a photo or 7 questions, with seasons, undertone and hex palette' },
   { path: '/pl/analiza-kolorystyczna-test/', title: 'Analiza kolorystyczna online — darmowy test (Polski)', about: 'free Polish color analysis test from a photo or 7 questions, plus how it compares with an in-person stylist' },
+  { path: '/pt/teste-coloracao-pessoal/', title: 'Teste de Coloração Pessoal Grátis Online (Português)', about: 'free Brazilian Portuguese color analysis test from a photo or 7 questions, with 12-season overview, undertone and hex palette' },
+  { path: '/nl/kleurentest-online/', title: 'Gratis kleurentest online (Nederlands)', about: 'free Dutch color analysis test from a photo or 7 questions, with 12-season overview, undertone and hex palette' },
+  { path: '/sv/farganalys-test/', title: 'Färganalys-test gratis online (Svenska)', about: 'free Swedish color analysis test from a photo or 7 questions, with 12-season overview, undertone and hex palette' },
 ];
 
 export function llmsTxt(site: URL): string {
@@ -134,7 +137,7 @@ export function llmsFullTxt(site: URL): string {
       return [`### ${r.name} (${r.url})`, '', ...(r.checked ? [`Checked ${r.checked}.`, ''] : []), ...rivalColumns.map((c) => `- ${c.label}: ${r[c.key]}`), ''];
     }),
     `Comparison pages: ${link('/vs/colorwise/')}, ${link('/alternatives/colorwise/')}, ${link('/alternatives/color-analysis-app/')}, ${link('/alternatives/dressika/')}`,
-    `Localized free test pages: ${link('/de/farbtyp-test/')} (German — Farbtyp-Test), ${link('/de/farbberatung-online/')} (German — Farbberatung online), ${link('/it/test-armocromia/')} (Italian), ${link('/fr/test-colorimetrie/')} (French), ${link('/es/test-colorimetria/')} (Spanish), ${link('/pl/analiza-kolorystyczna-test/')} (Polish).`,
+    `Localized free test pages: ${link('/de/farbtyp-test/')} (German — Farbtyp-Test), ${link('/de/farbberatung-online/')} (German — Farbberatung online), ${link('/it/test-armocromia/')} (Italian), ${link('/fr/test-colorimetrie/')} (French), ${link('/es/test-colorimetria/')} (Spanish), ${link('/pl/analiza-kolorystyczna-test/')} (Polish), ${link('/pt/teste-coloracao-pessoal/')} (Portuguese — Brazil), ${link('/nl/kleurentest-online/')} (Dutch), ${link('/sv/farganalys-test/')} (Swedish).`,
     '',
   ].join('\n');
 }

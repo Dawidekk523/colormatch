@@ -22,6 +22,9 @@ const PUBLISHED: Record<string, string> = {
   '/warm-autumn-vs-deep-autumn/': '2026-12-15',
   '/de/farbtyp-test/': '2027-01-01',
   '/de/farbberatung-online/': '2027-01-01',
+  '/pt/teste-coloracao-pessoal/': '2027-01-01',
+  '/nl/kleurentest-online/': '2027-01-01',
+  '/sv/farganalys-test/': '2027-01-01',
 };
 
 export const publishedOn = (path: string): string => PUBLISHED[path] ?? FIRST_PUBLISHED;

@@ -12,7 +12,7 @@ export type { Locale, LocaleMeta, LocaleStrings, LocalizedSeason } from './types
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
-export const LOCALE_ORDER: Locale[] = ['en', 'de', 'it', 'fr', 'es', 'pl'];
+export const LOCALE_ORDER: Locale[] = ['en', 'de', 'it', 'fr', 'es', 'pl', 'pt', 'nl', 'sv'];
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
   en: { locale: 'en', path: '/', ogLocale: 'en_GB', nativeName: 'English' },
@@ -21,6 +21,9 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
   fr: { locale: 'fr', path: '/fr/test-colorimetrie/', ogLocale: 'fr_FR', nativeName: 'Français' },
   es: { locale: 'es', path: '/es/test-colorimetria/', ogLocale: 'es_ES', nativeName: 'Español' },
   pl: { locale: 'pl', path: '/pl/analiza-kolorystyczna-test/', ogLocale: 'pl_PL', nativeName: 'Polski' },
+  pt: { locale: 'pt', path: '/pt/teste-coloracao-pessoal/', ogLocale: 'pt_BR', nativeName: 'Português' },
+  nl: { locale: 'nl', path: '/nl/kleurentest-online/', ogLocale: 'nl_NL', nativeName: 'Nederlands' },
+  sv: { locale: 'sv', path: '/sv/farganalys-test/', ogLocale: 'sv_SE', nativeName: 'Svenska' },
 };
 
 export const HREFLANG_LINKS: { lang: string; path: string }[] = [

@@ -1,0 +1,283 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/localized-test/nl';
+import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'nl';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const twelveSeasonRows = [
+  {
+    id: 'spring' as const,
+    subtypes: 'Lichte Lente, Warme Lente, Heldere Lente',
+    undertone: 'Warm (goudkleurig, perzik)',
+    contrast: 'Licht tot medium, helder en fris',
+    colors: 'Koraal, perzik, goudgeel, appelgroen, warm turkoois, ivoor',
+  },
+  {
+    id: 'summer' as const,
+    subtypes: 'Lichte Zomer, Koele Zomer, Zachte Zomer',
+    undertone: 'Koel (rozig, blauwachtig)',
+    contrast: 'Laag tot medium, zacht en poederig',
+    colors: 'Poederblauw, oudroze, lavendel, saliegroen, leiblauw, zacht wit',
+  },
+  {
+    id: 'autumn' as const,
+    subtypes: 'Zachte Herfst, Warme Herfst, Diepe Herfst',
+    undertone: 'Warm (goudkleurig, amber, olijf)',
+    contrast: 'Laag tot medium, diep en aards',
+    colors: 'Terracotta, roestrood, mosterdgeel, olijfgroen, diep petrol, crème en chocoladebruin',
+  },
+  {
+    id: 'winter' as const,
+    subtypes: 'Diepe Winter, Koele Winter, Heldere Winter',
+    undertone: 'Koel (blauwachtig, neutraal-koel)',
+    contrast: 'Hoog, helder en contrastrijk',
+    colors: 'Helder rood, koningsblauw, smaragdgroen, fuchsia, saffier, spierwit en zwart',
+  },
+];
+
+const faq = [
+  {
+    question: 'Welk kleurtype ben ik — hoe werkt de gratis kleurentest online?',
+    answer:
+      'Je hebt twee gratis opties: upload een portretfoto bij daglicht of beantwoord zeven korte vragen over aderen, sieraden, zon, haar en ogen. In beide gevallen krijg je direct je seizoen (Lente, Zomer, Herfst of Winter), je waarschijnlijke ondertoon, zes passende kleuren met hex-codes en een gratis PNG-kleurenkaart voor op je telefoon.',
+  },
+  {
+    question: 'Wordt mijn foto geüpload naar een server?',
+    answer:
+      'Nee. Bij de gratis kleurentest blijft je foto volledig in je browser: hij wordt lokaal op een canvas geanalyseerd en direct daarna uit het geheugen verwijderd, zonder account en zonder opslag. De enige uitzondering is het AI-lookbook in het optionele volledige rapport: alleen als je dat actief laat maken, wordt één gekozen foto naar een beelddienst gestuurd, en je kunt de beelden altijd weer verwijderen.',
+  },
+  {
+    question: 'Is de kleurenanalyse test met foto of de quiz nauwkeuriger?',
+    answer:
+      'Een foto bij een raam in daglicht zonder filter en zonder zware make-up geeft een heel goed eerste richtpunt. Heb je alleen foto’s met warm lamplicht of gebruik je liever geen foto, dan biedt de quiz met 7 vragen een onafhankelijke tweede mening. Wijzen beide naar hetzelfde seizoen, dan is je uitslag extra betrouwbaar.',
+  },
+  {
+    question: 'Wat is het verschil tussen huidtint en ondertoon?',
+    answer:
+      'Je huidtint beschrijft hoe licht of donker je huid aan de oppervlakte is — en kan in de zomer veranderen door de zon. Je ondertoon is de blijvende kleurnuance eronder: goudkleurig of perzik bij warme types, rozig of blauwachtig bij koele types, in balans bij neutrale types. Zeer lichte en zeer donkere huidtinten komen in alle vier de seizoenen voor.',
+  },
+  {
+    question: 'Hoe werkt het 12-seizoenensysteem?',
+    answer:
+      'Elk van de vier hoofdseizoenen wordt verdeeld in drie subtypes op basis van het sterkste kenmerk (licht, puur warm/koel, helder, zacht of diep). De gratis test geeft je hoofdseizoen en je zes beste kleuren; het optionele volledige rapport (' +
+      cardPrice +
+      ' eenmalig, in het Engels) voegt je exacte subtype uit twaalf, het complete palet en het AI-lookbook toe.',
+  },
+  {
+    question: 'Vervangt een online kleurentest een persoonlijk kleuradvies?',
+    answer:
+      'Nee, het is een snelle en gratis eerste stap. Bij een persoonlijk kleuradvies legt een stylist echte kleurdoeken onder gecontroleerd licht onder je kin, terwijl camera’s en schermen kleuren altijd iets verschuiven. Test thuis twee of drie aanbevolen tinten bij daglicht in de spiegel — je eigen oog beslist uiteindelijk.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Gratis kleurentest online',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Elke browser',
+    inLanguage: 'nl',
+    url: 'https://getcolormatch.com/nl/kleurentest-online/',
+    description:
+      'Gratis kleurentest en kleurenanalyse online met foto of 7 vragen: ontdek welk kleurtype je bent, je ondertoon en je zes beste kleuren met hex-codes direct in je browser.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+---
+
+<BaseLayout
+  title="Kleurentest Online Gratis — Foto of Quiz | colormatch"
+  description="Welk kleurtype ben ik? Gratis kleurentest online met foto of 7 vragen: ontdek je seizoen, ondertoon en 6 beste kleuren met hex-codes. Zonder account."
+  path="/nl/kleurentest-online/"
+  locale={locale}
+  alternates={HREFLANG_LINKS}
+  crumb="Kleurentest online"
+  breadcrumbs={[{ name: 'colormatch', path: '/' }]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Gratis kleurentest online</h1>
+        <p class="lede">
+          Welk kleurtype ben ik? Ontdek je seizoen — Lente, Zomer, Herfst of Winter — met een daglichtfoto of zeven
+          korte vragen.<span class="lede__extra"> Je krijgt direct je waarschijnlijke ondertoon, je zes beste kleuren
+          met namen en hex-codes en een gratis kleurenkaart voor op je telefoon.</span>
+        </p>
+        <p class="hero__aside">
+          Zonder account en zonder e-mail. De fotoanalyse draait lokaal in je browser — je foto verlaat nooit je
+          apparaat.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="werkwijze">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Hoe werkt de kleurenanalyse test?</h2>
+        <p>
+          Een kleurenanalyse koppelt kleuren voor kleding, brillen, sieraden en make-up aan jouw natuurlijke combinatie
+          van huid, haar en ogen. Draag je een passende tint vlak bij je gezicht, dan oogt je huid rustiger en frisser;
+          een verkeerde tint benadrukt juist schaduwen en vermoeidheid.
+        </p>
+        <p>
+          colormatch beoordeelt dezelfde drie kenmerken als een klassieke kleurenanalyse — lokaal op basis van je foto
+          of via een korte quiz met zeven vragen zonder camera.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Ondertoon: warm of koel</h3>
+          <p>
+            Je browser herkent de huid in het midden van het portret en meet de tint in de CIELAB-kleurruimte: een
+            gouden of perzikkleurige basis wijst op warme seizoenen, een rozige of blauwachtige op koele seizoenen, en
+            het midden op een neutrale ondertoon.
+          </p>
+        </li>
+        <li>
+          <h3>Lichtheid: licht of diep</h3>
+          <p>
+            De algehele lichtheid van je natuurlijke kleuring wordt bepaald via de Individual Typology Angle (ITA) om
+            lichtere types (Lente en Zomer) te scheiden van diepere types (Herfst en Winter).
+          </p>
+        </li>
+        <li>
+          <h3>Contrast: helder of zacht</h3>
+          <p>
+            Het licht-donkerverschil tussen huid en donkere delen zoals haar, wenkbrauwen en ogen laat zien of je
+            gezicht beter heldere, krachtige kleuren draagt of zachte, gedempte tinten.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="seizoenen">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>De 4 seizoenen en 12 kleurtypes vergeleken</h2>
+        <p>
+          De vier seizoenen vormen de basis van kleuradvies; in het uitgebreide 12-seizoenensysteem wordt elke familie
+          verfijnd in drie subtypes. Alleen al je hoofdseizoen kennen voorkomt veel miskopen bij tops, sjaals en
+          lippenstift.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Seizoen &amp; Subtypes</th>
+            <th scope="col">Ondertoon</th>
+            <th scope="col">Contrast &amp; Uitstraling</th>
+            <th scope="col">Flatterende kleuren</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            twelveSeasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                    <span class="note">{row.subtypes}</span>
+                  </th>
+                  <td data-label="Ondertoon">{row.undertone}</td>
+                  <td data-label="Contrast & Uitstraling">{row.contrast}</td>
+                  <td data-label="Flatterende kleuren">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Na de test krijg je gratis je seizoen ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')}) en zes kleuren
+        met hex-codes om direct te kopiëren.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="foto">
+    <div class="shell grid-2 grid-2--top">
+      <div class="stack">
+        <h2>Zo maak je een goede foto voor de kleurentest</h2>
+        <p>
+          Goed licht is belangrijker dan een dure camera. Een warme woonkamerlamp kleurt de huid geel en kan een koel
+          type warm laten lijken, terwijl kil tl-licht een gouden huid flets maakt.
+        </p>
+        <ul class="prose">
+          <li>Ga overdag met je gezicht naar een raam staan, binnenlampen uit, zonder direct zonlicht.</li>
+          <li>Kies een neutrale muur (wit, grijs of lichtbeige) achter je zodat er geen kleurreflecties ontstaan.</li>
+          <li>Zet hoofd en schouders dichtbij op de foto, zonder zware make-up, zonder filter en zonder zonnebril.</li>
+          <li>Slaat je iPhone op als HEIC en weigert de browser het bestand? Upload dan gewoon een screenshot van de foto.</li>
+        </ul>
+      </div>
+      <div class="panel stack" id="ondertoon">
+        <h3>Je ondertoon thuis zelf testen</h3>
+        <p>
+          Als dubbelcheck bij je foto — of als hulp bij de quiz met 7 vragen — volstaan drie snelle tests bij daglicht
+          voor de spiegel:
+        </p>
+        <ul class="prose">
+          <li>
+            <strong>Goud tegen zilver:</strong> houd om de beurt gouden en zilveren sieraden bij je gezicht. Laat goud
+            je huid stralen, dan wijst dat op een warme ondertoon; oogt zilver frisser, dan neig je naar koel.
+          </li>
+          <li>
+            <strong>Spierwit tegen crème:</strong> vergelijk een spierwit en een crèmekleurig shirt onder je kin.
+            Spierwit staat vooral koele, contrastrijke types; crème flatteert warme types.
+          </li>
+          <li>
+            <strong>Aderen op je pols:</strong> bij daglicht wijzen groenachtige aderen vaak op een warme ondertoon,
+            blauwe of paarse op een koele, en een mix op een neutrale ondertoon.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>Grenzen van een online kleurentest</h2>
+      <p>
+        Een analyse op een scherm is een praktisch startpunt, geen onfeilbare meting. Smartphones passen witbalans en
+        contrast automatisch aan, waardoor fijne nuances kunnen vervagen. Ook mengtypes op de grens van twee seizoenen —
+        zoals Zachte Zomer en Zachte Herfst of een olijfkleurige huid — geven soms een krappe uitslag.
+      </p>
+      <p>
+        Daarom toont colormatch hoe duidelijk je uitslag is en kun je foto en quiz gratis met elkaar vergelijken. Houd
+        daarna twee of drie tinten uit je palet bij daglicht voor de spiegel. Wil je dieper gaan, dan geeft het
+        optionele volledige rapport je subtype uit twaalf en het AI-lookbook voor een eenmalig bedrag ({cardPrice}, in
+        het Engels) zonder abonnement.
+      </p>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Gratis kleurentest starten</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Veelgestelde vragen over de kleurentest" items={faq} />
+    </div>
+  </section>
+</BaseLayout>
