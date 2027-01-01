@@ -25,7 +25,7 @@ export const onRequestGet: PagesFunction<Env, 'token' | 'look'> = async ({ param
     headers: {
       'content-type': 'image/png',
       // Private to the holder of the token, and unchanged once made.
-      'cache-control': 'private, max-age=86400',
+      'cache-control': 'private, no-cache',
     },
   });
 };

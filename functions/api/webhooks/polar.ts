@@ -1,4 +1,4 @@
-import { isEmail, json } from '../../_shared';
+import { isEmail, json, SITE_ORIGIN } from '../../_shared';
 import { sendEmail, sender } from '../../mail';
 import { verifyStandardWebhook } from '../../standard-webhooks';
 
@@ -154,7 +154,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
 
   const type = typeof event.type === 'string' ? event.type : 'unknown';
 
-  if (!env.DB) return json({ received: true, type, stored: false });
+  if (!env.DB) return json({ error: 'Storage unavailable.' }, 503);
+  if (!env.POLAR_PRODUCT_ID) return json({ error: 'Product not configured.' }, 503);
   const db = env.DB;
 
   const data = event.data ?? {};
@@ -174,6 +175,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
       // Nothing depends on this row; it is only a log.
     }
     return json({ received: true, type });
+  }
+
+  const productId =
+    str(data.product_id) ?? str(record(data.product)?.id) ?? str(record(data.checkout)?.product_id);
+  if (productId !== env.POLAR_PRODUCT_ID) {
+    try {
+      await logEvent.run();
+    } catch {
+      // Only a log.
+    }
+    return json({ received: true, type, matched: false });
   }
 
   const token = tokenOf(data);
@@ -246,7 +258,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env, waitUnti
   }
   if (!claimed) return json({ received: true, type, matched: true, emailed: false });
 
-  const link = `${new URL(request.url).origin}/result/?t=${row.token}`;
+  const link = `${SITE_ORIGIN}/result/?t=${row.token}`;
   const season = row.season.charAt(0).toUpperCase() + row.season.slice(1);
   const send = async () => {
     const outcome = await sendEmail(env, {

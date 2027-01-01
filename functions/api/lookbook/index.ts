@@ -1,4 +1,4 @@
-import { consumeDailyBudget, hasPaidReport, json, refundDailyBudget } from '../../_shared';
+import { consumeDailyBudget, hasPaidReport, json, readBoundedBytes, refundDailyBudget } from '../../_shared';
 
 /**
  * The lookbook is the only thing on this site that sends a photograph
@@ -250,14 +250,20 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ error: 'The lookbook is not switched on.' }, 503);
   }
 
-  // Refused before the body is read into memory.
-  if (Number(request.headers.get('content-length') ?? 0) > MAX_FORM_BYTES) {
+  // Stream-bounded before parsing FormData so chunked uploads without Content-Length cannot OOM.
+  const rawForm = await readBoundedBytes(request, MAX_FORM_BYTES);
+  if (!rawForm) {
     return json({ error: 'That photo is too large to send.' }, 413);
   }
 
   let form: FormData;
   try {
-    form = await request.formData();
+    const contentType = request.headers.get('content-type') ?? '';
+    form = await new Request(request.url, {
+      method: 'POST',
+      headers: contentType ? { 'content-type': contentType } : {},
+      body: rawForm,
+    }).formData();
   } catch {
     return json({ error: 'Expected a form.' }, 400);
   }

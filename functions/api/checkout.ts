@@ -1,4 +1,4 @@
-import { consumeDailyBudget, json } from '../_shared';
+import { consumeDailyBudget, json, readBoundedJson, SITE_ORIGIN } from '../_shared';
 
 interface Body {
   token?: unknown;
@@ -72,12 +72,11 @@ export const onRequestGet: PagesFunction<Env> = async ({ env }) => {
  * The checkout id is written back to the row as a second way to find it.
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  let body: Body;
-  try {
-    body = (await request.json()) as Body;
-  } catch {
-    return json({ error: 'Expected a JSON body.' }, 400);
+  const parsed = await readBoundedJson<Body>(request, 4096);
+  if (!parsed.ok) {
+    return json({ error: parsed.status === 413 ? 'Body too large.' : 'Expected a JSON body.' }, parsed.status);
   }
+  const body = parsed.data;
 
   if (!isToken(body.token)) return json({ error: 'Unknown result.' }, 400);
 
@@ -95,18 +94,21 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     if (!(await consumeDailyBudget(env.DB, request, 'checkout', CHECKOUTS_PER_DAY))) {
       return json({ available: false, reason: 'daily-limit-reached' }, 429);
     }
-    const existing = await env.DB.prepare('SELECT token FROM results WHERE token = ?')
+    const existing = await env.DB.prepare('SELECT token, paid_at, refunded_at FROM results WHERE token = ?')
       .bind(token)
-      .first<{ token: string }>();
+      .first<{ token: string; paid_at: string | null; refunded_at: string | null }>();
     if (!existing) return json({ error: 'Unknown result.' }, 404);
+    if (existing.paid_at && !existing.refunded_at) {
+      return json({ available: false, reason: 'already-paid' }, 409);
+    }
   } catch {
     return json({ available: false, reason: 'storage-unavailable' }, 503);
   }
 
-  const origin = new URL(request.url).origin;
   // Polar substitutes {CHECKOUT_ID}; the token in the path means the success
   // page can show the result even before the webhook has landed.
-  const successUrl = `${origin}/result/?t=${token}&checkout_id={CHECKOUT_ID}`;
+  const successUrl = `${SITE_ORIGIN}/result/?t=${token}&checkout_id={CHECKOUT_ID}`;
+  const customerIp = request.headers.get('cf-connecting-ip');
 
   let created: { id?: unknown; url?: unknown };
   try {
@@ -116,11 +118,14 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       signal: AbortSignal.timeout(15_000),
       headers: {
         authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}`,
+        accept: 'application/json',
         'content-type': 'application/json',
+        'user-agent': 'colormatch/1.0 (+https://getcolormatch.com)',
       },
       body: JSON.stringify({
         products: [env.POLAR_PRODUCT_ID],
         currency: currencyFor(request.cf?.country),
+        ...(customerIp ? { customer_ip_address: customerIp } : {}),
         success_url: successUrl,
         metadata: { token, ...(visitor ? { visitor } : {}), ...(variant ? { variant } : {}) },
       }),
@@ -131,7 +136,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ available: false, reason: 'checkout-provider-error' }, 502);
   }
 
-  if (typeof created.url !== 'string') {
+  let validPolarUrl = false;
+  if (typeof created.url === 'string') {
+    try {
+      const parsedUrl = new URL(created.url);
+      validPolarUrl =
+        parsedUrl.protocol === 'https:' &&
+        (parsedUrl.hostname === 'polar.sh' || parsedUrl.hostname.endsWith('.polar.sh'));
+    } catch {
+      validPolarUrl = false;
+    }
+  }
+  if (!validPolarUrl) {
     return json({ available: false, reason: 'checkout-provider-error' }, 502);
   }
 

@@ -8,13 +8,15 @@
  * at a quote or a backslash.
  */
 const PLAIN = /([?&#])(?:(?:t|checkout_id)=[^&#"\s\\]*(&?))+/g;
-const ENCODED = /(%(?:25)*(?:3F|26|23))(?:(?:t|checkout_id)%(?:25)*3D[^%&#"\s\\]*(%(?:25)*26)?)+/gi;
+const ENCODED = /(%(?:25)*(?:3F|26|23))(?:(?:t|checkout_id)%(?:25)*3D(?:%(?!26|23|25(?:26|23))|[^%&#"\s\\])*(%(?:25)*26)?)+/gi;
+const API_PATH_TOKEN = /(\/api\/(?:result|lookbook)\/)[0-9a-f]{32}/gi;
 
 /** The separator in front stays only when another parameter follows. */
 export const redactText = (text: string): string =>
   text
     .replace(PLAIN, (_, before: string, after: string) => (after ? before : ''))
-    .replace(ENCODED, (_, before: string, after?: string) => (after ? before : ''));
+    .replace(ENCODED, (_, before: string, after?: string) => (after ? before : ''))
+    .replace(API_PATH_TOKEN, '$1<redacted>');
 
 /** The same for every string inside a value, `$set_once` and the like included. */
 export function redact<T>(value: T): T {

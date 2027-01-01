@@ -114,13 +114,17 @@ test('the proxy drops the Referer and cleans events from an older script', async
     sent = { url, init };
     return new Response('{}');
   }) as typeof fetch;
-  const event = { event: '$pageview', properties: { $current_url: REPORT, $referrer: `${PAGE}?t=${TOKEN}`, title: 'é "x"' } };
+  const event = {
+    api_key: 'phc_oefH8qAXsjNKGyATiEUBs49yeecsxjUjyqxFVmzdynp8',
+    event: '$pageview',
+    properties: { $current_url: REPORT, $referrer: `${PAGE}?t=${TOKEN}`, title: 'é "x"' },
+  };
   const request = new Request('https://getcolormatch.com/ev/i/v0/e/', {
     method: 'POST',
     headers: { referer: REPORT, 'content-type': 'application/json', 'content-length': '999' },
     body: JSON.stringify(event),
   });
-  await onRequest({ request } as never);
+  await onRequest({ request, env: {} } as never);
   assert.ok(sent);
   const headers = sent.init.headers as Headers;
   assert.equal(headers.get('referer'), null);
@@ -153,7 +157,7 @@ async function purchase(type: string, data: Record<string, unknown>) {
   });
   const response: Response = await onRequestPost({
     request,
-    env: { DB, POLAR_WEBHOOK_SECRET: `whsec_${secret.toString('base64')}` },
+    env: { DB, POLAR_WEBHOOK_SECRET: `whsec_${secret.toString('base64')}`, POLAR_PRODUCT_ID: 'prod-colormatch' },
     waitUntil: () => undefined,
   } as never);
   assert.equal(response.status, 200);
@@ -162,13 +166,22 @@ async function purchase(type: string, data: Record<string, unknown>) {
 }
 
 test('the server-side sale names neither the report nor the checkout', async () => {
-  const confirmed = await purchase('checkout.updated', { id: CHECKOUT, status: 'succeeded', metadata: { token: TOKEN } });
+  const confirmed = await purchase('checkout.updated', {
+    id: CHECKOUT,
+    product_id: 'prod-colormatch',
+    status: 'succeeded',
+    metadata: { token: TOKEN },
+  });
   assert.equal(confirmed.event, 'purchase');
   assert.equal(confirmed.properties.order_id, null);
   assert.match(confirmed.distinct_id, /^[0-9a-f-]{36}$/);
 
   const order = await purchase('order.paid', {
-    id: 'order-1', checkout_id: CHECKOUT, total_amount: 499, metadata: { token: TOKEN, visitor: 'visitor' },
+    id: 'order-1',
+    product_id: 'prod-colormatch',
+    checkout_id: CHECKOUT,
+    total_amount: 499,
+    metadata: { token: TOKEN, visitor: 'visitor' },
   });
   assert.equal(order.distinct_id, 'visitor');
   assert.equal(order.properties.order_id, 'order-1');

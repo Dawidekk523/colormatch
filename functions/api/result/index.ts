@@ -1,4 +1,4 @@
-import { consumeDailyBudget, json, randomToken, SEASON_IDS, SOURCES, UNDERTONES } from '../../_shared';
+import { consumeDailyBudget, json, randomToken, readBoundedJson, SEASON_IDS, SOURCES, UNDERTONES } from '../../_shared';
 
 interface Body {
   season?: unknown;
@@ -57,12 +57,11 @@ const oneOf = (value: unknown, allowed: readonly string[]): value is string =>
  * The photo is not involved: only the outcome the browser already computed.
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  let body: Body;
-  try {
-    body = (await request.json()) as Body;
-  } catch {
-    return json({ error: 'Expected a JSON body.' }, 400);
+  const parsed = await readBoundedJson<Body>(request, 16 * 1024);
+  if (!parsed.ok) {
+    return json({ error: parsed.status === 413 ? 'Body too large.' : 'Expected a JSON body.' }, parsed.status);
   }
+  const body = parsed.data;
 
   if (!oneOf(body.season, SEASON_IDS)) return json({ error: 'Unknown season.' }, 400);
   if (!oneOf(body.undertone, UNDERTONES)) return json({ error: 'Unknown undertone.' }, 400);

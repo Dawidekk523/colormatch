@@ -1,8 +1,58 @@
+export const SITE_ORIGIN = 'https://getcolormatch.com';
+
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}): Response =>
   new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
   });
+
+/** Reads a request body up to `maxBytes`, canceling immediately if exceeded. */
+export async function readBoundedBytes(request: Request, maxBytes: number): Promise<Uint8Array | null> {
+  const rawLen = request.headers.get('content-length');
+  if (rawLen !== null) {
+    if (!/^\d+$/.test(rawLen.trim())) return null;
+    if (Number(rawLen) > maxBytes) return null;
+  }
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+export async function readBoundedJson<T>(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; data: T } | { ok: false; status: 400 | 413 }> {
+  const bytes = await readBoundedBytes(request, maxBytes);
+  if (!bytes) return { ok: false, status: 413 };
+  try {
+    return { ok: true, data: JSON.parse(new TextDecoder().decode(bytes)) as T };
+  } catch {
+    return { ok: false, status: 400 };
+  }
+}
 
 export const SEASON_IDS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export const SOURCES = ['photo', 'quiz'] as const;

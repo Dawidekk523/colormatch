@@ -1,4 +1,4 @@
-import { consumeDailyBudget, dayKey, json, SEASON_IDS, SOURCES } from '../_shared';
+import { consumeDailyBudget, dayKey, json, readBoundedJson, SEASON_IDS, SOURCES } from '../_shared';
 
 interface Body {
   season?: unknown;
@@ -12,12 +12,11 @@ interface Body {
  * cap how many rows one visitor can add.
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  let body: Body;
-  try {
-    body = (await request.json()) as Body;
-  } catch {
-    return json({ error: 'Expected a JSON body.' }, 400);
+  const parsed = await readBoundedJson<Body>(request, 4096);
+  if (!parsed.ok) {
+    return json({ error: parsed.status === 413 ? 'Body too large.' : 'Expected a JSON body.' }, parsed.status);
   }
+  const body = parsed.data;
 
   const season = body.season;
   const source = body.source;

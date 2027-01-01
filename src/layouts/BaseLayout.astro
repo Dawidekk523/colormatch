@@ -196,7 +196,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="text/plain" href={new URL('/llms.txt', Astro.site).href} title="LLMs.txt" />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
     <StaleIslandReload />
   </head>
   <body>

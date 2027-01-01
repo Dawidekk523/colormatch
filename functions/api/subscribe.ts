@@ -1,5 +1,4 @@
-import { consumeDailyBudget, consumeEmailBudget, isEmail, json } from '../_shared';
-import { SEASON_IDS } from '../_shared';
+import { consumeDailyBudget, consumeEmailBudget, isEmail, json, readBoundedJson, SEASON_IDS, SITE_ORIGIN } from '../_shared';
 import { sendEmail, sender } from '../mail';
 
 interface Body {
@@ -17,12 +16,11 @@ const PER_ADDRESS = 1;
  * default. Without the database there is no way to count, so nothing is sent.
  */
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  let body: Body;
-  try {
-    body = (await request.json()) as Body;
-  } catch {
-    return json({ error: 'Expected a JSON body.' }, 400);
+  const parsed = await readBoundedJson<Body>(request, 4096);
+  if (!parsed.ok) {
+    return json({ error: parsed.status === 413 ? 'Body too large.' : 'Expected a JSON body.' }, parsed.status);
   }
+  const body = parsed.data;
 
   if (!isEmail(body.email)) {
     return json({ error: 'Please enter a valid email address.' }, 400);
@@ -68,7 +66,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     from,
     to: body.email,
     subject: `Your ${season} colour palette`,
-    text: `Here is your palette again: ${new URL('/color-seasons/', request.url).href}`,
+    text: `Here is your palette again: ${SITE_ORIGIN}/color-seasons/`,
   });
 
   if (!sent.sent) {

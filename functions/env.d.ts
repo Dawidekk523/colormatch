@@ -40,6 +40,8 @@ declare global {
     LOOKBOOK_MAX_IMAGES?: string;
     /** How many images one connection may generate per day, across reports. */
     LOOKBOOK_DAILY_IMAGES?: string;
+    /** Optional dev origin allowed by API middleware during local testing. */
+    DEV_ORIGIN?: string;
   }
 
   type PagesFn = PagesFunction<Env>;
