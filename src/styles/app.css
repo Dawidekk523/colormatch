@@ -33,6 +33,12 @@
   flex: none;
 }
 
+@media (max-width: 639px) {
+  .wordmark__text {
+    display: none;
+  }
+}
+
 @media (min-width: 48rem) {
   .masthead__inner {
     min-height: 72px;
