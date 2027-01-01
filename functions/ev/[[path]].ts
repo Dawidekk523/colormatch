@@ -11,7 +11,7 @@ const MAX_EVENT_BYTES = 64 * 1024;
 const secured = (response: Response): Response => {
   const copy = new Response(response.body, response);
   copy.headers.delete('set-cookie');
-  for (const name of [...copy.headers.keys()]) {
+  for (const name of Array.from(copy.headers.keys())) {
     if (name.startsWith('access-control-')) copy.headers.delete(name);
   }
   copy.headers.set('cache-control', 'no-store');
