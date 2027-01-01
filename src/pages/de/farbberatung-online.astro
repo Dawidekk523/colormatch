@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/localized-test/de';
+import { getLocalizedWear, getStrings } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'de';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const comparisonRows = [
+  {
+    criterion: 'Kosten',
+    online: `Kostenlos für Jahreszeit, Unterton & 6 Farben; optionaler Vollreport einmalig ${cardPrice} (kein Abo)`,
+    studio: 'Typischerweise 150 € bis 350 € pro Einzelsitzung',
+  },
+  {
+    criterion: 'Dauer',
+    online: 'Unter 2 Minuten direkt im Browser, jederzeit wiederholbar',
+    studio: '1,5 bis 3 Stunden plus Terminvorlauf und Anfahrt',
+  },
+  {
+    criterion: 'Methode',
+    online: 'Lokale CIELAB-Fotoanalyse + unabhängiges 7-Fragen-Quiz',
+    studio: 'Echte Farbtücher (Draping) unter genormtem Tageslicht vor dem Spiegel',
+  },
+  {
+    criterion: 'Datenschutz',
+    online: 'Kostenlose Fotoanalyse läuft nur auf deinem Gerät, kein Upload, kein Konto',
+    studio: 'Persönlicher Termin vor Ort, keine Bilddaten im Netz',
+  },
+  {
+    criterion: 'Ergebnis',
+    online: 'Jahreszeit, Unterton, 6 Farben mit Hex-Codes & PNG-Farbkarte sofort nutzbar',
+    studio: 'Stoff-Farbpass und individuelles Styling-Gespräch',
+  },
+];
+
+const twelveSeasonRows = [
+  {
+    id: 'spring' as const,
+    subtypes: 'Heller, Warmer & Klarer Frühling',
+    undertone: 'Warm (golden, pfirsich)',
+    colors: 'Koralle, Pfirsich, Goldgelb, Apfelgrün, warmes Türkis',
+  },
+  {
+    id: 'summer' as const,
+    subtypes: 'Heller, Kühler & Gedeckter Sommer',
+    undertone: 'Kühl (rosig, bläulich)',
+    colors: 'Puderblau, Altrosa, Lavendel, Salbeigrün, Schieferblau',
+  },
+  {
+    id: 'autumn' as const,
+    subtypes: 'Gedeckter, Warmer & Tiefer Herbst',
+    undertone: 'Warm (golden, oliv, bernstein)',
+    colors: 'Terrakotta, Rostrot, Senfgelb, Olivgrün, tiefes Petrol',
+  },
+  {
+    id: 'winter' as const,
+    subtypes: 'Tiefer, Kühler & Klarer Winter',
+    undertone: 'Kühl (bläulich, neutral-kühl)',
+    colors: 'Klares Rot, Königsblau, Smaragdgrün, Fuchsia, Saphir',
+  },
+];
+
+const faq = [
+  {
+    question: 'Wie zuverlässig ist eine Farbberatung online?',
+    answer:
+      'Bei einem guten Tageslicht-Foto ohne Filter und ohne starkes Make-up liefert eine Online-Farbberatung eine starke erste Einordnung von Unterton und Helligkeit. Da Kameras Kontraste leicht glätten, solltest du das Ergebnis zusätzlich mit dem 7-Fragen-Quiz abgleichen und zwei bis drei empfohlene Farben am Fenster im Spiegel testen.',
+  },
+  {
+    question: 'Was kostet eine Farbberatung online bei colormatch?',
+    answer:
+      'Die komplette Grundauswertung — Fotoanalyse oder 7-Fragen-Quiz, deine Jahreszeit, dein Unterton, sechs beste Farben mit Hex-Codes und die PNG-Karte fürs Handy — ist dauerhaft kostenlos und ohne Anmeldung. Nur der optionale vollständige Report mit deinem Untertyp aus zwölf und dem KI-Lookbook kostet einmalig ' +
+      cardPrice +
+      ' (auf Englisch, ohne Abo).',
+  },
+  {
+    question: 'Wann lohnt sich trotzdem eine Farbberatung im Studio?',
+    answer:
+      'Wenn du an der Grenze zwischen zwei Jahreszeiten liegst (zum Beispiel Gedeckter Sommer vs. Gedeckter Herbst), einen ausgeprägten Oliv-Unterton hast oder eine komplette Garderoben- und Stilberatung vor Ort wünschst, ist das Draping mit echten Stoffen im Studio unschlagbar.',
+  },
+  {
+    question: 'Welche Fotos eignen sich für die Online-Farbberatung?',
+    answer:
+      'Am besten funktioniert ein Porträt von Kopf und Schultern tagsüber direkt gegenüber einem Fenster, mit ausgeschalteten Zimmerlampen, neutraler Wand im Hintergrund, ohne Beauty-Filter und mit möglichst wenig Make-up.',
+  },
+  {
+    question: 'Bleibt mein Foto bei der Online-Farbberatung privat?',
+    answer:
+      'Ja. Die kostenlose Fotoanalyse läuft ausschließlich lokal in deinem Browser; dein Foto wird weder hochgeladen noch gespeichert. Erst wenn du im kostenpflichtigen Report freiwillig das KI-Lookbook startest, wird das ausgewählte Foto zur Bilderzeugung übertragen und kann anschließend jederzeit gelöscht werden.',
+  },
+  {
+    question: 'Was ist der Unterschied zwischen dieser Seite und dem Farbtyp-Test?',
+    answer:
+      'Beide Seiten nutzen dasselbe kostenlose Analyse-Tool direkt im Browser. Hier erfährst du zusätzlich, wie sich eine Online-Farbberatung im Vergleich zum Studio-Termin schlägt und wie du die Ergebnisse im Alltag prüfst.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Farbberatung online kostenlos',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Jeder Browser',
+    inLanguage: 'de',
+    url: 'https://getcolormatch.com/de/farbberatung-online/',
+    description:
+      'Kostenlose Farbberatung online im Browser mit Foto oder 7 Fragen: Jahreszeit, Unterton, 6 beste Farben mit Hex-Codes und ehrlicher Vergleich zur Beratung im Studio.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+---
+
+<BaseLayout
+  title="Farbberatung online kostenlos — Test & Palette | colormatch"
+  description="Kostenlose Farbberatung online im Browser: Foto oder 7 Fragen für deinen Farbtyp, Unterton und 6 beste Farben mit Hex-Codes. Direktvergleich zum Studio."
+  path="/de/farbberatung-online/"
+  locale={locale}
+  crumb="Farbberatung online"
+  breadcrumbs={[
+    { name: 'colormatch', path: '/' },
+    { name: 'Farbtyp-Test', path: '/de/farbtyp-test/' },
+  ]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Farbberatung online kostenlos</h1>
+        <p class="lede">
+          Erhalte in unter zwei Minuten eine kostenlose Farbberatung online — per Tageslicht-Foto oder mit sieben kurzen
+          Fragen.<span class="lede__extra"> Du siehst sofort deine Jahreszeit, deinen Unterton und sechs Farben mit
+          Hex-Codes, die direkt an deinem Gesicht funktionieren.</span>
+        </p>
+        <p class="hero__aside">
+          Kein Konto, keine E-Mail, kein Foto-Upload. Alles läuft lokal in deinem Browser.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="vergleich">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Online-Farbberatung vs. Farbberatung im Studio</h2>
+        <p>
+          Eine Online-Farbberatung spart Zeit und Geld, hat aber klare physikalische Grenzen: Bildschirme und
+          Smartphone-Kameras verändern Farben leicht. Der direkte Vergleich hilft dir zu entscheiden, wann der
+          kostenlose Online-Check reicht und wann sich ein Termin vor Ort lohnt.
+        </p>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Kriterium</th>
+            <th scope="col">colormatch (Online)</th>
+            <th scope="col">Farbberatung vor Ort (Studio)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            comparisonRows.map((row) => (
+              <tr>
+                <th scope="row">{row.criterion}</th>
+                <td data-label="colormatch (Online)">{row.online}</td>
+                <td data-label="Farbberatung vor Ort (Studio)">{row.studio}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="jahreszeiten">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Das 12-Jahreszeiten-System auf einen Blick</h2>
+        <p>
+          Moderne Farbberatungen arbeiten mit vier Haupt-Jahreszeiten und zwölf Untertypen. Jede Jahreszeit kombiniert
+          Unterton (warm oder kühl), Helligkeit und Kontrast zu einer stimmigen Palette.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Jahreszeit</th>
+            <th scope="col">Die 3 Untertypen</th>
+            <th scope="col">Unterton</th>
+            <th scope="col">Typische Farben</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            twelveSeasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                  </th>
+                  <td data-label="Die 3 Untertypen">{row.subtypes}</td>
+                  <td data-label="Unterton">{row.undertone}</td>
+                  <td data-label="Typische Farben">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Alle vier Haupt-Jahreszeiten ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')}) und deine sechs besten
+        Farben sind kostenlos enthalten. Details zu Unterton-Tests findest du auf unserer Seite zum{' '}
+        <a href="/de/farbtyp-test/">kostenlosen Farbtyp-Test</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="ablauf">
+    <div class="shell narrow stack">
+      <h2>In drei Schritten zu einem verlässlichen Ergebnis</h2>
+      <ol class="prose">
+        <li>
+          <strong>Foto am Fenster aufnehmen:</strong> Stell dich tagsüber bei ausgeschalteten Lampen vor ein Fenster und
+          wähle einen ruhigen, neutralen Hintergrund.
+        </li>
+        <li>
+          <strong>Gegenprobe mit dem Quiz:</strong> Beantworte zusätzlich die sieben Fragen zu Adern, Schmuck,
+          Weiß/Creme, Sonne, Haaren und Augen. Stimmen Foto und Quiz überein, liegt deine Jahreszeit fest.
+        </li>
+        <li>
+          <strong>Spiegeltest mit eigenen Kleidungsstücken:</strong> Halte zwei oder drei Farben aus deiner neuen
+          Palette bei Tageslicht unter dein Kinn. Wenn Schatten weicher wirken und deine Augen klarer leuchten, passt
+          die Palette.
+        </li>
+      </ol>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Online-Farbberatung starten</a>
+        <a class="btn" href="/de/farbtyp-test/">Zum ausführlichen Farbtyp-Test</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Häufige Fragen zur Online-Farbberatung" items={faq} />
+    </div>
+  </section>
+</BaseLayout>

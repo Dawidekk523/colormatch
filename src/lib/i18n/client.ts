@@ -12,10 +12,11 @@ export type { Locale, LocaleMeta, LocaleStrings, LocalizedSeason } from './types
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
-export const LOCALE_ORDER: Locale[] = ['en', 'it', 'fr', 'es', 'pl'];
+export const LOCALE_ORDER: Locale[] = ['en', 'de', 'it', 'fr', 'es', 'pl'];
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
   en: { locale: 'en', path: '/', ogLocale: 'en_GB', nativeName: 'English' },
+  de: { locale: 'de', path: '/de/farbtyp-test/', ogLocale: 'de_DE', nativeName: 'Deutsch' },
   it: { locale: 'it', path: '/it/test-armocromia/', ogLocale: 'it_IT', nativeName: 'Italiano' },
   fr: { locale: 'fr', path: '/fr/test-colorimetrie/', ogLocale: 'fr_FR', nativeName: 'Français' },
   es: { locale: 'es', path: '/es/test-colorimetria/', ogLocale: 'es_ES', nativeName: 'Español' },

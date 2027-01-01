@@ -2,7 +2,7 @@ import type { AnalysisFailure } from '../analysis-error';
 import type { FileProblem } from '../image-input';
 import type { SeasonId, Undertone } from '../seasons-data';
 
-export type Locale = 'en' | 'it' | 'fr' | 'es' | 'pl';
+export type Locale = 'en' | 'de' | 'it' | 'fr' | 'es' | 'pl';
 
 export interface LocaleMeta {
   locale: Locale;

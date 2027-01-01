@@ -9,6 +9,7 @@ const site = process.env.PUBLIC_SITE_URL ?? 'https://getcolormatch.com';
 
 const LOCALIZED_ALTERNATES = [
   { lang: 'en', path: '/' },
+  { lang: 'de', path: '/de/farbtyp-test/' },
   { lang: 'it', path: '/it/test-armocromia/' },
   { lang: 'fr', path: '/fr/test-colorimetrie/' },
   { lang: 'es', path: '/es/test-colorimetria/' },

@@ -1,0 +1,293 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Faq from '../../components/Faq.astro';
+import SeasonStrips from '../../components/SeasonStrips.astro';
+import { LocalizedTest } from '../../components/localized-test/de';
+import { getLocalizedWear, getStrings, HREFLANG_LINKS } from '../../lib/i18n';
+import { CARD_PRICE } from '../../lib/price';
+import { SEASON_ORDER } from '../../lib/seasons-data';
+
+const locale = 'de';
+const t = getStrings(locale);
+const cardPrice = CARD_PRICE;
+
+const twelveSeasonRows = [
+  {
+    id: 'spring' as const,
+    subtypes: 'Heller Frühling, Warmer Frühling, Klarer Frühling',
+    undertone: 'Warm (golden, pfirsichfarben)',
+    contrast: 'Hell bis mittel, klar und leuchtend',
+    colors: 'Koralle, Pfirsich, Goldgelb, Apfelgrün, warmes Türkis, Elfenbein',
+  },
+  {
+    id: 'summer' as const,
+    subtypes: 'Heller Sommer, Kühler Sommer, Gedeckter Sommer',
+    undertone: 'Kühl (rosig, bläulich)',
+    contrast: 'Gering bis mittel, sanft und pudrig',
+    colors: 'Puderblau, Altrosa, Lavendel, Salbeigrün, Schieferblau, weiches Weiß',
+  },
+  {
+    id: 'autumn' as const,
+    subtypes: 'Gedeckter Herbst, Warmer Herbst, Tiefer Herbst',
+    undertone: 'Warm (golden, bernsteinfarben, oliv)',
+    contrast: 'Gering bis mittel, tief und erdig',
+    colors: 'Terrakotta, Rostrot, Senfgelb, Olivgrün, tiefes Petrol, Creme und Schokoladenbraun',
+  },
+  {
+    id: 'winter' as const,
+    subtypes: 'Tiefer Winter, Kühler Winter, Klarer Winter',
+    undertone: 'Kühl (bläulich, neutral-kühl)',
+    contrast: 'Hoch, klar und kontrastreich',
+    colors: 'Klares Rot, Königsblau, Smaragdgrün, Fuchsia, Saphir, Reinweiß und Schwarz',
+  },
+];
+
+const faq = [
+  {
+    question: 'Welcher Farbtyp bin ich — wie funktioniert der kostenlose Test?',
+    answer:
+      'Du hast zwei kostenlose Wege: Lade ein Porträt bei Tageslicht hoch oder beantworte sieben kurze Fragen zu Adern, Schmuck, Sonne, Haaren und Augen. In beiden Fällen erhältst du sofort deine Jahreszeit (Frühling, Sommer, Herbst oder Winter), deinen wahrscheinlichen Unterton, sechs passende Farben mit Hex-Codes und eine kostenlose PNG-Karte fürs Smartphone.',
+  },
+  {
+    question: 'Wird mein Foto auf einen Server hochgeladen?',
+    answer:
+      'Nein. Beim kostenlosen Farbtyp-Test bleibt dein Foto vollständig in deinem Browser: Es wird lokal auf einem Canvas ausgewertet und danach aus dem Speicher entfernt, ohne Konto und ohne Speicherung. Die einzige Ausnahme ist das KI-Lookbook im optionalen vollständigen Report: Nur wenn du es aktiv erstellst, wird ein gewähltes Foto an einen Bilddienst gesendet, und du kannst die Bilder jederzeit wieder löschen.',
+  },
+  {
+    question: 'Ist der Farbtyp-Test mit Foto oder das Quiz genauer?',
+    answer:
+      'Ein Foto am Fenster bei Tageslicht ohne Filter und ohne starkes Make-up liefert einen sehr guten ersten Anhaltspunkt. Wenn du nur Fotos bei warmem Lampenlicht hast oder kein Bild nutzen möchtest, bietet das 7-Fragen-Quiz eine unabhängige zweite Einschätzung. Zeigen beide dieselbe Jahreszeit, ist das Ergebnis besonders verlässlich.',
+  },
+  {
+    question: 'Was ist der Unterschied zwischen Hautton und Unterton?',
+    answer:
+      'Der Hautton beschreibt, wie hell oder dunkel deine Haut an der Oberfläche wirkt — er verändert sich im Sommer durch Bräune. Der Unterton ist die bleibende Farbnuance darunter: golden oder pfirsichfarben bei warmen Typen, rosig oder bläulich bei kühlen Typen, ausgeglichen bei neutralen Typen. Sehr helle und sehr dunkle Hauttöne gibt es in allen vier Jahreszeiten.',
+  },
+  {
+    question: 'Wie funktioniert das 12-Jahreszeiten-System?',
+    answer:
+      'Jede der vier Haupt-Jahreszeiten teilt sich in drei Untertypen nach dem prägendsten Merkmal (hell, rein warm/kühl, klar, gedeckt oder tief). Der kostenlose Test nennt dir deine Haupt-Jahreszeit und deine sechs besten Farben; der optionale vollständige Report (' +
+      cardPrice +
+      ' einmalig, auf Englisch) ergänzt deinen genauen Untertyp aus zwölf, die komplette Palette und das KI-Lookbook.',
+  },
+  {
+    question: 'Ersetzt ein Online-Farbtyp-Test eine persönliche Farbberatung?',
+    answer:
+      'Nein, er ist ein schneller, kostenloser Einstieg. Bei einer Beratung vor Ort prüft eine Stylistin echte Farbtücher unter kontrolliertem Licht direkt unter deinem Kinn, während Kameras und Displays Farben leicht verändern. Teste zwei oder drei empfohlene Töne zu Hause bei Tageslicht im Spiegel — dein Auge entscheidet am Ende.',
+  },
+  {
+    question: 'Muss ich ein Konto anlegen oder meine E-Mail-Adresse angeben?',
+    answer:
+      'Nein. Fotoanalyse, 7-Fragen-Quiz, dein Ergebnis mit sechs Farben inklusive Hex-Codes und der PNG-Download sind komplett kostenlos — ohne Registrierung und ohne E-Mail.',
+  },
+];
+
+const appSchema = [
+  {
+    '@type': 'WebApplication',
+    name: 'colormatch — Kostenloser Farbtyp-Test online',
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Jeder Browser',
+    inLanguage: 'de',
+    url: 'https://getcolormatch.com/de/farbtyp-test/',
+    description:
+      'Kostenloser Farbtyp-Test online mit Foto oder 7 Fragen: finde deine Jahreszeit, deinen Unterton und deine sechs besten Farben mit Hex-Codes direkt im Browser.',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+];
+---
+
+<BaseLayout
+  title="Farbtyp Test kostenlos — Foto oder Quiz | colormatch"
+  description="Welcher Farbtyp bin ich? Kostenloser Farbtyp-Test online mit Foto oder 7 Fragen: Jahreszeit, Unterton und 6 beste Farben mit Hex-Codes. Ohne Anmeldung."
+  path="/de/farbtyp-test/"
+  locale={locale}
+  alternates={HREFLANG_LINKS}
+  crumb="Farbtyp-Test"
+  breadcrumbs={[{ name: 'colormatch', path: '/' }]}
+  schema={appSchema}
+  faq={faq}
+>
+  <section class="hero hero--split hero--home" id="test">
+    <div class="shell hero__inner">
+      <div class="hero__words stack">
+        <h1>Farbtyp-Test kostenlos online</h1>
+        <p class="lede">
+          Welcher Farbtyp bin ich? Finde deine Jahreszeit — Frühling, Sommer, Herbst oder Winter — mit einem
+          Tageslicht-Foto oder sieben kurzen Fragen.<span class="lede__extra"> Du erhältst sofort deinen
+          wahrscheinlichen Unterton, deine sechs besten Farben mit Namen und Hex-Codes sowie eine kostenlose Farbkarte
+          fürs Smartphone.</span>
+        </p>
+        <p class="hero__aside">
+          Ohne Anmeldung und ohne E-Mail. Die Fotoanalyse läuft direkt in deinem Browser — dein Bild verlässt niemals
+          dein Gerät.
+        </p>
+        <SeasonStrips locale={locale} />
+      </div>
+      <div class="hero__tool" id="analyzer">
+        <LocalizedTest client:load locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="funktionsweise">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Wie funktioniert der Farbtyp-Test?</h2>
+        <p>
+          Die Farbtyp-Analyse ordnet Farben für Kleidung, Brillen, Schmuck und Make-up deiner natürlichen Kombination aus
+          Haut, Haaren und Augen zu. Trägst du einen passenden Ton direkt am Gesicht, wirkt der Teint ruhiger und
+          frischer; ein unpassender Ton betont dagegen Schatten und Müdigkeit.
+        </p>
+        <p>
+          colormatch wertet dieselben drei Merkmale aus wie eine klassische Typberatung — wahlweise lokal anhand deines
+          Fotos oder über ein kurzes Quiz mit sieben Fragen ohne Kamera.
+        </p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Unterton: warm oder kühl</h3>
+          <p>
+            Dein Browser erkennt die Hautpartie in der Bildmitte und misst den Farbton im CIELAB-Farbraum: Eine goldene
+            oder pfirsichfarbene Basis weist auf warme Jahreszeiten hin, eine rosige oder bläuliche auf kühle, und die
+            Mitte auf einen neutralen Unterton.
+          </p>
+        </li>
+        <li>
+          <h3>Helligkeit: hell oder tief</h3>
+          <p>
+            Die Gesamthelligkeit deiner natürlichen Farbgebung wird über den Individual Typology Angle (ITA)
+            eingeordnet, um helle Typen (Frühling und Sommer) von tiefen Typen (Herbst und Winter) zu trennen.
+          </p>
+        </li>
+        <li>
+          <h3>Kontrast: klar oder gedeckt</h3>
+          <p>
+            Der Helligkeitsabstand zwischen Haut und dunkleren Partien wie Haaren, Augenbrauen und Augen zeigt, ob dein
+            Gesicht klare, kräftige Farben trägt oder weiche, abgetönte Nuancen bevorzugt.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="jahreszeiten">
+    <div class="shell stack-lg">
+      <div class="narrow stack">
+        <h2>Die 4 Jahreszeiten und 12 Farbtypen im Vergleich</h2>
+        <p>
+          Die vier Jahreszeiten bilden das Fundament der Farbberatung; im erweiterten 12-Jahreszeiten-System wird jede
+          Familie in drei Untertypen verfeinert. Schon deine Haupt-Jahreszeit reicht aus, um Fehlkäufe bei Oberteilen,
+          Schals und Lippenstift spürbar zu reduzieren.
+        </p>
+      </div>
+      <table class="data-table twelve-table">
+        <thead>
+          <tr>
+            <th scope="col">Jahreszeit &amp; Untertypen</th>
+            <th scope="col">Unterton</th>
+            <th scope="col">Kontrast &amp; Wirkung</th>
+            <th scope="col">Schmeichelnde Farben</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            twelveSeasonRows.map((row) => {
+              const locSeason = t.seasons[row.id];
+              const chips = getLocalizedWear(locale, row.id).slice(0, 5);
+              return (
+                <tr>
+                  <th scope="row">
+                    {locSeason.name}
+                    <span class="strips__row" aria-hidden="true">
+                      {chips.map((chip) => (
+                        <span class="strips__chip" style={`background: ${chip.hex}`} title={chip.name} />
+                      ))}
+                    </span>
+                    <span class="note">{row.subtypes}</span>
+                  </th>
+                  <td data-label="Unterton">{row.undertone}</td>
+                  <td data-label="Kontrast & Wirkung">{row.contrast}</td>
+                  <td data-label="Schmeichelnde Farben">{row.colors}</td>
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+      <p class="note">
+        Nach dem Test bekommst du kostenlos deine Jahreszeit ({SEASON_ORDER.map((id) => t.seasons[id].name).join(', ')})
+        und sechs Farben mit Hex-Codes zum Kopieren. Mehr zum Vergleich mit einem Studio-Termin findest du in unserem
+        Ratgeber zur <a href="/de/farbberatung-online/">Online-Farbberatung</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="foto">
+    <div class="shell grid-2 grid-2--top">
+      <div class="stack">
+        <h2>So gelingt dein Foto für den Farbtyp-Test</h2>
+        <p>
+          Gutes Licht ist wichtiger als eine teure Kamera. Eine warme Wohnzimmerlampe färbt die Haut gelblich und kann
+          einen kühlen Typ fälschlich warm wirken lassen, während kaltes Neonlicht goldene Haut fahl aussehen lässt.
+        </p>
+        <ul class="prose">
+          <li>Stell dich tagsüber mit dem Gesicht zu einem Fenster, Innenlampen ausgeschaltet, ohne direkte Sonne.</li>
+          <li>Wähle eine neutrale Wand (weiß, grau oder hellbeige) hinter dir, damit keine Farbreflexe entstehen.</li>
+          <li>Nimm Kopf und Schultern nah auf, ungeschminkt oder sehr leicht geschminkt, ohne Filter und Sonnenbrille.</li>
+          <li>Wenn dein iPhone im HEIC-Format speichert und der Browser die Datei ablehnt, lade einfach einen Screenshot des Fotos hoch.</li>
+        </ul>
+      </div>
+      <div class="panel stack" id="unterton">
+        <h3>Unterton zu Hause selbst prüfen</h3>
+        <p>
+          Als Gegenprobe zum Foto — oder als Hilfe für das 7-Fragen-Quiz — reichen drei schnelle Tests bei Tageslicht
+          vor dem Spiegel:
+        </p>
+        <ul class="prose">
+          <li>
+            <strong>Gold gegen Silber:</strong> Halte nacheinander goldenen und silbernen Schmuck ans Gesicht. Bringt
+            Gold deine Haut zum Leuchten, spricht das für einen warmen Unterton; wirkt Silber frischer, tendierst du zu
+            kühl.
+          </li>
+          <li>
+            <strong>Reinweiß gegen Creme:</strong> Vergleiche ein reinweißes und ein cremefarbenes Oberteil unter dem
+            Kinn. Reines Weiß steht vor allem kühlen, kontrastreichen Typen; Creme schmeichelt warmen Typen.
+          </li>
+          <li>
+            <strong>Adern am Handgelenk:</strong> Bei Tageslicht deuten eher grünliche Adern oft auf einen warmen
+            Unterton hin, bläuliche oder violette auf einen kühlen, und eine Mischung auf einen neutralen Unterton.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="shell narrow stack">
+      <h2>Grenzen eines Online-Farbtyp-Tests</h2>
+      <p>
+        Eine Analyse am Bildschirm ist ein praktischer Startpunkt, keine unfehlbare Messung. Smartphones korrigieren
+        Weißabgleich und Kontrast automatisch, wodurch feine Nuancen geglättet werden können. Auch Mischtypen an der
+        Grenze zweier Jahreszeiten — etwa Gedeckter Sommer und Gedeckter Herbst oder olivfarbene Haut — liefern
+        manchmal ein knappes Ergebnis.
+      </p>
+      <p>
+        Deshalb zeigt colormatch die Eindeutigkeit deines Ergebnisses an und lässt dich Foto und Quiz kostenlos
+        gegeneinander prüfen. Halte anschließend zwei oder drei Töne deiner Palette bei Tageslicht vor dem Spiegel ans
+        Gesicht. Wenn du tiefer einsteigen möchtest, bietet der optionale vollständige Report deinen Untertyp aus zwölf
+        sowie das KI-Lookbook als Einmalzahlung ({cardPrice}, auf Englisch) ohne Abo.
+      </p>
+      <div class="cluster">
+        <a class="btn btn--primary" href="#test">Kostenlosen Test starten</a>
+        <a class="btn" href="/de/farbberatung-online/">Online-Farbberatung im Vergleich</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <Faq title="Häufige Fragen zum Farbtyp-Test" items={faq} />
+    </div>
+  </section>
+</BaseLayout>

@@ -5,7 +5,7 @@
 
 /** When the site's content last changed. Move it when the copy or the palettes
     change, not on every deploy: a date that shifts by itself gets ignored. */
-export const CONTENT_UPDATED = '2026-12-24';
+export const CONTENT_UPDATED = '2027-01-01';
 
 /** The guides and palettes that went up together. */
 const FIRST_PUBLISHED = '2026-09-16';
@@ -20,6 +20,8 @@ const PUBLISHED: Record<string, string> = {
   '/cool-winter-vs-deep-winter/': '2026-12-15',
   '/deep-winter-vs-deep-autumn/': '2026-12-15',
   '/warm-autumn-vs-deep-autumn/': '2026-12-15',
+  '/de/farbtyp-test/': '2027-01-01',
+  '/de/farbberatung-online/': '2027-01-01',
 };
 
 export const publishedOn = (path: string): string => PUBLISHED[path] ?? FIRST_PUBLISHED;
